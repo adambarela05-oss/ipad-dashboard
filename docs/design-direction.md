@@ -99,4 +99,19 @@ rounded overall). Boldness spent on: **progress bar + Ben**.
 
 ## Decision
 
-_(owner picks: A / B / C / mix)_
+**Owner picked B, "Quiet console" (2026-12-13)**, with two changes:
+
+1. **Only the icons are pixel art.** Everything else stays clean and modern: Atkinson type everywhere (including the clock), no pixel fonts, no game framing (no quest card, no HUD bar). The 8-bit sprites (pill, trash, tooth, Ben, etc.) sit on soft chips.
+2. **The background follows the sun instead of staying dark.** `js/sky.js` computes the real sun elevation for Green Valley locally (NOAA formula, no network) and themes the page through CSS variables:
+   - Sun above 18°: pale sky over warm paper, dark ink.
+   - Sun 0–18°: blends into warm gold near sunrise and sunset.
+   - At the horizon the ink flips from dark to light. We blend only within the light side or the dark side, never across, so text never goes grey-on-grey.
+   - Sun below 0°: dusk blue with a rose horizon, then blue hour, then deep night (#0F1115) at −18°.
+   - Group colours have a darker set for light backgrounds (`SKY_INK.light`) so they keep contrast.
+   - Night dimming (22:00–06:30) and Art Mode stay as they are.
+
+Mockup: `mockups/b.html` (tap the times at the bottom to preview the day). A and C are kept for reference only.
+
+**For the build:**
+- Re-theme on each clock tick (every 15 s), since the change per tick is tiny.
+- At the horizon flip, cross-fade the text and background over a few seconds instead of snapping.
