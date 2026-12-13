@@ -89,3 +89,19 @@ function initSetup() {
     if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
   }, 20000);
 })();
+
+/* Self-update: when a new version is published, reload (unless someone is typing). */
+var appVersion = { seen: null };
+function checkVersion() {
+  getJSON('version.json?t=' + Date.now(), function (err, j) {
+    if (!err && j && j.v) {
+      if (appVersion.seen === null) { appVersion.seen = j.v; }
+      else if (j.v !== appVersion.seen) {
+        var a = document.activeElement;
+        if (!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA')) { window.location.reload(); return; }
+      }
+    }
+    setTimeout(checkVersion, 30 * 60 * 1000);
+  });
+}
+setTimeout(checkVersion, 10000);
