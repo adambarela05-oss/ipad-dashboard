@@ -99,6 +99,39 @@ test('applyOp does not mutate the input state', function () {
   eq(JSON.stringify(s), before);
 });
 
+/* Routines (trash night) */
+
+var TRASH = { id: 'r-trash', text: 'Take out the trash', days: [2], time: '19:00', group: 'routine', active: true };
+
+test('Tuesday produces the trash task due 7:00 PM Arizona', function () {
+  var ops = routineTasksForDate([TRASH], [], '2026-12-15', '-07:00');
+  eq(ops.length, 1);
+  eq(ops[0], { action: 'addTask', id: 'r-trash-2026-12-15', text: 'Take out the trash',
+               due: '2026-12-16T02:00:00.000Z', group: 'routine', source: 'routine',
+               routineId: 'r-trash', routineDate: '2026-12-15' });
+});
+
+test('Wednesday produces no routine tasks', function () {
+  eq(routineTasksForDate([TRASH], [], '2026-12-16', '-07:00').length, 0);
+});
+
+test('routine already on the board is not added twice', function () {
+  var s = applyOp(emptyState(), routineTasksForDate([TRASH], [], '2026-12-15', '-07:00')[0], NOW).state;
+  eq(routineTasksForDate([TRASH], s.tasks, '2026-12-15', '-07:00').length, 0);
+});
+
+test('inactive routine is ignored', function () {
+  var off = JSON.parse(JSON.stringify(TRASH)); off.active = false;
+  eq(routineTasksForDate([off], [], '2026-12-15', '-07:00').length, 0);
+});
+
+test('routine task from an earlier day is cleared (done or not)', function () {
+  var s = applyOp(emptyState(), routineTasksForDate([TRASH], [], '2026-12-15', '-07:00')[0], NOW).state;
+  s = add(s, 'keep-me', 'buy milk').state;
+  eq(routineCleanupOps(s.tasks, '2026-12-16'), [{ action: 'deleteTask', id: 'r-trash-2026-12-15' }]);
+  eq(routineCleanupOps(s.tasks, '2026-12-15'), []);
+});
+
 /* Due times (Siri: "at 3pm") */
 
 test('normalizeDue keeps future times', function () {

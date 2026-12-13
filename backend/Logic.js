@@ -47,6 +47,40 @@ function result_(state, changed, task, extra) {
   return r;
 }
 
+/* Routines: which tasks should appear on `dateStr` (YYYY-MM-DD, local).
+   routine = { id, text, days:[0..6, 0=Sun], time:'HH:MM', group, active }
+   offset = local UTC offset like '-07:00' (Arizona). -> [addTask op] */
+function routineTasksForDate(routines, tasks, dateStr, offset) {
+  var ops = [];
+  var weekday = new Date(dateStr + 'T12:00:00Z').getUTCDay();
+  for (var i = 0; i < routines.length; i++) {
+    var r = routines[i];
+    if (!r.active || r.days.indexOf(weekday) < 0) { continue; }
+    var id = r.id + '-' + dateStr;
+    if (findTaskIndex(tasks, id) > -1) { continue; }
+    ops.push({
+      action: 'addTask', id: id, text: r.text,
+      due: new Date(dateStr + 'T' + r.time + ':00' + offset).toISOString(),
+      group: r.group || 'routine', source: 'routine',
+      routineId: r.id, routineDate: dateStr
+    });
+  }
+  return ops;
+}
+
+/* Routine tasks from earlier days quietly disappear (no pile-up of old chores).
+   -> [deleteTask op] */
+function routineCleanupOps(tasks, dateStr) {
+  var ops = [];
+  for (var i = 0; i < tasks.length; i++) {
+    var t = tasks[i];
+    if (t.source === 'routine' && t.routineDate && t.routineDate < dateStr) {
+      ops.push({ action: 'deleteTask', id: t.id });
+    }
+  }
+  return ops;
+}
+
 /* Apply one operation. Never mutates the input.
    -> { state, changed, task, [rolled] } */
 function applyOp(state, op, nowIso) {

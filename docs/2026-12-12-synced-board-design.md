@@ -232,8 +232,13 @@ shows a tiny legend in the calendar panel.
 - Single user; board shows calendar, creates events only for its own timed
   tasks and routines.
 - The five color groups, their colors, and keyword rules above.
-- Trash alert at 7:00 PM Tuesday; timed-task events 15 min long, alert at
-  the due time.
+- Trash alert at 7:00 PM Tuesday (owner confirmed); timed-task events 15 min
+  long, alert at the due time.
+- Routine tasks from earlier days clear themselves the next morning (done or
+  not), so missed chores don't pile up.
+- Owner rarely opens a calendar app, so no per-group calendars: colors live
+  on the board (wall + phone view); iPhone Calendar only delivers the alerts
+  (owner allows Calendar through Sleep Focus).
 - Free static hosting = GitHub Pages; backend = Apps Script; data = Sheet.
 - Secret key entered once per device, never in page source.
 - Local-first sync with outbox; last-write-wins.

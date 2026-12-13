@@ -39,6 +39,8 @@ function handle_(p) {
       case 'ping':  return { ok: true, version: BACKEND_VERSION };
       case 'state': { var s = loadState(); return { ok: true, rev: s.rev, state: s }; }
       case 'calendar': return { ok: true, events: listEvents(p.days) };
+      case 'setupRoutines': return setupRoutines_();
+      case 'routines': return { ok: true, routines: loadRoutines() };
       case 'debugDeleteEvent': return debugDeleteEvent_(p.id);
       case 'op':    return runOps_([parseMaybe_(p.op)], false);
       case 'ops':   return runOps_(parseMaybe_(p.ops), true);
