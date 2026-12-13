@@ -241,6 +241,13 @@ shows a tiny legend in the calendar panel.
 - "Next up" card and agenda list added; Google iframe removed.
 - Phone view = same page, reduced layout.
 
+## Spike result (2026-12-12)
+
+Tested on the real iPad mini 2 (Safari 12) against a deployed Apps Script
+web app: GET read ✔, GET with a 1.5 KB parameter ✔, POST `text/plain` ✔.
+**Decision: `WRITE_TRANSPORT = 'post'`** (reads via GET, writes via simple
+`text/plain` POST — no CORS preflight).
+
 ## Risks / to verify early (spike first)
 
 1. **Safari 12 ↔ Apps Script CORS.** GET to `/exec` redirects to
