@@ -66,7 +66,7 @@ var Board = {
     em.textContent = when;
     text.appendChild(em);
     var ic = Board.iconHtml_(n.sprite, n.emoji, 3);
-    icon.className = ic ? 'chip nogrow' : 'chip nogrow none';
+    icon.className = (ic ? "chip nogrow" : "chip nogrow none") + (n.startMs - now.getTime() <= 15 * 60000 ? " wiggle" : "");
     icon.innerHTML = ic;
   },
 
@@ -146,11 +146,37 @@ var Board = {
     return DAYS[d.getDay()].substr(0, 3) + ' ' + formatTimeShort(d);
   },
 
+  /* due within 30 min (or up to an hour late) and not done: its icon hops */
+  soon_: function (t, now) {
+    if (t.done || !t.due) { return false; }
+    var m = (new Date(t.due).getTime() - now.getTime()) / 60000;
+    return m <= 30 && m > -60;
+  },
+
+  /* a little 8-bit confetti pop from the checkbox */
+  burst_: function (anchor) {
+    var cols = ["#F2C94C", "#7FB8A4", "#E39B5B", "#6FA3C7"], i, sq;
+    for (i = 0; i < 8; i++) {
+      sq = document.createElement("i");
+      sq.className = "spark";
+      sq.style.background = cols[i % 4];
+      anchor.appendChild(sq);
+      (function (el, a) {
+        setTimeout(function () {
+          var d = 30 + (a % 2) * 10, ang = a * Math.PI / 4;
+          var tr = "translate(" + Math.round(Math.cos(ang) * d) + "px," + Math.round(Math.sin(ang) * d) + "px)";
+          el.style.webkitTransform = tr; el.style.transform = tr; el.style.opacity = 0;
+        }, 20);
+        setTimeout(function () { if (el.parentNode) { el.parentNode.removeChild(el); } }, 700);
+      })(sq, i);
+    }
+  },
+
   sig_: function (state, now) {
     var parts = [];
     for (var i = 0; i < state.tasks.length; i++) {
       var t = state.tasks[i];
-      parts.push([t.id, t.text, t.done, t.group, t.emoji, t.sprite, Board.dueLabel_(t, now)].join('|'));
+      parts.push([t.id, t.text, t.done, t.group, t.emoji, t.sprite, Board.dueLabel_(t, now), Board.soon_(t, now)].join('|'));
     }
     return parts.join('\n');
   },
@@ -169,6 +195,7 @@ var Board = {
       e.textContent = 'Nothing here yet. Add one small thing.';
       ul.appendChild(e);
     }
+    Board.wiggles = 0;   // at most 3 hopping icons at once
     for (var i = 0; i < tasks.length; i++) { ul.appendChild(Board.taskLi_(tasks[i], now)); }
     Board.updateCount_(state);
   },
@@ -197,7 +224,7 @@ var Board = {
       Board.lastSig = Board.sig_(Sync.state, new Date());
       Board.updateCount_(Sync.state);
       if (done) {
-        li.className = 'done'; void li.offsetWidth; li.className = 'done pop';
+        li.className = 'done'; void li.offsetWidth; li.className = 'done pop'; Board.burst_(chk);
         setTimeout(function () { li.className = li.className.replace(' pop', ''); }, 700);
       } else {
         li.className = '';
@@ -208,6 +235,7 @@ var Board = {
     var ic = Board.iconHtml_(t.sprite, t.emoji, 2);
     icon.className = 'ticon chip' + (ic ? '' : ' blank');
     icon.innerHTML = ic;
+    if (ic && Board.soon_(t, now) && Board.wiggles < 3) { icon.className += " wiggle"; Board.wiggles++; }
 
     var body = document.createElement('div');
     body.className = 'tbody tap';

@@ -137,6 +137,13 @@ li.empty { color: var(--ink3); font-size: 18px; }
   font-size: 16px; font-family: inherit; -webkit-appearance: none; outline: 0; }
 #taskCount { color: var(--ink2); }
 
+/* Retro motion: due-soon icons hop at 2 fps; checking a task pops pixel confetti */
+.wiggle svg { -webkit-animation: hop 1s steps(1) infinite; animation: hop 1s steps(1) infinite; }
+@-webkit-keyframes hop { 0% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-3px); } }
+@keyframes hop { 0% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.spark { position: absolute; left: 25px; top: 25px; width: 6px; height: 6px; pointer-events: none;
+  -webkit-transition: -webkit-transform .5s steps(4), opacity .5s steps(4); transition: transform .5s steps(4), opacity .5s steps(4); }
+
 /* Plan + brain dump: plain writing, no boxes */
 .blabel { font-size: 14px; color: var(--ink2); }
 .plan textarea, #brainDump {

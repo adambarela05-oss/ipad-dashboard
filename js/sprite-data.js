@@ -5,6 +5,51 @@
    ========================================================================== */
 var SPRITE_DATA = {
 
+  coin: {
+    palette: { y: '#F2C94C', o: '#B8862A', w: '#FFF1B8' },
+    frames: [[
+      '................',
+      '.....oooooo.....',
+      '....oyyyyyyo....',
+      '...oyywyyyyyo...',
+      '..oyywyyoyyyyo..',
+      '..oywyyoyyyyyo..',
+      '..oywyyoyyyyyo..',
+      '..oyyyyoyyyyyo..',
+      '..oyyyyoyyyyyo..',
+      '..oyyyyoyyyyyo..',
+      '..oyyyyoyyyyyo..',
+      '...oyyyyyyyyo...',
+      '....oyyyyyyo....',
+      '.....oooooo.....',
+      '................',
+      '................'
+    ]]
+  },
+
+  heart: {
+    palette: { r: '#E0645A', h: '#F6A49C', d: '#A8443D' },
+    frames: [[
+      '................',
+      '................',
+      '..dddd...dddd...',
+      '.drrrrd.drrrrd..',
+      'drhhrrrdrrrrrrd.',
+      'drhrrrrrrrrrrrd.',
+      'drrrrrrrrrrrrrd.',
+      '.drrrrrrrrrrrd..',
+      '..drrrrrrrrrd...',
+      '...drrrrrrrd....',
+      '....drrrrrd.....',
+      '.....drrrd......',
+      '......drd.......',
+      '.......d........',
+      '................',
+      '................'
+    ]]
+  },
+
+
   pill: {
     palette: { r: '#E0645A', h: '#F6A49C', d: '#A8443D', w: '#F1EDE4', s: '#BDB6A8' },
     frames: [[
