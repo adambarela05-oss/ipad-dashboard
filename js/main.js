@@ -8,7 +8,7 @@ function resetIdle() {
   idle.last = Date.now();
   if (art.active) { return; }
   clearTimeout(idle.timer);
-  idle.timer = setTimeout(enterArt, CONFIG.IDLE_TO_ART_MS);
+  idle.timer = setTimeout(function () { if (!Brightness.sleeping) { enterArt(); } }, CONFIG.IDLE_TO_ART_MS);
 }
 
 /* Which sync pace fits right now. */
@@ -78,6 +78,7 @@ function initSetup() {
   Board.init();
   initCalendar();
   renderWeather();
+  Brightness.init();
   startTick();
   loadWeather();
   initIdle();

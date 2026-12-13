@@ -13,7 +13,7 @@ function tick() {
   var k = dateKey(now);
   if (k !== clock.lastDayKey) { clock.lastDayKey = k; calShowToday(); }
 
-  $('night').style.opacity = isNight(now) ? CONFIG.NIGHT_DIM_OPACITY : 0;
+  Brightness.apply();
 
   clock.count++;
   if (clock.count % CONFIG.PIXEL_SHIFT_EVERY_TICKS === 0) {

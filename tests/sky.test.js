@@ -33,7 +33,7 @@ test('daytime theme is light with dark ink', function () {
 
 test('deep night theme is the darkest stop with light ink', function () {
   var t = skyTheme(-40);
-  eq(t.mode, 'dark'); eq(t.top, '#0F1115'); eq(t.ink, '#ECE8DF');
+  eq(t.mode, 'dark'); eq(t.top, '#0F1115'); eq(t.ink, '#F3F0E9');
 });
 
 test('theme flips exactly at the horizon', function () {

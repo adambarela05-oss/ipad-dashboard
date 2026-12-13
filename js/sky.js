@@ -42,8 +42,8 @@ var SKY_INK = {
   light: { ink: '#22252A', ink2: '#5F5A52', ink3: '#8A8378', line: 'rgba(40,32,20,0.14)', chip: 'rgba(70,55,35,0.16)',
     ring: '#8F887C', done: '#2F7D66', checkInk: '#FFFFFF', accent: '#B85E1E',
     urgent: '#B5483C', important: '#B8661F', health: '#2F7D66', routine: '#8C7114', normal: '#2F6D99' },
-  dark: { ink: '#ECE8DF', ink2: '#9AA0A8', ink3: '#6E747C', line: 'rgba(255,255,255,0.10)', chip: 'rgba(255,255,255,0.09)',
-    ring: '#5A616A', done: '#7FB8A4', checkInk: '#121417', accent: '#E39B5B',
+  dark: { ink: '#F3F0E9', ink2: '#BCC1C8', ink3: '#959BA3', line: 'rgba(255,255,255,0.16)', chip: 'rgba(255,255,255,0.12)',
+    ring: '#7D848D', done: '#7FB8A4', checkInk: '#121417', accent: '#E39B5B',
     urgent: '#D9776B', important: '#E39B5B', health: '#7FB8A4', routine: '#D9C26A', normal: '#6FA3C7' }
 };
 
