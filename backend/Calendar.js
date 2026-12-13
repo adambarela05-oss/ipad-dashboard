@@ -11,11 +11,12 @@ var EVENT_MINUTES = 15;
 function syncTaskEvent(task) {
   var start = new Date(task.due);
   var end = new Date(start.getTime() + EVENT_MINUTES * 60000);
+  var tz = Session.getScriptTimeZone();   // America/Phoenix
   var resource = {
     summary: decorateTitle(task.text, task.emoji),
     description: 'Added by your Wall Board',
-    start: { dateTime: start.toISOString() },
-    end: { dateTime: end.toISOString() },
+    start: { dateTime: start.toISOString(), timeZone: tz },
+    end: { dateTime: end.toISOString(), timeZone: tz },
     colorId: groupById(task.group).colorId,
     status: 'confirmed',
     reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },
