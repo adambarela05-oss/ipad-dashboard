@@ -5,6 +5,94 @@
    ========================================================================== */
 var SPRITE_DATA = {
 
+  phone: {
+    palette: { k: '#3B4250', g: '#6C7686', w: '#C9D1DC' },
+    frames: [[
+      '................',
+      '................',
+      '..kkk......kkk..',
+      '.kgggk....kgggk.',
+      '.kgggkkkkkkgggk.',
+      '..kkkggggggkkk..',
+      '.....kggggk.....',
+      '....kggggggk....',
+      '....kgwgwgwk....',
+      '....kggggggk....',
+      '....kgwgwgwk....',
+      '....kggggggk....',
+      '....kkkkkkkk....',
+      '................',
+      '................',
+      '................'
+    ]]
+  },
+
+  dumbbell: {
+    palette: { k: '#2E3440', g: '#8C96A6', h: '#C2CAD6' },
+    frames: [[
+      '................',
+      '................',
+      '................',
+      '.kk..........kk.',
+      'kggk........kggk',
+      'khgk........khgk',
+      'kggkkkkkkkkkkggk',
+      'kggkhhhhhhhhkggk',
+      'kggkkkkkkkkkkggk',
+      'kggk........kggk',
+      'khgk........khgk',
+      '.kk..........kk.',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]
+  },
+
+  cart: {
+    palette: { k: '#3B4250', g: '#8C96A6', r: '#E0645A' },
+    frames: [[
+      '................',
+      'kk..............',
+      '.k..............',
+      '.kkkkkkkkkkkkk..',
+      '.kgrgrgrgrgrk...',
+      '..kgggggggggk...',
+      '..krgrgrgrgrk...',
+      '...kgggggggk....',
+      '...kkkkkkkkk....',
+      '...k............',
+      '...kkkkkkkkkk...',
+      '....kk....kk....',
+      '....kk....kk....',
+      '................',
+      '................',
+      '................'
+    ]]
+  },
+
+  basket: {
+    palette: { b: '#C8963E', d: '#8A6424', w: '#F1EDE4' },
+    frames: [[
+      '................',
+      '................',
+      '.....ww..ww.....',
+      '....wwwwwwwww...',
+      '.dddddddddddddd.',
+      '.dbbbbbbbbbbbbd.',
+      '..dbbdbbdbbdbd..',
+      '..dbbbbbbbbbbd..',
+      '..dbbdbbdbbdbd..',
+      '..dbbbbbbbbbbd..',
+      '...dbbdbbdbbd...',
+      '...dddddddddd...',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]
+  },
+
   coin: {
     palette: { y: '#F2C94C', o: '#B8862A', w: '#FFF1B8' },
     frames: [[
