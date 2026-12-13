@@ -230,6 +230,22 @@ ipad-dashboard/
 
 ---
 
+### Task 6b: Design direction (frontend-design guidance) — owner picks a look
+
+**Files:**
+- Create: `docs/design-direction.md`, `mockups/a.html`, `mockups/b.html`, `mockups/c.html`, `mockups/*.png`
+- Modify (after owner picks): `index.html` CSS tokens
+
+Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-official\frontend-design\1.1.1\skills\frontend-design\SKILL.md). Owner's brief wins where it pins things: charcoal `#121417` base, rounded corners, calm/low clutter, big targets, color groups, retro animated sprites, Ben.
+
+- [ ] **Step 1:** Write `docs/design-direction.md`: subject ("an ADHD-friendly home wall board with a retro-game soul"), 4–6 named hex palette (keeping `#121417` and the five group colors), type (one self-hosted pixel display face used sparingly — e.g. OFL "Press Start 2P" or "Silkscreen" as woff — plus one highly legible text face; Safari 12 supports woff), layout wireframes in ASCII, principles. Remove v1 generic tells: all-caps tracked eyebrows, identical cards everywhere, "A · B · C" meta strings. One memorable element (proposed: Focus box + star sprite); everything else quiet.
+- [ ] **Step 2:** Review the plan against the brief; note what was revised and why.
+- [ ] **Step 3:** Build 3 static mockups (same real content: focus "Call the pharmacy", tasks incl. 💊 meds due in 20 min, 🗑️ trash, 🐕 walk Ben, Next up "Dentist in 45 min") at 1024×768; screenshot each ×2; check all fonts ≤ 60 KB total and render in ES5/Safari-12-safe CSS.
+- [ ] **Step 4:** Owner picks one (or mixes); record choice in `docs/design-direction.md`; apply tokens to `index.html`; Tasks 7–9 use these tokens.
+- [ ] **Step 5:** Commit.
+
+---
+
 ### Task 7: Calendar panel, Next up, legend
 
 **Files:**
