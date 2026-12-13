@@ -41,6 +41,7 @@ var Board = {
   },
   greeting_: function (now) {
     var h = now.getHours();
+    if (h < 5 || h >= 22) { return 'Good night'; }
     return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
   },
   renderHero_: function (state, now) {
