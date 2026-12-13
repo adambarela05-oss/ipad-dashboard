@@ -1,0 +1,29 @@
+/* Shared tokens for the three design previews (Safari 12 safe: no gap, prefixed flex). */
+@font-face { font-family: 'Atkinson'; src: url('../fonts/AtkinsonHyperlegible-400.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Atkinson'; src: url('../fonts/AtkinsonHyperlegible-700.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Pixelify'; src: url('../fonts/PixelifySans-500.woff2') format('woff2'); font-weight: 500; }
+
+html, body { margin: 0; padding: 0; height: 100%; background: #121417; color: #E4E1D8;
+  font-family: 'Atkinson', -apple-system, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; }
+body { overflow: hidden; }
+* { box-sizing: border-box; }
+.row { display: -webkit-flex; display: flex; -webkit-flex-direction: row; flex-direction: row; }
+.col { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.mid { -webkit-align-items: center; align-items: center; }
+.top { -webkit-align-items: flex-start; align-items: flex-start; }
+.end { -webkit-align-items: flex-end; align-items: flex-end; }
+.spread { -webkit-justify-content: space-between; justify-content: space-between; }
+.grow { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+.fixed { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+.fog { color: #8C939C; }
+.pixel { font-family: 'Pixelify', 'Atkinson', monospace; font-weight: 500; }
+.sprite svg { display: block; }
+.chip { background: #2B3038; border-radius: 10px; padding: 4px; }
+.g-urgent { color: #D9776B; } .g-important { color: #E39B5B; } .g-health { color: #7FB8A4; }
+.g-routine { color: #D9C26A; } .g-normal { color: #6FA3C7; }
+.check { width: 40px; height: 40px; border-radius: 12px; border: 2px solid #4A535E; }
+.check.on { background: #7FB8A4; border-color: #7FB8A4; position: relative; }
+.check.on:after { content: ''; position: absolute; left: 12px; top: 5px; width: 9px; height: 17px;
+  border-right: 3px solid #121417; border-bottom: 3px solid #121417; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.label { font-size: 15px; color: #8C939C; margin: 0 0 10px 0; }

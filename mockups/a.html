@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>A â€” Quest log</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#wrap { padding: 20px 24px; }
+/* header */
+#clock { font-size: 80px; line-height: .9; color: #E4E1D8; font-weight: 400; letter-spacing: -1px; }
+#clock small { font-size: 26px; margin-left: 8px; color: #8C939C; }
+#date { font-size: 22px; color: #B7B3A9; margin-top: 8px; }
+#wx { text-align: right; margin-right: 18px; }
+#wx .t { font-size: 48px; line-height: 1; }
+#wx .d { font-size: 17px; color: #B7B3A9; margin-top: 4px; }
+.pillbtn { display: block; min-width: 116px; padding: 13px 18px; border-radius: 26px; background: #1F2329; color: #C9C5BB;
+  font-size: 16px; text-align: center; margin-bottom: 10px; }
+.pillbtn.art { background: #1E2B27; color: #A9D4C4; }
+/* the quest card: the one bold thing */
+#quest { margin: 16px 0 18px 0; padding: 18px 22px; border-radius: 24px; background: #221F17;
+  border: 2px solid #4A3F22; }
+#quest .chip { background: #332C1A; border-radius: 14px; padding: 6px; margin-right: 18px; }
+#quest .title { font-size: 20px; color: #F2C94C; }
+#quest .one { font-size: 32px; color: #F3EBD6; margin-top: 4px; }
+#quest .done { padding: 16px 26px; border-radius: 18px; background: #3A3222; color: #F2D78A; font-size: 19px; margin-left: 16px; }
+/* columns */
+.c1 { width: 290px; margin-right: 18px; }
+.c2 { margin-right: 18px; }
+.c3 { width: 262px; }
+.panel { background: #1B1F25; border-radius: 20px; padding: 16px 18px; margin-bottom: 14px; }
+#next { border-left: 6px solid #E39B5B; }
+#next .what { font-size: 24px; margin-left: 12px; }
+#next .when { font-size: 18px; color: #E39B5B; margin: 6px 0 0 0; }
+.plan div { font-size: 17px; margin-bottom: 10px; color: #D6D2C8; }
+.plan b { display: inline-block; width: 92px; font-weight: 400; color: #8C939C; }
+.task { min-height: 58px; border-bottom: 1px solid #252A31; }
+.task:last-child { border-bottom: 0; }
+.task .chip { margin-right: 12px; }
+.task .txt { font-size: 19px; }
+.task .due { font-size: 14px; margin-top: 2px; }
+.task.done .txt { color: #6E747C; text-decoration: line-through; }
+.task .bar { width: 4px; height: 34px; border-radius: 2px; margin-right: 10px; }
+.add { margin-top: 10px; padding: 13px 14px; border-radius: 14px; background: #15181C; color: #5D646D; font-size: 17px; }
+.ag .day { font-size: 15px; color: #8C939C; margin: 6px 0 6px 0; }
+.ag .ev { font-size: 17px; margin-bottom: 8px; }
+.ag .ev i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 8px; }
+.ag .ev span { color: #8C939C; margin-right: 6px; }
+.dump { font-size: 16px; color: #A9A59B; line-height: 1.45; }
+</style></head>
+<body><div id="wrap">
+
+<div class="row top spread">
+  <div class="grow">
+    <div id="clock">2:15<small>PM</small></div>
+    <div id="date">Tuesday, December 15</div>
+  </div>
+  <div id="wx" class="fixed"><div class="t">â˜€ï¸ 64Â°</div><div class="d">Sunny, high 71Â°</div><div class="d fog">Synced just now</div></div>
+  <div class="fixed"><div class="pillbtn art">Art mode</div><div class="pillbtn">New day</div></div>
+</div>
+
+<div id="quest" class="row mid">
+  <div class="chip fixed sprite" data-sprite="star" data-scale="3"></div>
+  <div class="grow"><div class="title pixel">Today's quest</div><div class="one">Call the pharmacy about the refill</div></div>
+  <div class="done fixed">Done</div>
+</div>
+
+<div class="row top">
+  <div class="c1 fixed">
+    <div class="panel" id="next">
+      <div class="label">Next up</div>
+      <div class="row mid"><div class="chip sprite" data-sprite="tooth" data-scale="2"></div><div class="what">Dentist</div></div>
+      <div class="when">in 45 minutes, at 3:00 PM</div>
+    </div>
+    <div class="panel plan">
+      <div class="label">Today's plan</div>
+      <div><b>Morning</b>Dishes, shower</div>
+      <div><b>Afternoon</b>Dentist at 3</div>
+      <div><b>Evening</b>Trash out, rest</div>
+    </div>
+  </div>
+
+  <div class="c2 grow">
+    <div class="panel">
+      <div class="label">Tasks, 4 to go</div>
+      <div class="task row mid"><div class="bar fixed" style="background:#7FB8A4"></div><div class="chip fixed sprite" data-sprite="pill" data-scale="2"></div>
+        <div class="grow"><div class="txt">Take meds</div><div class="due g-health">in 15 min</div></div><div class="check fixed"></div></div>
+      <div class="task row mid"><div class="bar fixed" style="background:#E39B5B"></div><div class="fixed" style="width:52px"></div>
+        <div class="grow"><div class="txt">Email the landlord</div></div><div class="check fixed"></div></div>
+      <div class="task row mid"><div class="bar fixed" style="background:#6FA3C7"></div><div class="chip fixed sprite" data-sprite="dog" data-scale="2"></div>
+        <div class="grow"><div class="txt">Walk Ben</div></div><div class="check fixed"></div></div>
+      <div class="task row mid"><div class="bar fixed" style="background:#D9C26A"></div><div class="chip fixed sprite" data-sprite="trash" data-scale="2"></div>
+        <div class="grow"><div class="txt">Take out the trash</div><div class="due g-routine">7:00 PM</div></div><div class="check fixed"></div></div>
+      <div class="task row mid done"><div class="bar fixed" style="background:#3A4048"></div><div class="fixed" style="width:52px"></div>
+        <div class="grow"><div class="txt">Buy milk</div></div><div class="check on fixed"></div></div>
+      <div class="add">Add a task</div>
+    </div>
+  </div>
+
+  <div class="c3 fixed">
+    <div class="panel ag">
+      <div class="label">Coming up</div>
+      <div class="day">Today</div>
+      <div class="ev"><i style="background:#E39B5B"></i><span>3:00</span>Dentist</div>
+      <div class="ev"><i style="background:#D9C26A"></i><span>7:00</span>Trash night</div>
+      <div class="day">Wednesday</div>
+      <div class="ev"><i style="background:#6FA3C7"></i><span>10:00</span>Vet for Ben</div>
+      <div class="day">Friday</div>
+      <div class="ev"><i style="background:#D9776B"></i><span>9:00</span>Rent due</div>
+    </div>
+    <div class="panel">
+      <div class="label">Brain dump</div>
+      <div class="dump">Birthday gift for Mom? Look up a new dog food brand.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="../js/sprite-data.js"></script>
+<script>
+var els = document.querySelectorAll('[data-sprite]');
+for (var i = 0; i < els.length; i++) { els[i].innerHTML = spriteSvg(els[i].getAttribute('data-sprite'), +els[i].getAttribute('data-scale')); }
+</script>
+</body></html>

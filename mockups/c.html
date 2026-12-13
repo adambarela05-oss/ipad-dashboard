@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>C — Game HUD</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#wrap { padding: 20px 26px; }
+/* pixel-notched frame: square corners cut by 4px steps (reads as "rounded" in 8-bit) */
+.px { background: #1B1F25; margin: 4px; position: relative;
+  box-shadow: 0 -4px 0 0 #1B1F25, 0 4px 0 0 #1B1F25, -4px 0 0 0 #1B1F25, 4px 0 0 0 #1B1F25; }
+.px.gold { background: #241F14; box-shadow: 0 -4px 0 0 #241F14, 0 4px 0 0 #241F14, -4px 0 0 0 #241F14, 4px 0 0 0 #241F14; }
+.pad { padding: 14px 16px; }
+/* HUD top bar */
+#clock { font-size: 62px; line-height: .95; color: #E4E1D8; }
+#clock small { font-size: 22px; color: #8C939C; margin-left: 8px; }
+#pxclock svg { display: inline-block; vertical-align: bottom; }
+.dump { font-size: 16px; color: #D6D2C8; line-height: 1.4; }
+#foot { margin: 14px 30px 0 30px; font-size: 13px; color: #6E747C; }
+#date { font-size: 19px; color: #B7B3A9; margin-top: 6px; }
+#hud { margin: 0 26px; }
+#hud .cap { font-size: 16px; color: #B7B3A9; margin-bottom: 6px; }
+#hud .cap b { color: #7FB8A4; font-weight: 700; }
+.bar { height: 22px; background: #15181C; padding: 3px; }
+.seg { width: 16.66%; height: 16px; border-right: 3px solid #15181C; background: #262B32; float: left; }
+.seg.on { background: #7FB8A4; }
+.seg:last-child { border-right: 0; }
+#hud .ben { margin-left: 10px; }
+#wx { text-align: right; }
+#wx .t { font-size: 40px; line-height: 1; }
+#wx .d { font-size: 15px; color: #8C939C; margin-top: 4px; }
+/* quest */
+#quest { margin: 18px 4px 16px 4px; }
+#quest .sprite { margin-right: 16px; }
+#quest .title { font-size: 18px; color: #F2C94C; }
+#quest .one { font-size: 28px; color: #F3EBD6; margin-top: 2px; }
+#quest .done { padding: 14px 24px; background: #3A3222; color: #F2D78A; font-size: 18px; margin-left: 14px;
+  box-shadow: 0 -3px 0 0 #3A3222, 0 3px 0 0 #3A3222, -3px 0 0 0 #3A3222, 3px 0 0 0 #3A3222; }
+/* columns */
+.c1 { margin-right: 16px; }
+.c2 { width: 268px; margin-right: 16px; }
+.c3 { width: 236px; }
+.h { font-size: 17px; color: #8C939C; margin-bottom: 10px; }
+.task { min-height: 54px; border-bottom: 2px dotted #262B32; }
+.task:last-child { border-bottom: 0; }
+.task .sprite { margin-right: 12px; }
+.task .txt { font-size: 19px; }
+.task .due { font-size: 14px; margin-top: 2px; }
+.task .tag { width: 10px; height: 10px; margin-right: 10px; }
+.task.done .txt { color: #6E747C; text-decoration: line-through; }
+.check { border-radius: 4px; }
+#next .what { font-size: 22px; margin-left: 12px; }
+#next .when { font-size: 17px; color: #E39B5B; margin-top: 8px; }
+.plan div { font-size: 17px; margin-bottom: 9px; color: #D6D2C8; }
+.plan b { display: inline-block; width: 92px; font-weight: 400; color: #8C939C; }
+.ag .ev { font-size: 17px; margin-bottom: 9px; }
+.ag .ev i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
+.ag .ev span { color: #8C939C; margin-right: 6px; }
+.ag .day { font-size: 14px; color: #8C939C; margin: 4px 0 6px 0; }
+.sq { display: block; padding: 11px 14px; background: #1F2329; color: #C9C5BB; font-size: 15px; text-align: center; margin-bottom: 8px; }
+</style></head>
+<body><div id="wrap">
+
+<div class="row mid">
+  <div class="fixed">
+    <div id="clock"><span id="pxclock" data-time="2:15"></span><small class="pixel">PM</small></div>
+    <div id="date">Tuesday, December 15</div>
+  </div>
+  <div id="hud" class="grow">
+    <div class="cap">Today: <b>2 of 6 done</b></div>
+    <div class="row end">
+      <div class="bar grow"><div class="seg on"></div><div class="seg on"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+      <div class="ben chip fixed sprite" data-sprite="dog" data-scale="3"></div>
+    </div>
+  </div>
+  <div id="wx" class="fixed"><div class="t">☀️ 64°</div><div class="d">Sunny, high 71°</div></div>
+</div>
+
+<div id="quest" class="px gold pad row mid">
+  <div class="sprite fixed" data-sprite="star" data-scale="3"></div>
+  <div class="grow"><div class="title pixel">Quest</div><div class="one">Call the pharmacy about the refill</div></div>
+  <div class="done fixed pixel">Done!</div>
+</div>
+
+<div class="row top">
+  <div class="c1 grow px pad">
+    <div class="h">Tasks</div>
+    <div class="task row mid"><div class="tag fixed" style="background:#7FB8A4"></div><div class="chip sprite fixed" data-sprite="pill" data-scale="2"></div>
+      <div class="grow"><div class="txt">Take meds</div><div class="due g-health">in 15 min</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="tag fixed" style="background:#E39B5B"></div><div class="fixed" style="width:52px"></div>
+      <div class="grow"><div class="txt">Email the landlord</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="tag fixed" style="background:#6FA3C7"></div><div class="chip sprite fixed" data-sprite="dog" data-scale="2"></div>
+      <div class="grow"><div class="txt">Walk Ben</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="tag fixed" style="background:#D9C26A"></div><div class="chip sprite fixed" data-sprite="trash" data-scale="2"></div>
+      <div class="grow"><div class="txt">Take out the trash</div><div class="due g-routine">7:00 PM</div></div><div class="check fixed"></div></div>
+    <div class="task row mid done"><div class="tag fixed" style="background:#3A4048"></div><div class="fixed" style="width:52px"></div>
+      <div class="grow"><div class="txt">Buy milk</div></div><div class="check on fixed"></div></div>
+  </div>
+
+  <div class="c2 fixed">
+    <div class="px pad" id="next" style="margin-bottom:16px">
+      <div class="h">Next up</div>
+      <div class="row mid"><div class="sprite" data-sprite="tooth" data-scale="2"></div><div class="what">Dentist</div></div>
+      <div class="when">in 45 minutes, at 3:00 PM</div>
+    </div>
+    <div class="px pad plan">
+      <div class="h">Plan</div>
+      <div><b>Morning</b>Dishes, shower</div>
+      <div><b>Afternoon</b>Dentist at 3</div>
+      <div><b>Evening</b>Trash out, rest</div>
+    </div>
+  </div>
+
+  <div class="c3 fixed">
+    <div class="px pad ag" style="margin-bottom:16px">
+      <div class="h">Coming up</div>
+      <div class="day">Today</div>
+      <div class="ev"><i style="background:#E39B5B"></i><span>3:00</span>Dentist</div>
+      <div class="ev"><i style="background:#D9C26A"></i><span>7:00</span>Trash night</div>
+      <div class="day">Wednesday</div>
+      <div class="ev"><i style="background:#6FA3C7"></i><span>10:00</span>Vet for Ben</div>
+    </div>
+    <div class="px pad" style="margin-bottom:16px"><div class="h">Brain dump</div><div class="dump">Birthday gift for Mom? Look up a new dog food brand.</div></div>
+    <div class="row"><div class="sq grow" style="margin-right:8px">Art mode</div><div class="sq grow">New day</div></div>
+  </div>
+</div>
+
+</div>
+<div id="foot">Synced just now</div>
+<script src="../js/sprite-data.js"></script>
+<script>
+var els = document.querySelectorAll('[data-sprite]');
+for (var i = 0; i < els.length; i++) { els[i].innerHTML = spriteSvg(els[i].getAttribute('data-sprite'), +els[i].getAttribute('data-scale')); }
+// 5x7 bitmap digits: drawn on purpose so 5, 6, 8, 9 can't be confused
+var PXD = {
+  '0':['01110','10001','10011','10101','11001','10001','01110'],
+  '1':['00100','01100','00100','00100','00100','00100','01110'],
+  '2':['01110','10001','00001','00010','00100','01000','11111'],
+  '3':['11110','00001','00001','01110','00001','00001','11110'],
+  '4':['00010','00110','01010','10010','11111','00010','00010'],
+  '5':['11111','10000','11110','00001','00001','10001','01110'],
+  '6':['00110','01000','10000','11110','10001','10001','01110'],
+  '7':['11111','00001','00010','00100','01000','01000','01000'],
+  '8':['01110','10001','10001','01110','10001','10001','01110'],
+  '9':['01110','10001','10001','01111','00001','00010','01100'],
+  ':':['0','0','1','0','1','0','0']
+};
+function pixelTime(str, px, color) {
+  var x = 0, rects = '', i, r, c, g;
+  for (i = 0; i < str.length; i++) {
+    g = PXD[str.charAt(i)];
+    for (r = 0; r < 7; r++) for (c = 0; c < g[r].length; c++)
+      if (g[r].charAt(c) === '1') rects += '<rect x="' + (x + c) * px + '" y="' + r * px + '" width="' + px + '" height="' + px + '"/>';
+    x += g[0].length + 1;
+  }
+  return '<svg width="' + (x - 1) * px + '" height="' + 7 * px + '" fill="' + color + '" shape-rendering="crispEdges">' + rects + '</svg>';
+}
+var pc = document.getElementById('pxclock');
+pc.innerHTML = pixelTime(pc.getAttribute('data-time'), 8, '#E4E1D8');
+</script>
+</body></html>

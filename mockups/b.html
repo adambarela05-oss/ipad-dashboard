@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>B — Quiet console</title>
+<link rel="stylesheet" href="base.css">
+<style>
+#wrap { padding: 26px 34px; }
+/* hero: what's next */
+#nextLabel { font-size: 17px; color: #8C939C; margin-bottom: 4px; }
+#next .chip { margin-right: 18px; padding: 6px; border-radius: 14px; }
+#next .big { font-size: 64px; line-height: 1.02; font-weight: 700; color: #F0ECE2; letter-spacing: -1px; }
+#next .big em { font-style: normal; color: #E39B5B; }
+#side { text-align: right; }
+#side .time { font-size: 46px; line-height: 1; color: #D6D2C8; }
+#side .time small { font-size: 18px; color: #8C939C; margin-left: 4px; }
+#side .sub { font-size: 17px; color: #8C939C; margin-top: 6px; }
+/* the one thing: a single quiet sentence */
+#one { margin: 26px 0 22px 0; padding: 0 0 22px 0; border-bottom: 1px solid #262B32; }
+#one .sprite { margin-right: 14px; }
+#one .txt { font-size: 26px; color: #E4E1D8; }
+#one .txt span { color: #8C939C; }
+#one .ring { width: 46px; height: 46px; border-radius: 23px; border: 2px solid #5A616A; margin-left: 16px; }
+/* three quiet columns, no boxes */
+.colA { margin-right: 40px; }
+.colB { width: 230px; margin-right: 40px; }
+.colC { width: 220px; }
+.task { min-height: 54px; }
+.task .bar { width: 3px; height: 30px; margin-right: 14px; border-radius: 2px; }
+.task .sprite { margin-right: 12px; }
+.task .txt { font-size: 20px; }
+.task .due { font-size: 14px; margin-top: 1px; }
+.task .check { width: 36px; height: 36px; border-radius: 18px; }
+.task.done .txt { color: #6E747C; text-decoration: line-through; }
+.task .check.on:after { left: 11px; top: 4px; }
+.add { margin-top: 8px; font-size: 18px; color: #5D646D; padding: 10px 0; border-top: 1px dashed #2A3038; }
+.plan div { font-size: 18px; margin-bottom: 14px; color: #D6D2C8; line-height: 1.35; }
+.plan b { display: block; font-weight: 400; font-size: 14px; color: #8C939C; }
+.ag .day { font-size: 14px; color: #8C939C; margin: 2px 0 6px 0; }
+.ag .ev { font-size: 18px; margin-bottom: 12px; padding-left: 12px; border-left: 3px solid #3A4048; }
+.ag .ev span { display: block; font-size: 14px; color: #8C939C; }
+.dump { font-size: 16px; color: #8C939C; line-height: 1.45; margin-top: 18px; }
+.foot { position: absolute; left: 34px; right: 34px; bottom: 18px; font-size: 14px; color: #5D646D; }
+.foot span { margin-left: 22px; }
+</style></head>
+<body><div id="wrap">
+
+<div class="row top spread">
+  <div class="grow">
+    <div id="nextLabel">Next up</div>
+    <div id="next" class="row mid">
+      <div class="chip fixed sprite" data-sprite="tooth" data-scale="3"></div>
+      <div class="big">Dentist <em>in 45 min</em></div>
+    </div>
+  </div>
+  <div id="side" class="fixed">
+    <div class="time">2:15<small>PM</small></div>
+    <div class="sub">Tuesday, December 15</div>
+    <div class="sub">☀️ 64°, sunny</div>
+  </div>
+</div>
+
+<div id="one" class="row mid">
+  <div class="sprite fixed" data-sprite="star" data-scale="2"></div>
+  <div class="txt grow"><span>The one thing today:</span> call the pharmacy about the refill</div>
+  <div class="ring fixed"></div>
+</div>
+
+<div class="row top">
+  <div class="colA grow">
+    <div class="label">4 tasks to go</div>
+    <div class="task row mid"><div class="bar fixed" style="background:#7FB8A4"></div><div class="chip sprite fixed" data-sprite="pill" data-scale="2"></div>
+      <div class="grow"><div class="txt">Take meds</div><div class="due g-health">in 15 min</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="bar fixed" style="background:#E39B5B"></div><div class="fixed" style="width:52px"></div>
+      <div class="grow"><div class="txt">Email the landlord</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="bar fixed" style="background:#6FA3C7"></div><div class="chip sprite fixed" data-sprite="dog" data-scale="2"></div>
+      <div class="grow"><div class="txt">Walk Ben</div></div><div class="check fixed"></div></div>
+    <div class="task row mid"><div class="bar fixed" style="background:#D9C26A"></div><div class="chip sprite fixed" data-sprite="trash" data-scale="2"></div>
+      <div class="grow"><div class="txt">Take out the trash</div><div class="due g-routine">7:00 PM</div></div><div class="check fixed"></div></div>
+    <div class="task row mid done"><div class="bar fixed" style="background:#3A4048"></div><div class="fixed" style="width:52px"></div>
+      <div class="grow"><div class="txt">Buy milk</div></div><div class="check on fixed"></div></div>
+    <div class="add">+ Add a task</div>
+  </div>
+
+  <div class="colB fixed plan">
+    <div class="label">Today's plan</div>
+    <div><b>Morning</b>Dishes, shower</div>
+    <div><b>Afternoon</b>Dentist at 3</div>
+    <div><b>Evening</b>Trash out, rest</div>
+    <div class="dump">Brain dump: birthday gift for Mom? Look up a new dog food brand.</div>
+  </div>
+
+  <div class="colC fixed ag">
+    <div class="label">Coming up</div>
+    <div class="day">Today</div>
+    <div class="ev" style="border-color:#E39B5B"><span>3:00 PM</span>Dentist</div>
+    <div class="ev" style="border-color:#D9C26A"><span>7:00 PM</span>Trash night</div>
+    <div class="day">Wednesday</div>
+    <div class="ev" style="border-color:#6FA3C7"><span>10:00 AM</span>Vet for Ben</div>
+  </div>
+</div>
+
+<div class="foot row spread"><div>Synced just now</div><div>Art mode<span>New day</span></div></div>
+</div>
+<script src="../js/sprite-data.js"></script>
+<script>
+var els = document.querySelectorAll('[data-sprite]');
+for (var i = 0; i < els.length; i++) { els[i].innerHTML = spriteSvg(els[i].getAttribute('data-sprite'), +els[i].getAttribute('data-scale')); }
+</script>
+</body></html>
