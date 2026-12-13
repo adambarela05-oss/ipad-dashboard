@@ -27,6 +27,7 @@ var Board = {
     Board.renderFields_(state);
     Board.renderTasks_(state, false);
     Board.renderHero_(state, new Date());
+    if (typeof renderAgenda === 'function') { renderAgenda(); }
   },
 
   onTick: function (now) {

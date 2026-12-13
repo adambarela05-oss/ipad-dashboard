@@ -23,6 +23,7 @@ function tick() {
 
   Sky.update(now);
   Sync.renderStatus();
+  if (clock.count % 4 === 0) { renderAgenda(); }   // drop finished events once a minute
   Board.onTick(now);
   if (art.active) { updateArtClock(now); }
 }

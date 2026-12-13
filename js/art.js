@@ -137,6 +137,8 @@ function updateArtClock(now) {
   $('artDate').textContent = formatShortDate(now);
   var d = weather.data;
   $('artWx').textContent = d ? (wxEmoji(d.desc, d.isDay) + ' ' + d.temp + '°  ' + d.desc) : '';
+  var n = nextUp(Board.events, Sync.state.tasks, now.getTime());
+  $('artNext').textContent = n ? 'Next: ' + n.title + ' ' + formatCountdown(n.startMs, now.getTime()) : '';
 }
 
 function placeArtClock(immediate) {
@@ -237,4 +239,5 @@ function exitArt() {
   art.hideTimer = setTimeout(function () { if (!art.active) { ov.style.display = 'none'; clearArtImages(); } }, 1700);
   resetIdle();
   Sync.syncNow();          // catch up on anything added while the art was showing
+  loadEvents();
 }

@@ -39,6 +39,7 @@ function initVisibility() {
     if (document.hidden) { stopTick(); return; }
     startTick();
     if (Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
+    loadEvents();
     Sync.syncNow();
     resetIdle();
   }, false);
@@ -64,6 +65,7 @@ function initSetup() {
       }
       ov.style.display = 'none';
       Sync.syncNow();
+      loadEvents();
     });
   }, false);
 }
@@ -72,6 +74,7 @@ function initSetup() {
   art.layers = [$('artA'), $('artB')];
   Sync.init();
   Sync.modeFn = currentMode;
+  initSetup();
   Board.init();
   initCalendar();
   renderWeather();
@@ -79,7 +82,7 @@ function initSetup() {
   loadWeather();
   initIdle();
   initVisibility();
-  initSetup();
+
   Sync.syncNow();
   setTimeout(function () {
     if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }

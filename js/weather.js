@@ -28,7 +28,7 @@ function renderWeather() {
   var hi = d.hiLabel + ' ' + d.hi + '°', lo = d.loLabel + ' ' + d.lo + '°';
   $('wxHiLo').textContent = d.hiLabel === 'High' ? hi + ', ' + lo : lo + ', ' + hi;
   var stale = Date.now() - d.ts > 2 * 60 * 60 * 1000;
-  $('wxUpd').textContent = CONFIG.LOCATION_NAME + (stale ? ' (weather offline)' : '');
+  $('wxUpd').textContent = stale ? 'Weather offline' : '';
   updateArtClock(new Date());
 }
 
