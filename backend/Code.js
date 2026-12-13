@@ -38,6 +38,8 @@ function handle_(p) {
     switch (p.action) {
       case 'ping':  return { ok: true, version: BACKEND_VERSION };
       case 'state': { var s = loadState(); return { ok: true, rev: s.rev, state: s }; }
+      case 'calendar': return { ok: true, events: listEvents(p.days) };
+      case 'debugDeleteEvent': return debugDeleteEvent_(p.id);
       case 'op':    return runOps_([parseMaybe_(p.op)], false);
       case 'ops':   return runOps_(parseMaybe_(p.ops), true);
       default:      return { ok: false, error: 'unknown action' };
@@ -74,7 +76,7 @@ function runOps_(ops, many) {
       var r = applyOp(state, ops[i], new Date().toISOString());
       if (r.changed) { afterOp_(ops[i], r, before); anyChange = true; }
       state = r.state;
-      results.push({ changed: r.changed, task: r.task, rolled: !!r.rolled });
+      results.push({ changed: r.changed, task: r.task, rolled: !!r.rolled, dueSpoken: r.dueSpoken || '' });
     }
     if (anyChange) { saveState(state); }
     if (many) { return { ok: true, rev: state.rev, results: results }; }
@@ -82,8 +84,34 @@ function runOps_(ops, many) {
   } finally { lock.releaseLock(); }
 }
 
-/* Hook for side effects after a successful change (calendar sync lands here in step 4). */
-function afterOp_(op, r, before) { }
+/* Side effects after a successful change: keep Google Calendar in step with
+   timed tasks. Routine tasks use their own recurring event (Routines.js). */
+function afterOp_(op, r, before) {
+  var t;
+  if (op.action === 'addTask' || op.action === 'updateTask') {
+    t = r.task;
+    if (!t || t.source === 'routine') { return; }
+    if (t.due && !t.done) {
+      t.eventId = syncTaskEvent(t);
+    } else if (!t.due && t.eventId) {
+      deleteTaskEvent(t.eventId); t.eventId = null;
+    }
+    if (t.due) { r.dueSpoken = spokenDue(t.due); }
+  } else if (op.action === 'deleteTask') {
+    t = r.task;
+    if (t && t.eventId && t.source !== 'routine') { deleteTaskEvent(t.eventId); }
+  }
+}
+
+/* Smoke-test helper: removes the calendar event of a smoke-test task only,
+   to prove the board copes when an event was deleted by hand. */
+function debugDeleteEvent_(taskId) {
+  if (String(taskId).indexOf('smoke-') !== 0) { return { ok: false, error: 'smoke tasks only' }; }
+  var s = loadState(), i = findTaskIndex(s.tasks, taskId);
+  if (i < 0 || !s.tasks[i].eventId) { return { ok: false, error: 'no event' }; }
+  deleteTaskEvent(s.tasks[i].eventId);
+  return { ok: true };
+}
 
 /* Owner runs this ONCE from the script editor so Google asks for permission
    (Sheets, Calendar, triggers) in one go. It also creates the Sheet. */

@@ -53,4 +53,31 @@ $del = Op @{ action = 'deleteTask'; id = 'smoke-1' }
 $s2 = Call @{ action = 'state'; key = $key }
 Check 'deleteTask + cleanup' ($del.changed -eq $true -and @($s2.state.tasks | Where-Object { $_.id -like 'smoke-*' }).Count -eq 0)
 
+# --- Calendar: timed task -> colored event with alert ---
+$due = (Get-Date).ToUniversalTime().AddHours(2).ToString('yyyy-MM-ddTHH:mm:00.000Z')
+$t = Op @{ action = 'addTask'; id = 'smoke-cal'; text = 'important test appointment (smoke)'; due = $due; source = 'claude' }
+$evId = $t.result.task.eventId
+Check 'timed task creates calendar event' ($t.changed -eq $true -and $evId)
+Check 'Siri wording for due time' ($t.result.dueSpoken -match '^\d{1,2}:\d\d [AP]M')
+$cal = Call @{ action = 'calendar'; key = $key; days = 2 }
+$ev = @($cal.events | Where-Object { $_.id -eq $evId })
+Check 'event listed, orange Important color' ($ev.Count -eq 1 -and $ev[0].hex -eq '#E39B5B' -and $ev[0].group -eq 'important')
+Check 'event title drops the "important" prefix word' ($ev[0].title -eq 'test appointment (smoke)')
+
+$later = (Get-Date).ToUniversalTime().AddHours(3).ToString('yyyy-MM-ddTHH:mm:00.000Z')
+$mv = Op @{ action = 'updateTask'; id = 'smoke-cal'; fields = @{ due = $later } }
+Check 'moving the time keeps the same event' ($mv.result.task.eventId -eq $evId)
+
+$dd = Call @{ action = 'debugDeleteEvent'; key = $key; id = 'smoke-cal' }
+$gone = Op @{ action = 'deleteTask'; id = 'smoke-cal' }
+Check 'missing event id is tolerated' ($dd.ok -eq $true -and $gone.ok -eq $true -and $gone.changed -eq $true)
+$cal2 = Call @{ action = 'calendar'; key = $key; days = 2 }
+Check 'event gone after delete' (@($cal2.events | Where-Object { $_.id -eq $evId }).Count -eq 0)
+
+$t2 = Op @{ action = 'addTask'; id = 'smoke-cal2'; text = 'walk Ben (smoke)'; due = $due; source = 'claude' }
+$e2 = $t2.result.task.eventId
+$d2 = Op @{ action = 'deleteTask'; id = 'smoke-cal2' }
+$cal3 = Call @{ action = 'calendar'; key = $key; days = 2 }
+Check 'deleting a timed task deletes its event' ($e2 -and $d2.changed -eq $true -and @($cal3.events | Where-Object { $_.id -eq $e2 }).Count -eq 0)
+
 if ($script:fails) { Write-Output "$($script:fails) FAILED"; exit 1 } else { Write-Output 'ALL SMOKE CHECKS OK'; exit 0 }

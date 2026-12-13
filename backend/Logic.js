@@ -92,7 +92,7 @@ function applyOp(state, op, nowIso) {
         if (d2.due !== t.due) { t.due = d2.due; changed = true; }
       }
       if (f.group !== undefined && f.group !== t.group) { t.group = groupById(f.group).id; changed = true; }
-      if (f.eventId !== undefined && f.eventId !== t.eventId) { t.eventId = f.eventId; changed = true; }
+      // eventId is set only by the server (Calendar.js), never by devices.
       return result_(s, changed, t);
     }
 
