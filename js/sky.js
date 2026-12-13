@@ -88,3 +88,35 @@ function applySky(theme) {
   }
   document.documentElement.className = 'sky-' + theme.mode;
 }
+
+/* Page driver: call Sky.update(now) on every clock tick. Within the day or
+   the night the colors drift a tiny bit per tick; at sunrise/sunset (the ink
+   flips) the sky layers cross-fade and the board fades out and back in. */
+var Sky = {
+  mode: null, front: 'skyA',
+  gradient_: function (el, th) {
+    el.style.background = th.bottom;
+    el.style.backgroundImage = '-webkit-linear-gradient(top, ' + th.top + ', ' + th.bottom + ')';
+    el.style.backgroundImage = 'linear-gradient(to bottom, ' + th.top + ', ' + th.bottom + ')';
+  },
+  update: function (now) {
+    var th = skyTheme(sunElevation(now, CONFIG.LAT, CONFIG.LON));
+    var front = document.getElementById(Sky.front);
+    if (Sky.mode === null || th.mode === Sky.mode) {
+      Sky.mode = th.mode;
+      Sky.gradient_(front, th);
+      applySky(th);
+      return;
+    }
+    Sky.mode = th.mode;
+    var backId = Sky.front === 'skyA' ? 'skyB' : 'skyA', back = document.getElementById(backId);
+    var fade = [document.getElementById('app'), document.getElementById('foot')], i;
+    Sky.gradient_(back, th);
+    back.style.opacity = 1; front.style.opacity = 0; Sky.front = backId;
+    for (i = 0; i < fade.length; i++) { if (fade[i]) { fade[i].style.opacity = 0; } }
+    setTimeout(function () {
+      applySky(th);
+      for (i = 0; i < fade.length; i++) { if (fade[i]) { fade[i].style.opacity = 1; } }
+    }, 1500);
+  }
+};

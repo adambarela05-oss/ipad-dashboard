@@ -21,6 +21,7 @@ function tick() {
     $('app').style.webkitTransform = v; $('app').style.transform = v;
   }
 
+  Sky.update(now);
   Sync.renderStatus();
   Board.onTick(now);
   if (art.active) { updateArtClock(now); }

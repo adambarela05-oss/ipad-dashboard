@@ -9,6 +9,8 @@ var BOARD_FIELDS = { focusInput: 'focus', planMorning: 'morning', planAfternoon:
 
 var Board = {
   lastSig: null,   // null = never drawn (so an empty list still shows its message)
+  heroSig: null,
+  events: [],      // Google Calendar events (filled in by the calendar panel, step 7)
   fieldTimers: {},
 
   init: function () {
@@ -16,6 +18,7 @@ var Board = {
     Board.bindFocusDone_();
     Board.bindTasks_();
     Board.bindNewDay_();
+    $('focusStar').innerHTML = spriteSvg('star', 2);
     Sync.onChange(Board.render);
     Board.render(Sync.state);
   },
@@ -23,10 +26,46 @@ var Board = {
   render: function (state) {
     Board.renderFields_(state);
     Board.renderTasks_(state, false);
+    Board.renderHero_(state, new Date());
   },
 
   onTick: function (now) {
     Board.renderTasks_(Sync.state, true);   // refresh "due" labels each tick (cheap)
+    Board.renderHero_(Sync.state, now);
+  },
+
+  /* ---------- the big line at the top: what's next ---------- */
+  iconHtml_: function (sprite, emoji, scale) {
+    if (sprite && typeof SPRITE_DATA !== 'undefined' && SPRITE_DATA[sprite]) { return spriteSvg(sprite, scale); }
+    return emoji ? '<span>' + emoji + '</span>' : '';
+  },
+  greeting_: function (now) {
+    var h = now.getHours();
+    return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+  },
+  renderHero_: function (state, now) {
+    var n = nextUp(Board.events, state.tasks, now.getTime());
+    var when = n ? formatCountdown(n.startMs, now.getTime()) : '';
+    var sig = n ? [n.title, n.sprite, n.emoji, when].join('|') : 'none|' + Board.greeting_(now);
+    if (sig === Board.heroSig) { return; }
+    Board.heroSig = sig;
+    var label = $('heroLabel'), text = $('heroText'), icon = $('heroIcon');
+    if (!n) {
+      label.innerHTML = '&nbsp;';
+      text.className = 'grow calm';
+      text.textContent = Board.greeting_(now);
+      icon.className = 'chip nogrow none'; icon.innerHTML = '';
+      return;
+    }
+    label.textContent = 'Next up';
+    text.className = 'grow';
+    text.textContent = n.title + ' ';
+    var em = document.createElement('em');
+    em.textContent = when;
+    text.appendChild(em);
+    var ic = Board.iconHtml_(n.sprite, n.emoji, 3);
+    icon.className = ic ? 'chip nogrow' : 'chip nogrow none';
+    icon.innerHTML = ic;
   },
 
   /* ---------- text fields (auto-saved, synced) ---------- */
@@ -56,7 +95,7 @@ var Board = {
       if (el !== document.activeElement && el.value !== v) { el.value = v; }
     }
     var box = $('focusBox');
-    var want = state.board.focusDone ? 'done' : '';
+    var want = 'row center-y' + (state.board.focusDone ? ' done' : '');
     if (box.className.replace(' celebrate', '') !== want) { box.className = want; }
   },
 
@@ -66,7 +105,7 @@ var Board = {
       Sync.apply({ action: 'setBoard', key: 'focusDone', value: nowDone });
       var box = $('focusBox');
       if (nowDone) {
-        box.className = 'done'; void box.offsetWidth; box.className = 'done celebrate';
+        box.className = 'row center-y done'; void box.offsetWidth; box.className = 'row center-y done celebrate';
         setTimeout(function () { box.className = box.className.replace(' celebrate', ''); }, 1000);
       }
     }, false);
@@ -109,7 +148,7 @@ var Board = {
     var parts = [];
     for (var i = 0; i < state.tasks.length; i++) {
       var t = state.tasks[i];
-      parts.push([t.id, t.text, t.done, t.group, t.emoji, Board.dueLabel_(t, now)].join('|'));
+      parts.push([t.id, t.text, t.done, t.group, t.emoji, t.sprite, Board.dueLabel_(t, now)].join('|'));
     }
     return parts.join('\n');
   },
@@ -135,13 +174,16 @@ var Board = {
   updateCount_: function (state) {
     var left = 0;
     for (var i = 0; i < state.tasks.length; i++) { if (!state.tasks[i].done) { left++; } }
-    $('taskCount').textContent = state.tasks.length ? (left === 0 ? 'All done. Nice work ✨' : left + ' to go') : '';
+    $('taskCount').textContent = state.tasks.length ? (left === 0 ? 'All done. Nice work ✨' : left + (left === 1 ? ' task' : ' tasks') + ' to go') : 'Tasks';
+    $('clearDoneBtn').className = 'flink' + (state.tasks.length > left ? '' : ' hide');
   },
 
   taskLi_: function (t, now) {
     var li = document.createElement('li');
     li.className = t.done ? 'done' : '';
-    li.style.borderLeftColor = groupById(t.group).hex;
+    var bar = document.createElement('span');
+    bar.className = 'tbar';
+    bar.style.background = 'var(--' + (groupById(t.group).id || 'normal') + ')';
 
     var chk = document.createElement('button');
     chk.type = 'button'; chk.className = 'chk';
@@ -161,8 +203,9 @@ var Board = {
     }, false);
 
     var icon = document.createElement('span');
-    icon.className = 'ticon';
-    icon.textContent = t.emoji || '';
+    var ic = Board.iconHtml_(t.sprite, t.emoji, 2);
+    icon.className = 'ticon chip' + (ic ? '' : ' blank');
+    icon.innerHTML = ic;
 
     var body = document.createElement('div');
     body.className = 'tbody tap';
@@ -184,7 +227,7 @@ var Board = {
     del.setAttribute('aria-label', 'Delete task');
     del.addEventListener('click', function () { Sync.apply({ action: 'deleteTask', id: t.id }); }, false);
 
-    li.appendChild(chk); li.appendChild(icon); li.appendChild(body); li.appendChild(del);
+    li.appendChild(bar); li.appendChild(icon); li.appendChild(body); li.appendChild(del); li.appendChild(chk);
     return li;
   }
 };

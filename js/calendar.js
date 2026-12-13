@@ -39,3 +39,41 @@ function initCalendar() {
   $('calTitle').addEventListener('click', calShowToday, false);
   calShowToday();
 }
+
+/* ---------- Next up: the one upcoming thing shown big at the top ---------- */
+var TASK_GRACE_MS = 60 * 60 * 1000;   // an undone task stays "next" for an hour after its time
+
+/* "now", "in 12 min", "in 1 hr 5 min", "in 2 hr", or "at 7:00 PM" when more than 3 hours away. */
+function formatCountdown(startMs, nowMs) {
+  var mins = Math.round((startMs - nowMs) / 60000);
+  if (mins < 1) { return 'now'; }
+  if (mins < 60) { return 'in ' + mins + ' min'; }
+  if (mins <= 180) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return 'in ' + h + ' hr' + (m ? ' ' + m + ' min' : '');
+  }
+  return 'at ' + formatTimeShort(new Date(startMs));
+}
+
+/* Earliest of today's not-finished timed events and undone tasks due today.
+   -> {title, startMs, hex, sprite, emoji} or null */
+function nextUp(events, tasks, nowMs) {
+  var today = dateKey(new Date(nowMs)), best = null, i, s, e, t, c;
+  function consider(item) { if (!best || item.startMs < best.startMs) { best = item; } }
+  for (i = 0; i < (events || []).length; i++) {
+    e = events[i];
+    if (e.allDay) { continue; }
+    s = new Date(e.start).getTime();
+    if (isNaN(s) || dateKey(new Date(s)) !== today || new Date(e.end).getTime() <= nowMs) { continue; }
+    c = classifyTask(e.title || '');
+    consider({ title: e.title, startMs: s, hex: e.hex || groupById(c.group).hex, sprite: c.sprite, emoji: c.emoji });
+  }
+  for (i = 0; i < (tasks || []).length; i++) {
+    t = tasks[i];
+    if (t.done || !t.due) { continue; }
+    s = new Date(t.due).getTime();
+    if (isNaN(s) || dateKey(new Date(s)) !== today || s + TASK_GRACE_MS <= nowMs) { continue; }
+    consider({ title: t.text, startMs: s, hex: groupById(t.group).hex, sprite: t.sprite || '', emoji: t.emoji || '' });
+  }
+  return best;
+}
