@@ -2,3 +2,4 @@
 spike/
 preview.png
 node_modules/
+tests/_integration.html

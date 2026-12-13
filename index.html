@@ -3,40 +3,18 @@
 <head>
 <meta charset="utf-8">
 <!--
-  ===========================================================================
-   WALL DASHBOARD — single-file, built for iPad mini 2 / iOS 12.5.x / Safari 12
-  ===========================================================================
-   - Strict ES5 JavaScript (var, function, XMLHttpRequest). No let/const,
-     arrow functions, template strings, fetch, Promise, or flex "gap".
-   - Everything you will want to customise is in the CONFIG block at the top
-     of the <script> section (search for "CONFIG").
-   - Data sources (all free, open-access, no API keys):
-       * Weather ............ National Weather Service  https://api.weather.gov
-       * Art ................ Art Institute of Chicago  https://api.artic.edu
-                              Cleveland Museum of Art   https://openaccess-api.clevelandart.org
-                              The Met Collection API    https://collectionapi.metmuseum.org
-                              NASA Image Library        https://images-api.nasa.gov
-   - TIP: In Safari tap Share > "Add to Home Screen" and launch from the icon
-     for a full-screen, chrome-free dashboard.
-  ===========================================================================
+  WALL BOARD — runs on an iPad mini 2 (iOS 12, Safari 12): strict ES5, no build step.
+  Settings: js/config.js   ·   Color groups & emoji words: backend/Rules.js
+  Data lives in your Google Sheet "Wall Board Data" via the Google script in backend/.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="apple-mobile-web-app-title" content="Board">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#121417">
-<title>Dashboard</title>
+<title>Wall Board</title>
 <style>
-/* ---------- Base / palette ------------------------------------------------
-   bg        #121417   (deep charcoal)
-   panel     #1A1D22
-   line      #262B31
-   text      #D3D8DE   (muted, not pure white)
-   muted     #8A929C
-   calm      #7FB8A4   (teal accent)
-   focus     #E2B872   (warm amber accent)
---------------------------------------------------------------------------- */
 html, body {
   margin: 0; padding: 0; height: 100%;
   background: #121417; color: #D3D8DE;
@@ -47,7 +25,7 @@ html, body {
 }
 body { overflow: hidden; }
 * { box-sizing: border-box; }
-button, .tap { cursor: pointer; }  /* iOS needs cursor:pointer for taps on non-links */
+button, .tap { cursor: pointer; }
 
 #app {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
@@ -56,27 +34,25 @@ button, .tap { cursor: pointer; }  /* iOS needs cursor:pointer for taps on non-l
   -webkit-transition: -webkit-transform 3s ease; transition: transform 3s ease;
 }
 
-/* ---------- Flex helpers (prefixed for Safari 12) ---------- */
 .row   { display: -webkit-flex; display: flex; -webkit-flex-direction: row; flex-direction: row; }
-.col-d { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
 .center-y { -webkit-align-items: center; align-items: center; }
 .between  { -webkit-justify-content: space-between; justify-content: space-between; }
 .grow     { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
 .nogrow   { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
 
-/* ---------- Header (clock + weather) ---------- */
+/* Header */
 #header { margin-bottom: 14px; }
 #time { font-size: 72px; font-weight: 200; letter-spacing: -1px; line-height: 1; color: #E3E7EB; }
 #ampm { font-size: 22px; font-weight: 300; color: #8A929C; margin-left: 6px; }
 #date { font-size: 21px; color: #9AA2AC; margin-top: 6px; font-weight: 300; }
-
 #weather { text-align: right; }
 #wxMain { -webkit-justify-content: flex-end; justify-content: flex-end; }
 #wxIcon { font-size: 40px; margin-right: 10px; line-height: 1; }
 #wxTemp { font-size: 54px; font-weight: 200; line-height: 1; color: #E3E7EB; }
 #wxDesc { font-size: 17px; color: #AEB5BE; margin-top: 4px; }
 #wxHiLo { font-size: 15px; color: #8A929C; margin-top: 3px; }
-#wxUpd  { font-size: 12px; color: #5F6872; margin-top: 3px; }
+#wxUpd, #syncStatus { font-size: 12px; color: #5F6872; margin-top: 3px; }
+#syncStatus.offline { color: #C9A86A; }
 
 .headBtns { margin-left: 22px; }
 .btn {
@@ -88,62 +64,41 @@ button, .tap { cursor: pointer; }  /* iOS needs cursor:pointer for taps on non-l
 .btn:active { background: #2E343C; -webkit-transform: scale(.97); transform: scale(.97); }
 .btn.small { min-height: 44px; padding: 0 16px; font-size: 15px; border-radius: 14px; }
 .btn.calm  { background: #23332E; color: #A9D4C4; }
-.btn + .btn { margin-left: 10px; }
 .stack .btn { display: block; width: 100%; }
-.stack .btn + .btn { margin-left: 0; margin-top: 10px; }
+.stack .btn + .btn { margin-top: 10px; }
 
-/* ---------- Panels ---------- */
-.panel {
-  background: #1A1D22; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px;
-  border: 1px solid #20242A;
-}
-.ptitle {
-  font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
-  color: #8A929C; margin: 0 0 12px 2px; font-weight: 600;
-}
+/* Panels */
+.panel { background: #1A1D22; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; border: 1px solid #20242A; }
+.ptitle { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #8A929C; margin: 0 0 12px 2px; font-weight: 600; }
 
 textarea, input[type=text] {
   -webkit-appearance: none; outline: 0; width: 100%;
   background: #14171B; color: #D3D8DE; border: 1px solid #262B31; border-radius: 14px;
-  font-size: 17px; font-family: inherit; padding: 12px 14px; line-height: 1.4;
-  resize: none;
+  font-size: 17px; font-family: inherit; padding: 12px 14px; line-height: 1.4; resize: none;
   -webkit-transition: border-color .2s; transition: border-color .2s;
 }
 textarea:focus, input[type=text]:focus { border-color: #3C6E5E; }
 ::-webkit-input-placeholder { color: #545C66; }
 
-/* ---------- Focus box ---------- */
-#focusBox {
-  background: #211E17; border: 1px solid #3A3222; border-radius: 22px;
-  padding: 16px 20px; margin-bottom: 16px;
-  -webkit-transition: background .6s, border-color .6s; transition: background .6s, border-color .6s;
-}
+/* Focus box */
+#focusBox { background: #211E17; border: 1px solid #3A3222; border-radius: 22px; padding: 16px 20px; margin-bottom: 16px;
+  -webkit-transition: background .6s, border-color .6s; transition: background .6s, border-color .6s; }
 #focusBox .ptitle { color: #E2B872; margin-bottom: 10px; }
-#focusInput {
-  font-size: 26px; font-weight: 300; background: transparent; border: 0; padding: 4px 2px;
-  color: #F1E6D0;
-}
+#focusInput { font-size: 26px; font-weight: 300; background: transparent; border: 0; padding: 4px 2px; color: #F1E6D0; }
 #focusInput::-webkit-input-placeholder { color: #6E644F; }
 #focusDoneBtn { margin-left: 14px; background: #3A3222; color: #E9CF9A; min-width: 120px; }
 #focusBox.done { background: #1C2622; border-color: #2F4A40; }
 #focusBox.done #focusInput { color: #8FC2AF; text-decoration: line-through; }
 #focusBox.done #focusDoneBtn { background: #2F4A40; color: #BDE3D4; }
 #focusBox.celebrate { -webkit-animation: celebrate .9s ease; animation: celebrate .9s ease; }
-@-webkit-keyframes celebrate {
-  0% { -webkit-transform: scale(1); } 30% { -webkit-transform: scale(1.025); background: #2A4A3E; }
-  100% { -webkit-transform: scale(1); }
-}
-@keyframes celebrate {
-  0% { transform: scale(1); } 30% { transform: scale(1.025); background: #2A4A3E; }
-  100% { transform: scale(1); }
-}
+@-webkit-keyframes celebrate { 0% { -webkit-transform: scale(1); } 30% { -webkit-transform: scale(1.025); background: #2A4A3E; } 100% { -webkit-transform: scale(1); } }
+@keyframes celebrate { 0% { transform: scale(1); } 30% { transform: scale(1.025); background: #2A4A3E; } 100% { transform: scale(1); } }
 
-/* ---------- Columns ---------- */
+/* Columns */
 #cols { -webkit-align-items: flex-start; align-items: flex-start; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 #cols > .c { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-right: 16px; }
 #cols > .c:last-child { margin-right: 0; }
 
-/* Planner */
 .block { margin-bottom: 12px; }
 .block:last-child { margin-bottom: 0; }
 .blabel { font-size: 15px; color: #AEB5BE; margin: 0 0 6px 4px; }
@@ -158,28 +113,19 @@ textarea:focus, input[type=text]:focus { border-color: #3C6E5E; }
 #taskList { list-style: none; margin: 10px 0 0 0; padding: 0; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 #taskList li {
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
-  min-height: 56px; border-bottom: 1px solid #22262C;
+  min-height: 56px; border-bottom: 1px solid #22262C; border-left: 4px solid transparent; padding-left: 2px;
 }
-#taskList li:last-child { border-bottom: 0; }
-.chk {
-  position: relative; width: 56px; height: 56px; -webkit-flex: 0 0 56px; flex: 0 0 56px;
-  border: 0; background: transparent; padding: 0; outline: 0; -webkit-appearance: none;
-}
-.chk .box {
-  position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 12px;
-  border: 2px solid #4A535E;
-  -webkit-transition: background .25s, border-color .25s; transition: background .25s, border-color .25s;
-}
-.chk .tick {
-  position: absolute; left: 23px; top: 17px; width: 10px; height: 18px;
+#taskList li:last-child { border-bottom-color: transparent; }
+#taskList li.empty { border-left-color: transparent; }
+.chk { position: relative; width: 56px; height: 56px; -webkit-flex: 0 0 56px; flex: 0 0 56px;
+  border: 0; background: transparent; padding: 0; outline: 0; -webkit-appearance: none; }
+.chk .box { position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 12px; border: 2px solid #4A535E;
+  -webkit-transition: background .25s, border-color .25s; transition: background .25s, border-color .25s; }
+.chk .tick { position: absolute; left: 23px; top: 17px; width: 10px; height: 18px;
   border-right: 3px solid #121417; border-bottom: 3px solid #121417;
   -webkit-transform: rotate(45deg) scale(0); transform: rotate(45deg) scale(0);
-  -webkit-transition: -webkit-transform .25s ease; transition: transform .25s ease;
-}
-.chk .ring {
-  position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 18px;
-  border: 2px solid #7FB8A4; opacity: 0;
-}
+  -webkit-transition: -webkit-transform .25s ease; transition: transform .25s ease; }
+.chk .ring { position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 18px; border: 2px solid #7FB8A4; opacity: 0; }
 li.done .chk .box  { background: #7FB8A4; border-color: #7FB8A4; }
 li.done .chk .tick { -webkit-transform: rotate(45deg) scale(1); transform: rotate(45deg) scale(1); }
 li.pop .chk .box   { -webkit-animation: pop .4s ease; animation: pop .4s ease; }
@@ -188,98 +134,79 @@ li.pop .chk .ring  { -webkit-animation: ring .6s ease-out; animation: ring .6s e
 @keyframes pop { 0%{transform:scale(1);} 40%{transform:scale(1.22);} 100%{transform:scale(1);} }
 @-webkit-keyframes ring { 0%{opacity:.9;-webkit-transform:scale(1);} 100%{opacity:0;-webkit-transform:scale(1.9);} }
 @keyframes ring { 0%{opacity:.9;transform:scale(1);} 100%{opacity:0;transform:scale(1.9);} }
-.ttext {
-  -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; font-size: 18px; padding: 8px 4px; word-wrap: break-word;
-  -webkit-transition: color .4s, opacity .4s; transition: color .4s, opacity .4s;
-}
+.ticon { width: 30px; -webkit-flex: 0 0 30px; flex: 0 0 30px; font-size: 20px; text-align: center; }
+.tbody { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; padding: 8px 4px; }
+.ttext { font-size: 18px; word-wrap: break-word; -webkit-transition: color .4s; transition: color .4s; }
+.tdue  { font-size: 13px; color: #8A929C; margin-top: 2px; }
 li.done .ttext { color: #66707A; text-decoration: line-through; }
-.del {
-  width: 48px; height: 48px; -webkit-flex: 0 0 48px; flex: 0 0 48px; border: 0; background: transparent;
-  color: #4D555F; font-size: 26px; outline: 0; -webkit-appearance: none;
-}
+.del { width: 48px; height: 48px; -webkit-flex: 0 0 48px; flex: 0 0 48px; border: 0; background: transparent;
+  color: #4D555F; font-size: 26px; outline: 0; -webkit-appearance: none; }
 #taskFooter { margin-top: 12px; }
 #taskCount { color: #8A929C; font-size: 15px; }
 .empty { color: #5F6872; font-size: 16px; padding: 14px 4px; }
-
 #brainDump { height: 150px; }
 
 /* Calendar */
 #calHead { margin-bottom: 8px; }
-#calTitle { font-size: 19px; color: #C9CFD6; font-weight: 400; }
+#calTitle { font-size: 19px; color: #C9CFD6; }
 #calHead .btn { min-height: 44px; min-width: 44px; padding: 0 12px; }
 #calGrid { width: 100%; border-collapse: collapse; table-layout: fixed; }
-#calGrid th { font-size: 12px; color: #6B747E; font-weight: 600; padding: 6px 0; letter-spacing: .08em; }
+#calGrid th { font-size: 12px; color: #6B747E; font-weight: 600; padding: 6px 0; }
 #calGrid td { text-align: center; height: 42px; font-size: 17px; color: #BFC5CC; }
 #calGrid td.other { color: #3E454D; }
 #calGrid td.wkend { color: #8D96A0; }
 #calGrid td .d { display: inline-block; width: 36px; height: 36px; line-height: 36px; border-radius: 18px; }
 #calGrid td.today .d { background: #7FB8A4; color: #121417; font-weight: 600; }
-#calFrame { width: 100%; height: 470px; border: 0; border-radius: 14px; background: #fff; }
 
-/* Portrait (768 px wide): planner + tasks side by side, calendar full width below */
 @media (max-width: 820px) {
   #cols > .c.cal { -webkit-flex: 1 1 100%; flex: 1 1 100%; margin-right: 0; }
   #cols > .c.tasks { margin-right: 0; }
   #time { font-size: 64px; }
 }
 
-/* ---------- Art mode ---------- */
-#art {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
-  background: #000; display: none; opacity: 0;
-  -webkit-transition: opacity 1.6s ease; transition: opacity 1.6s ease;
-  cursor: pointer;
-}
+/* Art mode */
+#art { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; background: #000; display: none; opacity: 0;
+  -webkit-transition: opacity 1.6s ease; transition: opacity 1.6s ease; cursor: pointer; }
 #art.on { opacity: 1; }
-.artImg {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  object-fit: contain; opacity: 0;
-  -webkit-transition: opacity 2.5s ease; transition: opacity 2.5s ease;
-}
+.artImg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
+  -webkit-transition: opacity 2.5s ease; transition: opacity 2.5s ease; }
 .artImg.show { opacity: 1; }
-#artCaption {
-  position: absolute; left: 50%; bottom: 14px; width: 60%; margin-left: -30%;
-  text-align: center; font-size: 13px; color: rgba(255,255,255,.5);
-  text-shadow: 0 1px 3px rgba(0,0,0,.9);
-  -webkit-transition: opacity 1.5s; transition: opacity 1.5s;
-}
-#artClock {
-  position: absolute; padding: 14px 20px; border-radius: 18px;
-  background: rgba(0,0,0,.38); color: rgba(255,255,255,.85);
-  text-shadow: 0 1px 4px rgba(0,0,0,.8);
-  -webkit-transition: opacity 1.2s ease; transition: opacity 1.2s ease;
-}
+#artCaption { position: absolute; left: 50%; bottom: 14px; width: 60%; margin-left: -30%; text-align: center; font-size: 13px;
+  color: rgba(255,255,255,.5); text-shadow: 0 1px 3px rgba(0,0,0,.9); -webkit-transition: opacity 1.5s; transition: opacity 1.5s; }
+#artClock { position: absolute; padding: 14px 20px; border-radius: 18px; background: rgba(0,0,0,.38); color: rgba(255,255,255,.85);
+  text-shadow: 0 1px 4px rgba(0,0,0,.8); -webkit-transition: opacity 1.2s ease; transition: opacity 1.2s ease; }
 #artClock.fade { opacity: 0; }
 #artTime { font-size: 46px; font-weight: 200; line-height: 1; }
 #artTime span { font-size: 17px; margin-left: 4px; color: rgba(255,255,255,.6); }
-#artDate { font-size: 16px; margin-top: 6px; color: rgba(255,255,255,.65); }
-#artWx   { font-size: 16px; margin-top: 4px; color: rgba(255,255,255,.65); }
+#artDate, #artWx { font-size: 16px; margin-top: 5px; color: rgba(255,255,255,.65); }
 
-/* ---------- Night dimming overlay (always on top, never blocks taps) ---------- */
-#night {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100;
-  background: #000; opacity: 0; pointer-events: none;
-  -webkit-transition: opacity 4s ease; transition: opacity 4s ease;
-}
+/* First-time setup */
+#setup { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80; background: #121417; display: none; padding: 60px 70px; }
+#setup h1 { font-weight: 300; font-size: 34px; margin: 0 0 10px 0; color: #E3E7EB; }
+#setup p { font-size: 18px; color: #9AA2AC; margin: 0 0 26px 0; line-height: 1.5; }
+#setup label { display: block; font-size: 15px; color: #AEB5BE; margin: 0 0 6px 4px; }
+#setup input { margin-bottom: 18px; }
+#setupMsg { margin-top: 16px; font-size: 17px; color: #E2B872; min-height: 24px; }
+
+/* Night dimmer (always on top, never blocks taps) */
+#night { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: #000; opacity: 0; pointer-events: none;
+  -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
 </style>
 </head>
 <body>
 
 <div id="app">
-
-  <!-- ===== Header: clock / date / weather ===== -->
   <div id="header" class="row center-y between">
     <div class="grow">
       <div><span id="time">--:--</span><span id="ampm"></span></div>
       <div id="date">&nbsp;</div>
     </div>
     <div id="weather" class="nogrow">
-      <div id="wxMain" class="row center-y">
-        <span id="wxIcon"></span><span id="wxTemp">--&deg;</span>
-      </div>
+      <div id="wxMain" class="row center-y"><span id="wxIcon"></span><span id="wxTemp">--&deg;</span></div>
       <div id="wxDesc">Loading weather&hellip;</div>
       <div id="wxHiLo"></div>
       <div id="wxUpd"></div>
+      <div id="syncStatus"></div>
     </div>
     <div class="headBtns nogrow stack">
       <button id="artBtn" class="btn calm" type="button">Art Mode</button>
@@ -287,38 +214,27 @@ li.done .ttext { color: #66707A; text-decoration: line-through; }
     </div>
   </div>
 
-  <!-- ===== Focus on just one thing ===== -->
   <div id="focusBox">
     <div class="ptitle">Focus on just one thing today</div>
     <div class="row center-y">
-      <input id="focusInput" class="grow" type="text" placeholder="What's the one thing?" autocomplete="off" autocorrect="on">
+      <input id="focusInput" class="grow" type="text" placeholder="What's the one thing?" autocomplete="off">
       <button id="focusDoneBtn" class="btn nogrow" type="button">Done &#10003;</button>
     </div>
   </div>
 
-  <!-- ===== Main columns ===== -->
   <div id="cols" class="row">
-
-    <!-- Time-block planner -->
     <div class="c planner">
       <div class="panel">
         <div class="ptitle">Today's Plan</div>
-        <div class="block morning">
-          <div class="blabel">Morning <span>until noon</span></div>
-          <textarea id="planMorning" placeholder="A few gentle things&hellip;"></textarea>
-        </div>
-        <div class="block afternoon">
-          <div class="blabel">Afternoon <span>noon &ndash; 5</span></div>
-          <textarea id="planAfternoon" placeholder="&hellip;"></textarea>
-        </div>
-        <div class="block evening">
-          <div class="blabel">Evening <span>after 5</span></div>
-          <textarea id="planEvening" placeholder="&hellip;"></textarea>
-        </div>
+        <div class="block morning"><div class="blabel">Morning <span>until noon</span></div>
+          <textarea id="planMorning" placeholder="A few gentle things&hellip;"></textarea></div>
+        <div class="block afternoon"><div class="blabel">Afternoon <span>noon to 5</span></div>
+          <textarea id="planAfternoon" placeholder="&hellip;"></textarea></div>
+        <div class="block evening"><div class="blabel">Evening <span>after 5</span></div>
+          <textarea id="planEvening" placeholder="&hellip;"></textarea></div>
       </div>
     </div>
 
-    <!-- Tasks + brain dump -->
     <div class="c tasks">
       <div class="panel">
         <div class="ptitle">Tasks</div>
@@ -338,884 +254,50 @@ li.done .ttext { color: #66707A; text-decoration: line-through; }
       </div>
     </div>
 
-    <!-- Calendar -->
     <div class="c cal">
       <div class="panel" id="calPanel">
         <div class="ptitle">Calendar</div>
-        <div id="calBuiltIn">
-          <div id="calHead" class="row center-y between">
-            <button id="calPrev" class="btn small" type="button">&lsaquo;</button>
-            <div id="calTitle" class="tap">&nbsp;</div>
-            <button id="calNext" class="btn small" type="button">&rsaquo;</button>
-          </div>
-          <table id="calGrid"></table>
+        <div id="calHead" class="row center-y between">
+          <button id="calPrev" class="btn small" type="button">&lsaquo;</button>
+          <div id="calTitle" class="tap">&nbsp;</div>
+          <button id="calNext" class="btn small" type="button">&rsaquo;</button>
         </div>
+        <table id="calGrid"></table>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- ===== Art mode overlay ===== -->
 <div id="art">
   <img id="artA" class="artImg" alt="">
   <img id="artB" class="artImg" alt="">
   <div id="artCaption"></div>
-  <div id="artClock">
-    <div id="artTime"></div>
-    <div id="artDate"></div>
-    <div id="artWx"></div>
-  </div>
+  <div id="artClock"><div id="artTime"></div><div id="artDate"></div><div id="artWx"></div></div>
 </div>
 
-<!-- ===== Night dimmer ===== -->
+<div id="setup">
+  <h1>Connect your board</h1>
+  <p>Open the setup link Claude gave you, or paste the two values here once. They're saved on this device only.</p>
+  <label for="setupUrl">Board link</label>
+  <input id="setupUrl" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/&hellip;/exec">
+  <label for="setupKey">Private key</label>
+  <input id="setupKey" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button id="setupBtn" class="btn calm" type="button">Connect</button>
+  <div id="setupMsg"></div>
+</div>
+
 <div id="night"></div>
 
-<script>
-/* ==========================================================================
-   CONFIG — EDIT THIS SECTION
-   ========================================================================== */
-var CONFIG = {
-
-  /* ---- 📍 LOCATION (National Weather Service) ----------------------------
-     Default: Green Valley, AZ. To change, look up your latitude/longitude
-     (e.g. on maps.google.com: long-press a spot) and put them here.
-     NWS only covers U.S. locations. Use at most 4 decimal places. */
-  LAT: 31.8543,
-  LON: -110.9937,
-  LOCATION_NAME: 'Green Valley, AZ',
-
-  /* ---- 📅 GOOGLE CALENDAR (optional) -------------------------------------
-     Google Calendar > Settings > (your calendar) > "Integrate calendar" >
-     copy the URL from "Embed code" (the part inside src="...").
-     Tip: append &mode=AGENDA&showTitle=0&showPrint=0&showTabs=0&bgcolor=%23121417
-     for a cleaner look. Leave '' to use the built-in month grid.
-     (Note: the Google embed is heavier on an iPad mini 2 than the grid.) */
-  GOOGLE_CALENDAR_EMBED_URL: '',
-
-  /* ---- ⏱ TIMING (battery tuned) ---------------------------------------- */
-  CLOCK_TICK_MS:       15 * 1000,       // clock refresh (15 s)
-  WEATHER_REFRESH_MS:  30 * 60 * 1000,  // NWS refresh (30 min)
-  WEATHER_RETRY_MS:     5 * 60 * 1000,  // retry sooner if a request failed
-  IDLE_TO_ART_MS:       3 * 60 * 1000,  // inactivity before Art Mode (3 min)
-  ART_SLIDE_MS:        30 * 1000,       // time per artwork (30 s)
-  ART_CLOCK_MOVE_EVERY: 3,              // move floating clock every N slides
-  PIXEL_SHIFT_EVERY_TICKS: 20,          // nudge dashboard 1-3 px every ~5 min
-  USE_24_HOUR: false,
-
-  /* ---- 🌙 NIGHT DIMMING ------------------------------------------------ */
-  NIGHT_START_HOUR: 22, NIGHT_START_MIN: 0,   // 10:00 PM
-  NIGHT_END_HOUR:   6,  NIGHT_END_MIN:   30,  //  6:30 AM
-  NIGHT_DIM_OPACITY: 0.6,                     // 0 = no dim, 0.85 = very dark
-  /* At night Art Mode can skip pictures and show only a drifting clock on
-     black (saves data + power). 'clock' or 'art'. */
-  NIGHT_ART_MODE: 'clock',
-
-  /* ---- 🖼 ART SOURCES (free, open-access APIs, no keys) -----------------
-     The dashboard builds a fresh pool of images once a day from the sources
-     switched on below and caches it on the iPad. */
-  ART_SOURCES: { aic: true, cleveland: true, met: true, nasa: true },
-  ART_POOL_REFRESH_MS: 24 * 60 * 60 * 1000,
-  /* Prefer images that suit how the iPad hangs: 'landscape', 'portrait', 'any' */
-  ART_ORIENTATION: 'landscape',
-
-  // Art Institute of Chicago — search terms (public-domain works only)
-  AIC_QUERIES: ['impressionism landscape', 'monet', 'van gogh', 'japanese woodblock landscape',
-                'seascape', 'garden', 'hiroshige', 'cezanne', 'winter landscape'],
-
-  // Cleveland Museum of Art — search terms (CC0 paintings only)
-  CLEVELAND_QUERIES: ['landscape', 'monet', 'river', 'sea', 'garden', 'mountains', 'sunset'],
-
-  // The Met — object IDs (find one in any collection URL: metmuseum.org/art/collection/search/436535)
-  MET_OBJECT_IDS: [436535, 45434, 435809, 10481, 437980, 437310, 436947, 438817,
-                   436155, 435868, 437654, 55786, 436965, 437984, 36491],
-
-  // NASA Image & Video Library — search terms
-  NASA_QUERIES: ['nebula', 'galaxy', 'hubble nebula', 'star cluster', 'aurora',
-                 'earth from space', 'jupiter', 'saturn'],
-
-  /* ---- Offline fallback (shown if every API is unreachable) -------------
-     Any direct image URL works here. Add your own: {url, title, artist, source} */
-  ART_FALLBACK: [
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg', title: 'Wheat Field with Cypresses', artist: 'Vincent van Gogh', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/as/web-large/DP130155.jpg', title: 'The Great Wave off Kanagawa', artist: 'Katsushika Hokusai', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP119115.jpg', title: 'The Harvesters', artist: 'Pieter Bruegel the Elder', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ad/web-large/DT78.jpg', title: 'Heart of the Andes', artist: 'Frederic Edwin Church', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP130999.jpg', title: 'Cypresses', artist: 'Vincent van Gogh', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-21959-001.jpg', title: 'The Boulevard Montmartre on a Winter Morning', artist: 'Camille Pissarro', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-25466-001.jpg', title: 'Boating', artist: 'Edouard Manet', source: 'The Met' },
-    { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP231550.jpg', title: 'The Card Players', artist: 'Paul Cézanne', source: 'The Met' }
-  ]
-};
-
-/* ==========================================================================
-   Below here you normally don't need to change anything.
-   ========================================================================== */
-
-/* ---------- Small utilities ---------- */
-var DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-var BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-
-function $(id) { return document.getElementById(id); }
-function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-function randInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
-function shuffle(a) {
-  for (var i = a.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
-function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-
-/* localStorage wrapper (Safari Private Browsing throws on setItem) */
-var store = {
-  get: function (k, dflt) {
-    try { var v = window.localStorage.getItem('dash.' + k); return v === null ? dflt : JSON.parse(v); }
-    catch (e) { return dflt; }
-  },
-  set: function (k, v) {
-    try { window.localStorage.setItem('dash.' + k, JSON.stringify(v)); } catch (e) { /* full/private */ }
-  }
-};
-
-/* Debounced saver so we don't write to storage on every keystroke */
-var saveTimers = {};
-function saveLater(key, getter) {
-  clearTimeout(saveTimers[key]);
-  saveTimers[key] = setTimeout(function () { store.set(key, getter()); }, 600);
-}
-
-/* XMLHttpRequest JSON GET with timeout; callback(err, data) is called once.
-   NOTE ON USER-AGENT: the NWS asks API clients to identify themselves via
-   the User-Agent header. Browsers (Safari included) do NOT allow scripts to
-   set User-Agent — xhr.setRequestHeader('User-Agent', ...) is silently
-   refused — so the request goes out with Safari's own standard User-Agent,
-   which api.weather.gov accepts. We also avoid custom headers on purpose:
-   they would trigger an extra CORS "preflight" request on every call. */
-function getJSON(url, cb) {
-  var done = false;
-  var x = new XMLHttpRequest();
-  function finish(err, data) { if (done) { return; } done = true; cb(err, data); }
-  try {
-    x.open('GET', url, true);
-    x.timeout = 20000;
-    x.onreadystatechange = function () {
-      if (x.readyState !== 4) { return; }
-      if (x.status >= 200 && x.status < 300) {
-        var data;
-        try { data = JSON.parse(x.responseText); } catch (e) { finish(e); return; }
-        finish(null, data);
-      } else {
-        finish(new Error('HTTP ' + x.status));
-      }
-    };
-    x.ontimeout = function () { finish(new Error('timeout')); };
-    x.onerror = function () { finish(new Error('network')); };
-    x.send();
-  } catch (e) { finish(e); }
-}
-
-function formatTime(d) {
-  var h = d.getHours(), m = d.getMinutes();
-  if (CONFIG.USE_24_HOUR) { return { t: pad2(h) + ':' + pad2(m), ap: '' }; }
-  var ap = h >= 12 ? 'PM' : 'AM';
-  h = h % 12; if (h === 0) { h = 12; }
-  return { t: h + ':' + pad2(m), ap: ap };
-}
-function formatDate(d) {
-  return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-}
-function formatShortDate(d) {
-  return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].substr(0, 3) + ' ' + d.getDate();
-}
-
-function isNight(d) {
-  var mins = d.getHours() * 60 + d.getMinutes();
-  var start = CONFIG.NIGHT_START_HOUR * 60 + CONFIG.NIGHT_START_MIN;
-  var end = CONFIG.NIGHT_END_HOUR * 60 + CONFIG.NIGHT_END_MIN;
-  return start > end ? (mins >= start || mins < end) : (mins >= start && mins < end);
-}
-
-/* ==========================================================================
-   CLOCK + NIGHT DIM + PIXEL SHIFT (one 15-second tick drives everything)
-   ========================================================================== */
-var tickTimer = null, tickCount = 0, lastDayKey = '';
-
-function tick() {
-  var now = new Date();
-  var ft = formatTime(now);
-  $('time').textContent = ft.t;
-  $('ampm').textContent = ft.ap;
-  $('date').textContent = formatDate(now);
-
-  // New day? refresh the calendar grid
-  var k = dateKey(now);
-  if (k !== lastDayKey) { lastDayKey = k; calShowToday(); }
-
-  // Night dimming
-  $('night').style.opacity = isNight(now) ? CONFIG.NIGHT_DIM_OPACITY : 0;
-
-  // Subtle pixel shift of the whole dashboard (prevents image retention)
-  tickCount++;
-  if (tickCount % CONFIG.PIXEL_SHIFT_EVERY_TICKS === 0) {
-    var tx = randInt(-3, 3), ty = randInt(-3, 3);
-    var v = 'translate(' + tx + 'px,' + ty + 'px)';
-    $('app').style.webkitTransform = v; $('app').style.transform = v;
-  }
-
-  if (art.active) { updateArtClock(now); }
-}
-
-function startTick() {
-  stopTick();
-  tick();
-  // Align ticks to :00 :15 :30 :45 so minute changes show promptly
-  var delay = CONFIG.CLOCK_TICK_MS - (Date.now() % CONFIG.CLOCK_TICK_MS);
-  tickTimer = setTimeout(function loop() {
-    tick();
-    tickTimer = setTimeout(loop, CONFIG.CLOCK_TICK_MS - (Date.now() % CONFIG.CLOCK_TICK_MS));
-  }, delay);
-}
-function stopTick() { if (tickTimer) { clearTimeout(tickTimer); tickTimer = null; } }
-
-/* ==========================================================================
-   WEATHER — National Weather Service (api.weather.gov)
-   Flow: /points/LAT,LON  ->  forecast URL + hourly forecast URL
-   Current temp & conditions = first hourly period; High/Low = daily forecast.
-   ========================================================================== */
-var weather = { timer: null, lastOk: 0, data: store.get('wxData', null) };
-
-function wxEmoji(text, isDay) {
-  var t = (text || '').toLowerCase();
-  if (t.indexOf('thunder') > -1) { return '⛈️'; }
-  if (t.indexOf('snow') > -1 || t.indexOf('sleet') > -1 || t.indexOf('flurr') > -1 || t.indexOf('ice') > -1) { return '❄️'; }
-  if (t.indexOf('rain') > -1 || t.indexOf('shower') > -1 || t.indexOf('drizzle') > -1) { return '🌧️'; }
-  if (t.indexOf('fog') > -1 || t.indexOf('haze') > -1 || t.indexOf('smoke') > -1 || t.indexOf('dust') > -1) { return '🌫️'; }
-  if (t.indexOf('wind') > -1 || t.indexOf('breez') > -1) { return '💨'; }
-  if (t.indexOf('mostly clear') > -1 && !isDay) { return '🌙'; }
-  if (t.indexOf('partly') > -1 || t.indexOf('mostly sunny') > -1 || t.indexOf('mostly clear') > -1) { return isDay ? '⛅' : '☁️'; }
-  if (t.indexOf('cloud') > -1 || t.indexOf('overcast') > -1) { return '☁️'; }
-  if (t.indexOf('sunny') > -1 || t.indexOf('clear') > -1) { return isDay ? '☀️' : '🌙'; }
-  return isDay ? '🌤️' : '🌙';
-}
-
-function renderWeather() {
-  var d = weather.data;
-  if (!d) { return; }
-  $('wxIcon').textContent = wxEmoji(d.desc, d.isDay);
-  $('wxTemp').innerHTML = '';
-  $('wxTemp').appendChild(document.createTextNode(d.temp + '°'));
-  $('wxDesc').textContent = d.desc + (d.pop >= 20 ? '  ·  ' + d.pop + '% rain' : '');
-  var hi = d.hiLabel + ' ' + d.hi + '°', lo = d.loLabel + ' ' + d.lo + '°';
-  // Daytime: "High · Low"   Evening: "Tonight · Tomorrow" (chronological)
-  $('wxHiLo').textContent = d.hiLabel === 'High' ? hi + '  ·  ' + lo : lo + '  ·  ' + hi;
-  var upd = new Date(d.ts), ft = formatTime(upd);
-  var stale = Date.now() - d.ts > 2 * 60 * 60 * 1000;
-  $('wxUpd').textContent = CONFIG.LOCATION_NAME + ' · NWS ' + ft.t + (ft.ap ? ' ' + ft.ap : '') + (stale ? ' (offline)' : '');
-  updateArtClock(new Date());
-}
-
-function getPointsUrls(cb) {
-  var key = 'nwsPoints_' + CONFIG.LAT + ',' + CONFIG.LON;
-  var cached = store.get(key, null);
-  if (cached && cached.forecast && cached.hourly && (Date.now() - cached.ts) < 7 * 24 * 3600 * 1000) {
-    cb(null, cached); return;
-  }
-  getJSON('https://api.weather.gov/points/' + CONFIG.LAT + ',' + CONFIG.LON, function (err, j) {
-    if (err || !j || !j.properties || !j.properties.forecast) { cb(err || new Error('bad points')); return; }
-    var p = { forecast: j.properties.forecast, hourly: j.properties.forecastHourly, ts: Date.now() };
-    store.set(key, p);
-    cb(null, p);
-  });
-}
-
-function loadWeather() {
-  clearTimeout(weather.timer);
-  getPointsUrls(function (err, pts) {
-    if (err) { scheduleWeather(false); return; }
-    getJSON(pts.hourly, function (e1, hourly) {
-      getJSON(pts.forecast, function (e2, daily) {
-        var hp = hourly && hourly.properties && hourly.properties.periods;
-        var dp = daily && daily.properties && daily.properties.periods;
-        if (!hp || !hp.length || !dp || !dp.length) {
-          // Grid may have moved: forget cached points so next try re-resolves
-          if (e1 || e2) { store.set('nwsPoints_' + CONFIG.LAT + ',' + CONFIG.LON, null); }
-          scheduleWeather(false); return;
-        }
-        var h0 = hp[0], d0 = dp[0], d1 = dp[1] || dp[0];
-        var out = {
-          temp: h0.temperature, desc: h0.shortForecast, isDay: h0.isDaytime,
-          pop: (h0.probabilityOfPrecipitation && h0.probabilityOfPrecipitation.value) || 0,
-          ts: Date.now()
-        };
-        if (d0.isDaytime) {           // daytime: today's high, tonight's low
-          out.hiLabel = 'High'; out.hi = d0.temperature;
-          out.loLabel = 'Low';  out.lo = d1.temperature;
-        } else {                      // evening: tonight's low, tomorrow's high
-          out.loLabel = 'Tonight';  out.lo = d0.temperature;
-          out.hiLabel = 'Tomorrow'; out.hi = d1.temperature;
-        }
-        weather.data = out;
-        store.set('wxData', out);
-        renderWeather();
-        scheduleWeather(true);
-      });
-    });
-  });
-}
-function scheduleWeather(ok) {
-  if (ok) { weather.lastOk = Date.now(); }
-  clearTimeout(weather.timer);
-  weather.timer = setTimeout(loadWeather, ok ? CONFIG.WEATHER_REFRESH_MS : CONFIG.WEATHER_RETRY_MS);
-  if (!ok && !weather.data) { $('wxDesc').textContent = 'Weather unavailable — retrying soon'; }
-  if (!ok && weather.data) { renderWeather(); }
-}
-
-/* ==========================================================================
-   FOCUS BOX
-   ========================================================================== */
-function initFocus() {
-  var inp = $('focusInput'), box = $('focusBox');
-  var f = store.get('focus', { text: '', done: false });
-  inp.value = f.text || '';
-  if (f.done) { box.className = 'done'; }
-  function current() { return { text: inp.value, done: box.className.indexOf('done') > -1 }; }
-  inp.addEventListener('input', function () { saveLater('focus', current); }, false);
-  inp.addEventListener('keydown', function (e) { if (e.keyCode === 13) { inp.blur(); } }, false);
-  $('focusDoneBtn').addEventListener('click', function () {
-    if (box.className.indexOf('done') > -1) {
-      box.className = '';
-    } else {
-      box.className = 'done';
-      void box.offsetWidth;           // restart animation
-      box.className = 'done celebrate';
-      setTimeout(function () { box.className = box.className.replace(' celebrate', ''); }, 1000);
-    }
-    store.set('focus', current());
-  }, false);
-}
-
-/* ==========================================================================
-   TIME-BLOCK PLANNER + BRAIN DUMP (auto-saved textareas)
-   ========================================================================== */
-function bindTextarea(id) {
-  var el = $(id);
-  el.value = store.get(id, '');
-  el.addEventListener('input', function () { saveLater(id, function () { return el.value; }); }, false);
-}
-
-function initNewDay() {
-  $('freshBtn').addEventListener('click', function () {
-    if (!window.confirm('Start a fresh day?\n\nClears the Focus box and the Morning / Afternoon / Evening plan.\n(Tasks and Brain Dump are kept.)')) { return; }
-    $('focusInput').value = ''; $('focusBox').className = '';
-    store.set('focus', { text: '', done: false });
-    var ids = ['planMorning', 'planAfternoon', 'planEvening'];
-    for (var i = 0; i < ids.length; i++) { $(ids[i]).value = ''; store.set(ids[i], ''); }
-  }, false);
-}
-
-/* ==========================================================================
-   TASK LIST
-   ========================================================================== */
-var tasks = store.get('tasks', []);
-
-function saveTasks() { store.set('tasks', tasks); }
-
-function updateTaskCount() {
-  var left = 0;
-  for (var i = 0; i < tasks.length; i++) { if (!tasks[i].done) { left++; } }
-  $('taskCount').textContent = tasks.length ? (left === 0 ? 'All done — nice work ✨' : left + ' to go') : '';
-}
-
-function findTask(id) {
-  for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) { return i; } }
-  return -1;
-}
-
-function buildTaskLi(t) {
-  var li = document.createElement('li');
-  li.className = t.done ? 'done' : '';
-  li.setAttribute('data-id', t.id);
-
-  var chk = document.createElement('button');
-  chk.type = 'button'; chk.className = 'chk';
-  chk.innerHTML = '<span class="ring"></span><span class="box"></span><span class="tick"></span>';
-  chk.addEventListener('click', function () {
-    var i = findTask(t.id); if (i < 0) { return; }
-    tasks[i].done = !tasks[i].done;
-    if (tasks[i].done) {
-      li.className = 'done';
-      void li.offsetWidth;            // restart the one-shot animation
-      li.className = 'done pop';
-      setTimeout(function () { li.className = li.className.replace(' pop', ''); }, 700);
-    } else {
-      li.className = '';
-    }
-    saveTasks(); updateTaskCount();
-  }, false);
-
-  var txt = document.createElement('div');
-  txt.className = 'ttext tap';
-  txt.textContent = t.text;
-  txt.addEventListener('click', function () { chk.click(); }, false);
-
-  var del = document.createElement('button');
-  del.type = 'button'; del.className = 'del'; del.innerHTML = '&times;';
-  del.setAttribute('aria-label', 'Delete task');
-  del.addEventListener('click', function () {
-    var i = findTask(t.id); if (i < 0) { return; }
-    tasks.splice(i, 1); saveTasks(); renderTasks();
-  }, false);
-
-  li.appendChild(chk); li.appendChild(txt); li.appendChild(del);
-  return li;
-}
-
-function renderTasks() {
-  var ul = $('taskList');
-  ul.innerHTML = '';
-  if (!tasks.length) {
-    var e = document.createElement('li');
-    e.className = 'empty';
-    e.textContent = 'Nothing here yet. Add one small thing.';
-    ul.appendChild(e);
-  }
-  for (var i = 0; i < tasks.length; i++) { ul.appendChild(buildTaskLi(tasks[i])); }
-  updateTaskCount();
-}
-
-function addTask() {
-  var inp = $('taskInput');
-  var text = inp.value.replace(/^\s+|\s+$/g, '');
-  if (!text) { return; }
-  tasks.push({ id: 't' + Date.now() + randInt(0, 999), text: text, done: false });
-  inp.value = '';
-  saveTasks(); renderTasks();
-  var ul = $('taskList'); ul.scrollTop = ul.scrollHeight;
-}
-
-function initTasks() {
-  $('taskAddBtn').addEventListener('click', addTask, false);
-  $('taskInput').addEventListener('keydown', function (e) { if (e.keyCode === 13) { addTask(); } }, false);
-  $('clearDoneBtn').addEventListener('click', function () {
-    var keep = [];
-    for (var i = 0; i < tasks.length; i++) { if (!tasks[i].done) { keep.push(tasks[i]); } }
-    tasks = keep; saveTasks(); renderTasks();
-  }, false);
-  renderTasks();
-}
-
-/* ==========================================================================
-   CALENDAR — Google embed if configured, otherwise built-in month grid
-   ========================================================================== */
-var cal = { y: 0, m: 0 };
-
-function calShowToday() {
-  if (CONFIG.GOOGLE_CALENDAR_EMBED_URL) { return; }
-  var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); renderCalendar();
-}
-
-function renderCalendar() {
-  var today = new Date();
-  $('calTitle').textContent = MONTHS[cal.m] + ' ' + cal.y;
-  var first = new Date(cal.y, cal.m, 1);
-  var startDow = first.getDay();
-  var daysInMonth = new Date(cal.y, cal.m + 1, 0).getDate();
-  var prevDays = new Date(cal.y, cal.m, 0).getDate();
-  var html = '<tr>';
-  var heads = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  for (var h = 0; h < 7; h++) { html += '<th>' + heads[h] + '</th>'; }
-  html += '</tr>';
-  var cells = Math.ceil((startDow + daysInMonth) / 7) * 7;
-  for (var c = 0; c < cells; c++) {
-    if (c % 7 === 0) { html += '<tr>'; }
-    var dayNum = c - startDow + 1, cls = [], label;
-    if (dayNum < 1) { label = prevDays + dayNum; cls.push('other'); }
-    else if (dayNum > daysInMonth) { label = dayNum - daysInMonth; cls.push('other'); }
-    else {
-      label = dayNum;
-      if (c % 7 === 0 || c % 7 === 6) { cls.push('wkend'); }
-      if (cal.y === today.getFullYear() && cal.m === today.getMonth() && dayNum === today.getDate()) { cls.push('today'); }
-    }
-    html += '<td class="' + cls.join(' ') + '"><span class="d">' + label + '</span></td>';
-    if (c % 7 === 6) { html += '</tr>'; }
-  }
-  $('calGrid').innerHTML = html;
-}
-
-function initCalendar() {
-  if (CONFIG.GOOGLE_CALENDAR_EMBED_URL) {
-    $('calBuiltIn').style.display = 'none';
-    var f = document.createElement('iframe');
-    f.id = 'calFrame';
-    f.setAttribute('frameborder', '0');
-    f.setAttribute('scrolling', 'yes');
-    f.src = CONFIG.GOOGLE_CALENDAR_EMBED_URL;
-    $('calPanel').appendChild(f);
-    return;
-  }
-  $('calPrev').addEventListener('click', function () {
-    cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } renderCalendar();
-  }, false);
-  $('calNext').addEventListener('click', function () {
-    cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } renderCalendar();
-  }, false);
-  $('calTitle').addEventListener('click', calShowToday, false);
-  calShowToday();
-}
-
-/* ==========================================================================
-   ART POOL — built from open-access museum + NASA APIs, cached for a day
-   Each item: { url, title, artist, source }
-   ========================================================================== */
-function orientationOk(w, h) {
-  w = +w; h = +h;
-  if (!w || !h || CONFIG.ART_ORIENTATION === 'any') { return true; }
-  if (CONFIG.ART_ORIENTATION === 'landscape') { return w / h >= 1.05; }
-  return h / w >= 1.05;
-}
-function cleanArtist(s) {
-  s = s || '';
-  var p = s.indexOf(' (');
-  return p > 0 ? s.substr(0, p) : s;
-}
-
-/* Art Institute of Chicago — IIIF image server, CC0 public-domain works */
-function fetchAIC(done) {
-  var q = pick(CONFIG.AIC_QUERIES);
-  var url = 'https://api.artic.edu/api/v1/artworks/search?q=' + encodeURIComponent(q) +
-    '&query%5Bterm%5D%5Bis_public_domain%5D=true' +
-    '&fields=id,title,artist_title,image_id,artwork_type_title,thumbnail' +
-    '&limit=60';
-  getJSON(url, function (err, j) {
-    var out = [];
-    if (!err && j && j.data) {
-      for (var i = 0; i < j.data.length; i++) {
-        var a = j.data[i];
-        if (!a.image_id) { continue; }
-        if (a.artwork_type_title !== 'Painting' && a.artwork_type_title !== 'Print') { continue; }
-        if (a.thumbnail && !orientationOk(a.thumbnail.width, a.thumbnail.height)) { continue; }
-        out.push({
-          url: 'https://www.artic.edu/iiif/2/' + a.image_id + '/full/1686,/0/default.jpg',
-          title: a.title, artist: a.artist_title || '', source: 'Art Institute of Chicago'
-        });
-      }
-    }
-    done(shuffle(out).slice(0, 14));
-  });
-}
-
-/* Cleveland Museum of Art — Open Access API, CC0 paintings */
-function fetchCleveland(done) {
-  var q = pick(CONFIG.CLEVELAND_QUERIES);
-  var url = 'https://openaccess-api.clevelandart.org/api/artworks/?cc0=1&has_image=1&type=Painting' +
-    '&q=' + encodeURIComponent(q) + '&limit=60';
-  getJSON(url, function (err, j) {
-    var out = [];
-    if (!err && j && j.data) {
-      for (var i = 0; i < j.data.length; i++) {
-        var a = j.data[i];
-        var web = a.images && a.images.web;
-        if (!web || !web.url) { continue; }
-        if (!orientationOk(web.width, web.height)) { continue; }
-        out.push({
-          url: web.url, title: a.title,
-          artist: cleanArtist(a.creators && a.creators[0] && a.creators[0].description),
-          source: 'Cleveland Museum of Art'
-        });
-      }
-    }
-    done(shuffle(out).slice(0, 12));
-  });
-}
-
-/* The Met — Collection API, one request per object ID */
-function fetchMet(done) {
-  var ids = shuffle(CONFIG.MET_OBJECT_IDS.slice(0)).slice(0, 8);
-  var out = [], pending = ids.length;
-  if (!pending) { done(out); return; }
-  for (var i = 0; i < ids.length; i++) {
-    getJSON('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + ids[i], function (err, o) {
-      if (!err && o && o.isPublicDomain && o.primaryImageSmall) {
-        out.push({ url: o.primaryImageSmall, title: o.title, artist: o.artistDisplayName || '', source: 'The Met' });
-      }
-      pending--; if (pending === 0) { done(out); }
-    });
-  }
-}
-
-/* NASA Image & Video Library — picks the largest rendition up to ~2000 px */
-function fetchNASA(done) {
-  var q = pick(CONFIG.NASA_QUERIES);
-  var url = 'https://images-api.nasa.gov/search?media_type=image&q=' + encodeURIComponent(q) +
-    '&page_size=50&page=' + randInt(1, 2);
-  getJSON(url, function (err, j) {
-    var out = [];
-    var items = !err && j && j.collection && j.collection.items;
-    if (items) {
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i], links = it.links || [], best = null;
-        for (var k = 0; k < links.length; k++) {
-          var L = links[k];
-          if (L.render !== 'image' || !L.href || !L.width) { continue; }
-          if (L.width > 2048 || (L.size && L.size > 3500000)) { continue; }   // too big for 1 GB RAM
-          if (!best || L.width > best.width) { best = L; }
-        }
-        if (!best || best.width < 900) { continue; }
-        if (!orientationOk(best.width, best.height)) { continue; }
-        var d = (it.data && it.data[0]) || {};
-        out.push({
-          url: best.href.replace(/^http:/, 'https:').replace(/ /g, '%20'),
-          title: d.title || 'NASA', artist: d.secondary_creator || d.center || 'NASA',
-          source: 'NASA'
-        });
-      }
-    }
-    done(shuffle(out).slice(0, 10));
-  });
-}
-
-var artPool = { items: store.get('artPool', null), ts: store.get('artPoolTs', 0), loading: false };
-
-function refreshArtPool() {
-  if (artPool.loading) { return; }
-  artPool.loading = true;
-  var fetchers = [];
-  if (CONFIG.ART_SOURCES.aic)       { fetchers.push(fetchAIC); }
-  if (CONFIG.ART_SOURCES.cleveland) { fetchers.push(fetchCleveland); }
-  if (CONFIG.ART_SOURCES.met)       { fetchers.push(fetchMet); }
-  if (CONFIG.ART_SOURCES.nasa)      { fetchers.push(fetchNASA); }
-  var all = [], pending = fetchers.length;
-  if (!pending) { artPool.loading = false; return; }
-  function one(list) {
-    for (var i = 0; i < list.length; i++) { all.push(list[i]); }
-    pending--;
-    if (pending === 0) {
-      artPool.loading = false;
-      if (all.length >= 6) {
-        artPool.items = shuffle(all); artPool.ts = Date.now();
-        store.set('artPool', artPool.items); store.set('artPoolTs', artPool.ts);
-        art.idx = 0;
-      } else {
-        artPool.ts = Date.now() - CONFIG.ART_POOL_REFRESH_MS + 30 * 60 * 1000; // retry in 30 min
-      }
-    }
-  }
-  for (var f = 0; f < fetchers.length; f++) { fetchers[f](one); }
-}
-
-function currentPool() {
-  if (artPool.items && artPool.items.length) { return artPool.items; }
-  return CONFIG.ART_FALLBACK;
-}
-
-/* ==========================================================================
-   ART MODE (screensaver)
-   ========================================================================== */
-var art = {
-  active: false, idx: 0, front: 0, slides: 0, timer: null, hideTimer: null,
-  layers: null, bad: {}, corner: 0, nightOnly: false
-};
-
-var CORNERS = [
-  { top: '5%',  left: '4%'  },
-  { top: '5%',  right: '4%' },
-  { bottom: '8%', right: '4%' },
-  { bottom: '8%', left: '4%'  }
-];
-
-function updateArtClock(now) {
-  if (!art.active) { return; }
-  var ft = formatTime(now);
-  $('artTime').innerHTML = '';
-  $('artTime').appendChild(document.createTextNode(ft.t));
-  if (ft.ap) { var s = document.createElement('span'); s.textContent = ft.ap; $('artTime').appendChild(s); }
-  $('artDate').textContent = formatShortDate(now);
-  var d = weather.data;
-  $('artWx').textContent = d ? (wxEmoji(d.desc, d.isDay) + ' ' + d.temp + '°  ' + d.desc) : '';
-}
-
-function placeArtClock(immediate) {
-  var el = $('artClock');
-  function move() {
-    art.corner = (art.corner + 1 + randInt(0, 2)) % CORNERS.length;
-    var c = CORNERS[art.corner];
-    el.style.top = c.top || ''; el.style.left = c.left || '';
-    el.style.right = c.right || ''; el.style.bottom = c.bottom || '';
-    var v = 'translate(' + randInt(-14, 14) + 'px,' + randInt(-10, 10) + 'px)';   // pixel-shift jitter
-    el.style.webkitTransform = v; el.style.transform = v;
-    el.className = '';
-  }
-  if (immediate) { move(); return; }
-  el.className = 'fade';
-  setTimeout(move, 1300);
-}
-
-function nextArtItem() {
-  var pool = currentPool();
-  for (var tries = 0; tries < pool.length; tries++) {
-    var it = pool[art.idx % pool.length];
-    art.idx++;
-    if (!art.bad[it.url]) { return it; }
-  }
-  return pool[0];
-}
-
-function showNextArt(attempt) {
-  attempt = attempt || 0;
-  if (!art.active || art.nightOnly) { return; }
-  var item = nextArtItem();
-  var back = art.layers[1 - art.front];
-  back.onload = function () {
-    back.onload = back.onerror = null;
-    if (!art.active || art.nightOnly) { return; }
-    back.className = 'artImg show';
-    art.layers[art.front].className = 'artImg';
-    art.front = 1 - art.front;
-    var cap = $('artCaption');
-    cap.style.opacity = 0;
-    setTimeout(function () {
-      cap.textContent = item.title + (item.artist ? ' — ' + item.artist : '') + '  ·  ' + item.source;
-      cap.style.opacity = 1;
-    }, 1200);
-  };
-  back.onerror = function () {
-    back.onload = back.onerror = null;
-    art.bad[item.url] = true;
-    if (attempt < 6) { setTimeout(function () { showNextArt(attempt + 1); }, 400); }
-  };
-  back.src = item.url;
-}
-
-function artStep() {
-  var now = new Date();
-  var wantNightOnly = isNight(now) && CONFIG.NIGHT_ART_MODE === 'clock';
-  if (wantNightOnly !== art.nightOnly) {
-    art.nightOnly = wantNightOnly;
-    if (wantNightOnly) { clearArtImages(); }
-  }
-  art.slides++;
-  if (!art.nightOnly) { showNextArt(0); }
-  // move the floating clock every few transitions (more often at night)
-  var every = art.nightOnly ? 2 : CONFIG.ART_CLOCK_MOVE_EVERY;
-  if (art.slides % every === 0) { placeArtClock(false); }
-}
-
-function clearArtImages() {
-  for (var i = 0; i < art.layers.length; i++) {
-    art.layers[i].onload = art.layers[i].onerror = null;
-    art.layers[i].className = 'artImg';
-    art.layers[i].src = BLANK_GIF;       // free decoded image memory
-  }
-  $('artCaption').textContent = '';
-}
-
-function enterArt() {
-  if (art.active) { return; }
-  art.active = true;
-  clearTimeout(idle.timer);
-  clearTimeout(art.hideTimer);
-  if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
-
-  var ov = $('art');
-  ov.style.display = 'block';
-  void ov.offsetWidth;                    // let display apply before fading
-  ov.className = 'on';
-
-  updateArtClock(new Date());
-  placeArtClock(true);
-
-  // Refresh the image pool in the background once a day
-  if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
-
-  art.slides = 0;
-  art.nightOnly = isNight(new Date()) && CONFIG.NIGHT_ART_MODE === 'clock';
-  if (!art.nightOnly) { showNextArt(0); }
-  art.timer = setInterval(artStep, CONFIG.ART_SLIDE_MS);
-}
-
-function exitArt() {
-  if (!art.active) { return; }
-  art.active = false;
-  clearInterval(art.timer); art.timer = null;
-  idle.ignoreClicksUntil = Date.now() + 500;
-  var ov = $('art');
-  ov.className = '';
-  art.hideTimer = setTimeout(function () {
-    if (!art.active) { ov.style.display = 'none'; clearArtImages(); }
-  }, 1700);
-  resetIdle();
-}
-
-/* ==========================================================================
-   IDLE DETECTION
-   ========================================================================== */
-var idle = { timer: null, ignoreClicksUntil: 0 };
-
-function resetIdle() {
-  if (art.active) { return; }
-  clearTimeout(idle.timer);
-  idle.timer = setTimeout(enterArt, CONFIG.IDLE_TO_ART_MS);
-}
-
-function initIdle() {
-  var evs = ['touchstart', 'mousedown', 'keydown', 'input'];
-  for (var i = 0; i < evs.length; i++) { document.addEventListener(evs[i], resetIdle, true); }
-  document.addEventListener('scroll', resetIdle, true);
-
-  // Waking: tap anywhere on the art overlay. preventDefault stops the tap
-  // from "falling through" and pressing a button underneath.
-  var ov = $('art');
-  ov.addEventListener('touchstart', function (e) { e.preventDefault(); exitArt(); }, false);
-  ov.addEventListener('click', function (e) { e.preventDefault(); exitArt(); }, false);
-  document.addEventListener('click', function (e) {
-    if (Date.now() < idle.ignoreClicksUntil) { e.stopPropagation(); e.preventDefault(); }
-  }, true);
-
-  $('artBtn').addEventListener('click', function () { setTimeout(enterArt, 50); }, false);
-  resetIdle();
-}
-
-/* ==========================================================================
-   VISIBILITY — pause work while the screen is off / app is backgrounded
-   ========================================================================== */
-function initVisibility() {
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      stopTick();
-    } else {
-      startTick();
-      if (Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
-      resetIdle();
-    }
-  }, false);
-}
-
-/* ==========================================================================
-   BOOT
-   ========================================================================== */
-(function boot() {
-  art.layers = [$('artA'), $('artB')];
-  initFocus();
-  bindTextarea('planMorning');
-  bindTextarea('planAfternoon');
-  bindTextarea('planEvening');
-  bindTextarea('brainDump');
-  initNewDay();
-  initTasks();
-  initCalendar();
-  renderWeather();            // show cached weather instantly
-  startTick();
-  loadWeather();
-  initIdle();
-  initVisibility();
-  // Warm the art pool a little after load so first Art Mode has fresh images
-  setTimeout(function () {
-    if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
-  }, 20000);
-})();
-</script>
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="backend/Rules.js"></script>
+<script src="backend/Logic.js"></script>
+<script src="js/api.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/art.js"></script>
+<script src="js/board.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

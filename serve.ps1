@@ -18,10 +18,13 @@ while ($true) {
     if ($requestLine -match '^GET\s+(\S+)') { $path = ($matches[1] -split '\?')[0] }
     if ($path -eq '/') { $path = '/index.html' }
     $file = Join-Path $root ($path.TrimStart('/') -replace '/', '\')
-    $allowed = @('.html', '.png')
-    if ((Test-Path $file -PathType Leaf) -and ($allowed -contains [IO.Path]::GetExtension($file)) -and ($file -notmatch '\.\.')) {
+    $types = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'application/javascript; charset=utf-8';
+                '.json' = 'application/json; charset=utf-8'; '.css' = 'text/css; charset=utf-8';
+                '.png' = 'image/png'; '.svg' = 'image/svg+xml'; '.woff' = 'font/woff'; '.woff2' = 'font/woff2' }
+    $ext = [IO.Path]::GetExtension($file).ToLower()
+    if ((Test-Path $file -PathType Leaf) -and $types.ContainsKey($ext) -and ($path -notmatch '\.\.')) {
       $body = [IO.File]::ReadAllBytes($file)
-      $type = if ($file.EndsWith('.png')) { 'image/png' } else { 'text/html; charset=utf-8' }
+      $type = $types[$ext]
       $status = '200 OK'
     } else {
       $body = [Text.Encoding]::UTF8.GetBytes('Not found'); $type = 'text/plain'; $status = '404 Not Found'

@@ -1,0 +1,95 @@
+/* Sync engine (js/api.js): outbox, merge, poll timing, setup link */
+
+function fakeServer(failOnCall) {
+  var srv = { calls: [], n: 0 };
+  Api.transport = function (method, url, body, cb) {
+    srv.n++;
+    var parsed = body ? JSON.parse(body) : null;
+    srv.calls.push({ method: method, url: url, body: parsed });
+    if (failOnCall && srv.n === failOnCall) { cb(new Error('network')); return; }
+    var results = [];
+    var ops = parsed && parsed.ops ? JSON.parse(parsed.ops) : [];
+    for (var i = 0; i < ops.length; i++) { results.push({ changed: true }); }
+    cb(null, { ok: true, rev: srv.n, results: results });
+  };
+  return srv;
+}
+
+function freshOutbox(batch) {
+  try { window.localStorage.clear(); } catch (e) { }
+  Api.url = 'https://example.test/exec'; Api.key = 'k';
+  Outbox.batchSize = batch || 20;
+  Outbox.load();
+}
+
+test('outbox survives reload and resends in order', function () {
+  freshOutbox(1);
+  Outbox.enqueue({ action: 'addTask', id: 'a', text: 'one' });
+  Outbox.enqueue({ action: 'addTask', id: 'b', text: 'two' });
+  Outbox.enqueue({ action: 'addTask', id: 'c', text: 'three' });
+  Outbox.items = [];                // simulate a reload...
+  Outbox.load();                    // ...items come back from storage
+  eq(Outbox.items.length, 3);
+  var srv = fakeServer(2);          // 2nd request fails
+  var err = null;
+  Outbox.flush(function (e) { err = e; });
+  eq(srv.calls.length, 2);
+  eq(JSON.parse(srv.calls[0].body.ops)[0].id, 'a');
+  eq(JSON.parse(srv.calls[1].body.ops)[0].id, 'b');
+  ok(err, 'flush reports the network error');
+  eq([Outbox.items[0].id, Outbox.items[1].id], ['b', 'c']);
+  Outbox.items = []; Outbox.load();
+  eq(Outbox.items.length, 2, 'still saved after reload');
+});
+
+test('outbox sends writes as POST with key, batched', function () {
+  freshOutbox(20);
+  Outbox.enqueue({ action: 'completeTask', id: 'a', done: true });
+  Outbox.enqueue({ action: 'deleteTask', id: 'b' });
+  var srv = fakeServer();
+  Outbox.flush(function () { });
+  eq(srv.calls.length, 1);
+  eq(srv.calls[0].method, 'POST');
+  eq([srv.calls[0].body.action, srv.calls[0].body.key], ['ops', 'k']);
+  eq(JSON.parse(srv.calls[0].body.ops).length, 2);
+  eq(Outbox.items.length, 0);
+});
+
+test('typing in a note sends only the latest text', function () {
+  freshOutbox(20);
+  Outbox.enqueue({ action: 'setBoard', key: 'brainDump', value: 'h' });
+  Outbox.enqueue({ action: 'setBoard', key: 'brainDump', value: 'hi' });
+  Outbox.enqueue({ action: 'setBoard', key: 'brainDump', value: 'hi!' });
+  eq(Outbox.items.length, 1);
+  eq(Outbox.items[0].value, 'hi!');
+});
+
+test('merge keeps tasks added on both sides', function () {
+  var remote = applyOp(emptyState(), { action: 'addTask', id: 'A', text: 'from phone' }, NOW).state;
+  var merged = Sync.merge(emptyState(), remote, [{ action: 'addTask', id: 'B', text: 'from ipad' }]);
+  eq([merged.tasks[0].id, merged.tasks[1].id], ['A', 'B']);
+});
+
+test('merge: unsent focus edit wins over the server copy', function () {
+  var remote = applyOp(emptyState(), { action: 'setBoard', key: 'focus', value: 'old' }, NOW).state;
+  var merged = Sync.merge(emptyState(), remote, [{ action: 'setBoard', key: 'focus', value: 'new' }]);
+  eq(merged.board.focus, 'new');
+});
+
+test('merge with nothing pending is the server copy', function () {
+  var remote = applyOp(emptyState(), { action: 'addTask', id: 'A', text: 'x' }, NOW).state;
+  eq(JSON.stringify(Sync.merge(emptyState(), remote, [])), JSON.stringify(remote));
+});
+
+test('pollIntervalMs per mode', function () {
+  eq([Sync.pollIntervalMs('active'), Sync.pollIntervalMs('idle'), Sync.pollIntervalMs('art'),
+      Sync.pollIntervalMs('night')], [60000, 300000, 300000, 900000]);
+});
+
+test('setup link is read from the address', function () {
+  eq(parseSetupHash('#setup&u=' + encodeURIComponent('https://script.google.com/macros/s/X/exec') + '&k=abc123'),
+     { url: 'https://script.google.com/macros/s/X/exec', key: 'abc123' });
+  eq(parseSetupHash('#other'), null);
+  eq(parseSetupHash(''), null);
+  eq(parseSetupHash('#setup&u=http%3A%2F%2Fevil.test&k=x'), null, 'only https Google script URLs');
+});
