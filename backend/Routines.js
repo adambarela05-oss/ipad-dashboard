@@ -8,8 +8,17 @@
      the phone buzzes even if the board is off.
    ========================================================================== */
 
-var ROUTINE_COLS = ['id', 'text', 'days', 'time', 'group', 'active'];
-var ROUTINE_SEED = [['r-trash', 'Take out the trash', '2', '19:00', 'routine', 'true']];
+var ROUTINE_COLS = ['id', 'text', 'days', 'time', 'group', 'active', 'stack', 'step', 'auto'];
+var ROUTINE_SEED = [['r-trash', 'Take out the trash', '2', '19:00', 'routine', 'true', '', '', '']];
+/* Morning habit stack: steps shown in order at the top of the board.
+   Workdays 8:30 AM with overdraft reports; weekends 10:00 AM without. */
+var STACK_SEED = [
+  ['s-wk-1', 'Take meds & vitamins',     '1,2,3,4,5', '08:30', 'health',  'true', 'morning', '1', ''],
+  ['s-wk-2', 'Review the board',         '1,2,3,4,5', '08:30', 'routine', 'true', 'morning', '2', 'touch'],
+  ['s-wk-3', 'Review overdraft reports', '1,2,3,4,5', '08:30', 'routine', 'true', 'morning', '3', ''],
+  ['s-we-1', 'Take meds & vitamins',     '0,6',       '10:00', 'health',  'true', 'morning', '1', ''],
+  ['s-we-2', 'Review the board',         '0,6',       '10:00', 'routine', 'true', 'morning', '2', 'touch']
+];
 var DAY_CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
 function loadRoutines() {
@@ -32,10 +41,25 @@ function loadRoutines() {
     out.push({
       id: String(rows[i][0]), text: String(rows[i][1]), days: nums,
       time: String(rows[i][3]), group: String(rows[i][4] || 'routine'),
-      active: rows[i][5] === true || String(rows[i][5]).toLowerCase() === 'true'
+      active: rows[i][5] === true || String(rows[i][5]).toLowerCase() === 'true',
+      stack: String(rows[i][6] || ''), step: Number(rows[i][7]) || 0, auto: String(rows[i][8] || '')
     });
   }
   return out;
+}
+
+/* Adds the stack columns (if the tab predates them) and any missing seed rows. */
+function ensureStackSeed_() {
+  loadRoutines();   // creates the tab with headers if empty
+  var sh = tab_('Routines');
+  sh.getRange(1, 1, 1, ROUTINE_COLS.length).setNumberFormat('@').setValues([ROUTINE_COLS]).setFontWeight('bold');
+  var rows = sh.getDataRange().getValues(), have = {}, add = [], i;
+  for (i = 1; i < rows.length; i++) { have[String(rows[i][0])] = true; }
+  for (i = 0; i < STACK_SEED.length; i++) { if (!have[STACK_SEED[i][0]]) { add.push(STACK_SEED[i]); } }
+  if (add.length) {
+    sh.getRange(rows.length + 1, 1, add.length, ROUTINE_COLS.length).setNumberFormat('@').setValues(add);
+  }
+  return add.length;
 }
 
 function localToday_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
@@ -67,7 +91,7 @@ function ensureRoutineEvents() {
   for (var i = 0; i < routines.length; i++) {
     var r = routines[i], propKey = 'routineEvent_' + r.id;
     var existing = props_().getProperty(propKey);
-    if (!r.active) {
+    if (!routineWantsEvent(r)) {
       if (existing) { deleteTaskEvent(existing); props_().deleteProperty(propKey); }
       continue;
     }
@@ -116,8 +140,10 @@ function installTriggers() {
 
 /* One call sets everything up; safe to repeat. */
 function setupRoutines_() {
+  var stackRowsAdded = ensureStackSeed_();
   return {
     ok: true,
+    stackRowsAdded: stackRowsAdded,
     triggerInstalled: installTriggers(),
     eventsCreated: ensureRoutineEvents(),
     tasksTouched: dailyRoutineJob()

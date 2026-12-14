@@ -157,3 +157,33 @@ test('addTask with past due rolls to tomorrow', function () {
   var r = add(emptyState(), 't1', 'call the pharmacy', { due: '2026-12-15T22:00:00.000Z' });
   eq(r.task.due, '2026-12-16T22:00:00.000Z'); eq(r.rolled, true);
 });
+
+/* ---- week board: task day, stack steps ---- */
+test('addTask keeps day', function () {
+  var r = applyOp(emptyState(), { action: 'addTask', id: 'd1', text: 'groceries', day: '2026-12-16' }, '2026-12-14T15:00:00Z');
+  eq(r.task.day, '2026-12-16');
+});
+test('addTask without day stores null', function () {
+  eq(applyOp(emptyState(), { action: 'addTask', id: 'd2', text: 'x' }, '2026-12-14T15:00:00Z').task.day, null);
+});
+test('updateTask sets and clears day', function () {
+  var s = applyOp(emptyState(), { action: 'addTask', id: 'd3', text: 'x' }, '2026-12-14T15:00:00Z').state;
+  s = applyOp(s, { action: 'updateTask', id: 'd3', fields: { day: '2026-12-18' } }, '2026-12-14T15:00:00Z').state;
+  eq(s.tasks[0].day, '2026-12-18');
+  eq(applyOp(s, { action: 'updateTask', id: 'd3', fields: { day: null } }, '2026-12-14T15:00:00Z').task.day, null);
+});
+test('routine stack fields reach the task op', function () {
+  var R = { id: 's-wk-2', text: 'Review the board', days: [1], time: '08:30', group: 'routine', active: true, stack: 'morning', step: 2, auto: 'touch' };
+  var op = routineTasksForDate([R], [], '2026-12-14', '-07:00')[0];
+  eq([op.stack, op.step, op.auto], ['morning', 2, 'touch']);
+});
+test('addTask keeps stack fields', function () {
+  var t = applyOp(emptyState(), { action: 'addTask', id: 's1', text: 'Take meds & vitamins', stack: 'morning', step: 1, auto: '' }, '2026-12-14T15:00:00Z').task;
+  eq([t.stack, t.step, t.auto], ['morning', 1, null]);
+});
+test('routineWantsEvent: plain routine and step 1 only', function () {
+  eq(routineWantsEvent({ active: true, stack: '', step: 0 }), true);
+  eq(routineWantsEvent({ active: true, stack: 'morning', step: 1 }), true);
+  eq(routineWantsEvent({ active: true, stack: 'morning', step: 2 }), false);
+  eq(routineWantsEvent({ active: false, stack: '', step: 0 }), false);
+});
