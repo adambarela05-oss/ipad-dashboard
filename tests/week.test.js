@@ -136,3 +136,31 @@ test('addTaskOp: day only, day + time, no day + time, nothing', function () {
   eq([o.day, o.due, o.text, o.source, o.action, o.id], [null, null, 'bike', 'ipad', 'addTask', 'x4']);
   eq(addTaskOp('   ', '', '', 'x5'), null);
 });
+
+/* ---- final review fixes ---- */
+test('routine event is hidden on the day its routine task exists', function () {
+  var ev = { id: 'evRec', title: '🗑️ Take out the trash', start: wAt(14, 19).toISOString(), end: wAt(14, 19, 15).toISOString(), allDay: false, taskId: '', routineId: 'r-trash', stack: '' };
+  var task = wTask('r-trash-2026-12-14', { text: 'Take out the trash', due: wAt(14, 19).toISOString(), routineId: 'r-trash', routineDate: '2026-12-14', source: 'routine' });
+  eq(ids(weekColumns([ev], [task], W_NOW)[0]), ['r-trash-2026-12-14']);
+});
+
+test('untagged event of a timed task (old backend) is hidden by time + title', function () {
+  var ev = { id: 'old', title: '🦷 Dentist', start: wAt(14, 15).toISOString(), end: wAt(14, 15, 15).toISOString(), allDay: false };
+  var other = { id: 'other', title: 'Team call', start: wAt(14, 15).toISOString(), end: wAt(14, 16).toISOString(), allDay: false };
+  var cols = weekColumns([ev, other], [wTask('t1', { text: 'Dentist', due: wAt(14, 15).toISOString() })], W_NOW);
+  eq(ids(cols[0]), ['t1', 'other']);
+});
+
+test('timed event over several days shows on each day it covers', function () {
+  var ev = { id: 'hotel', title: 'Hotel stay', start: wAt(13, 15).toISOString(), end: wAt(16, 11).toISOString(), allDay: false };
+  var cols = weekColumns([ev], [], W_NOW);
+  eq([ids(cols[0]), ids(cols[1]), ids(cols[2]), ids(cols[3])], [['hotel'], ['hotel'], ['hotel'], []]);
+  eq([cols[0].items[0].time, cols[2].items[0].time], ['All day', 'until 11:00 AM']);
+});
+
+test('stack seed rows are added only once', function () {
+  var seed = [['s1'], ['s2']];
+  eq(missingSeedRows(seed, ['r-trash'], false), [['s1'], ['s2']]);
+  eq(missingSeedRows(seed, ['s1'], false), [['s2']]);
+  eq(missingSeedRows(seed, [], true), []);
+});

@@ -75,6 +75,15 @@ function routineTasksForDate(routines, tasks, dateStr, offset) {
    (so the phone buzzes once per stack, not once per step). */
 function routineWantsEvent(r) { return !!r.active && (!r.stack || Number(r.step) === 1); }
 
+/* Seed rows not yet in the Routines tab — only on the very first setup, so
+   rows the owner deletes later stay deleted. */
+function missingSeedRows(seedRows, existingIds, alreadySeeded) {
+  if (alreadySeeded) { return []; }
+  var out = [];
+  for (var i = 0; i < seedRows.length; i++) { if (existingIds.indexOf(String(seedRows[i][0])) < 0) { out.push(seedRows[i]); } }
+  return out;
+}
+
 function dayOrNull_(v) { return /^\d{4}-\d\d-\d\d$/.test(String(v || '')) ? String(v) : null; }
 
 /* Routine tasks from earlier days quietly disappear (no pile-up of old chores).

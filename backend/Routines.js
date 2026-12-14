@@ -53,9 +53,10 @@ function ensureStackSeed_() {
   loadRoutines();   // creates the tab with headers if empty
   var sh = tab_('Routines');
   sh.getRange(1, 1, 1, ROUTINE_COLS.length).setNumberFormat('@').setValues([ROUTINE_COLS]).setFontWeight('bold');
-  var rows = sh.getDataRange().getValues(), have = {}, add = [], i;
-  for (i = 1; i < rows.length; i++) { have[String(rows[i][0])] = true; }
-  for (i = 0; i < STACK_SEED.length; i++) { if (!have[STACK_SEED[i][0]]) { add.push(STACK_SEED[i]); } }
+  var rows = sh.getDataRange().getValues(), ids = [], i;
+  for (i = 1; i < rows.length; i++) { ids.push(String(rows[i][0])); }
+  var add = missingSeedRows(STACK_SEED, ids, props_().getProperty('STACK_SEEDED') === '1');
+  props_().setProperty('STACK_SEEDED', '1');
   if (add.length) {
     sh.getRange(rows.length + 1, 1, add.length, ROUTINE_COLS.length).setNumberFormat('@').setValues(add);
   }

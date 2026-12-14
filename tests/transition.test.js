@@ -66,3 +66,16 @@ test('pruneDismissed drops entries older than 24 h', function () {
   var now = tAt(12, 0);
   eq(pruneDismissed({ old: now - 25 * 3600000, fresh: now - 3600000 }, now), { fresh: now - 3600000 });
 });
+
+test('routine event does not repeat the warning of its routine task', function () {
+  var task = tTask('r-trash-2026-12-14', 19, 0, { text: 'Take out the trash', routineId: 'r-trash', routineDate: '2026-12-14' });
+  var ev = tEv('evRec', 19, 0, { title: 'Take out the trash', routineId: 'r-trash' });
+  eq(transitionBand([ev], [task], tAt(18, 57), { 'r-trash-2026-12-14': 1 }), null);
+  task.done = true;
+  eq(transitionBand([ev], [task], tAt(18, 57), {}), null);
+});
+
+test('untagged event of a task (old backend) does not double the warning', function () {
+  var ev = tEv('old', 10, 0, { title: '🦷 Dentist' });
+  eq(transitionBand([ev], [tTask('t1', 10, 0, { text: 'Dentist' })], tAt(9, 58), { t1: 1 }), null);
+});

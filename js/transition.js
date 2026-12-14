@@ -10,7 +10,7 @@ var TRANSITION_HOLD_MS = 10 * 60000;   // keep "Now: ..." this long after the st
    dismissed: { id: msWhenDismissed }.
    -> null | { id, title, phase: 'soon'|'now', minutes } */
 function transitionBand(events, tasks, nowMs, dismissed) {
-  var best = null, taskIds = {}, i, t, e, s;
+  var best = null, i, t, e, s;
   dismissed = dismissed || {};
   tasks = tasks || [];
   function consider(id, title, start) {
@@ -19,7 +19,6 @@ function transitionBand(events, tasks, nowMs, dismissed) {
   }
   for (i = 0; i < tasks.length; i++) {
     t = tasks[i];
-    taskIds[t.id] = true;
     if (t.done || !t.due) { continue; }
     if (t.stack && Number(t.step) !== 1) { continue; }
     s = new Date(t.due).getTime();
@@ -28,7 +27,7 @@ function transitionBand(events, tasks, nowMs, dismissed) {
   }
   for (i = 0; i < (events || []).length; i++) {
     e = events[i];
-    if (e.allDay || e.stack || (e.taskId && taskIds[e.taskId])) { continue; }
+    if (e.allDay || e.stack || eventIsTaskCopy(e, tasks)) { continue; }
     s = eventStart(e).getTime();
     if (isNaN(s)) { continue; }
     consider(e.id, eventTitle(e), s);

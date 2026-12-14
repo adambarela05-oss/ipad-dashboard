@@ -112,8 +112,12 @@ html.sky-dark  { --card: rgba(255,255,255,0.08); --colbg: rgba(255,255,255,0.04)
 .arrow { color: var(--ink3); margin: 0 4px; }
 /* ---------- Week ---------- */
 #week { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; }
-.col { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-right: 8px; padding: 10px 8px 8px 8px; border-radius: 16px; background: var(--colbg); overflow: hidden; }
+.col { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-right: 8px; padding: 10px 8px 8px 8px; border-radius: 16px; background: var(--colbg); overflow: hidden; }
 .col:last-child { margin-right: 0; }
+.col .cards { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.col .more { -webkit-flex: 0 0 auto; flex: 0 0 auto; text-align: left; }
+.colHead { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
 .col.today { -webkit-flex: 2 1 0%; flex: 2 1 0%; background: var(--card); }
 .colHead { font-size: 16px; font-weight: 700; color: var(--ink2); margin: 0 4px 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .col.today .colHead { color: var(--ink); font-size: 20px; }
@@ -151,10 +155,8 @@ html.sky-light .card.g-normal { background: #DDE9F3; }
 #todoRow { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-top: 10px; }
 #todoLabel { font-size: 16px; font-weight: 700; color: var(--ink2); margin-right: 10px; white-space: nowrap; }
 #todo { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; padding: 4px 0; }
-#todo .card { display: inline-block; vertical-align: middle; margin: 0 8px 0 0; padding: 10px 14px; max-width: 280px; white-space: normal; }
-#todo .card .em { display: inline; }
-#todo .card .cb { display: inline; }
-#todo .card .tt { display: inline; font-size: 18px; }
+#todo .card { display: -webkit-inline-flex; display: inline-flex; vertical-align: middle; margin: 0 8px 0 0; padding: 10px 14px; max-width: 280px; white-space: normal; }
+#todo .card .tt { font-size: 18px; line-height: 21px; max-height: 42px; }
 #todoEmpty { color: var(--ink3); font-size: 16px; }
 #todo .card .ck { display: none; }
 /* narrow day columns: emoji sits inline with the text, no check circle (tap still checks) */
@@ -199,6 +201,7 @@ html.sky-light .card.g-normal { background: #DDE9F3; }
 .dsRow .tt { font-size: 20px; }
 .dsRow .tm { font-size: 14px; color: var(--ink2); }
 .dsRow.done .tt { text-decoration: line-through; color: var(--ink3); }
+.dsBtn.ask { width: auto; padding: 0 14px; background: var(--urgent); color: #FFFFFF; font-size: 17px; font-weight: 700; }
 .dsBtn { width: 52px; height: 52px; border-radius: 26px; border: 0; margin-left: 8px; background: var(--chip); color: var(--ink); font-size: 22px;
   font-family: inherit; -webkit-appearance: none; outline: 0; padding: 0; }
 .blabel { font-size: 14px; color: var(--ink2); }

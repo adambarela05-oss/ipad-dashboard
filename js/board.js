@@ -135,7 +135,7 @@ var Board = {
     var cols = weekColumns(Board.events, state.tasks, now.getTime());
     var todo = todoTasks(state.tasks);
     var sig = JSON.stringify(cols) + '|' + JSON.stringify(todo);
-    if (tickOnly && sig === Board.weekSig) { return; }
+    if (sig === Board.weekSig) { return; }   // unchanged: keep the cards (and any open Delete button)
     Board.weekSig = sig;
     Board.cols = cols;
 
@@ -152,9 +152,12 @@ var Board = {
                                    : DAYS[d.getDay()].substr(0, 3) + '<span>' + d.getDate() + '</span>';
       el.appendChild(head);
       cap = capItems(col.items, col.isToday && typeof PHONE !== 'undefined' && PHONE ? 1000 : WEEK_CAP);
-      for (j = 0; j < cap.shown.length; j++) { el.appendChild(Board.cardEl_(cap.shown[j])); }
+      var box = document.createElement('div');
+      box.className = 'cards';
+      for (j = 0; j < cap.shown.length; j++) { box.appendChild(Board.cardEl_(cap.shown[j])); }
+      if (col.isToday) { Board.todayLine_(box, col); }
+      el.appendChild(box);
       if (cap.more) { el.appendChild(Board.moreBtn_(col.key, cap.more)); }
-      if (col.isToday) { Board.todayLine_(el, col); }
       week.appendChild(el);
     }
     Board.renderTodo_(todo);
@@ -214,7 +217,10 @@ var Board = {
     function end() { clearTimeout(timer); }
     el.addEventListener('touchstart', function (e) { start(e.touches[0].clientX, e.touches[0].clientY); }, false);
     el.addEventListener('touchmove', function (e) { move(e.touches[0].clientX, e.touches[0].clientY); }, false);
-    el.addEventListener('touchend', end, false);
+    el.addEventListener('touchend', function (e) {
+      end();
+      if (held) { e.preventDefault(); held = false; }   // no click (and no tick-off) after a hold
+    }, false);
     el.addEventListener('touchcancel', end, false);
     el.addEventListener('mousedown', function (e) { start(e.clientX, e.clientY); }, false);
     el.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); }, false);
@@ -229,6 +235,7 @@ var Board = {
   },
   delBtn: null,
   delShownAt: 0,
+  delJustShown: false,   // the click that ends a hold must not close the button
   showDelete_: function (el, it) {
     Board.hideDelete_();
     var b = document.createElement('button');
@@ -241,6 +248,7 @@ var Board = {
     el.appendChild(b);
     Board.delBtn = b;
     Board.delShownAt = Date.now();
+    Board.delJustShown = true;
   },
   hideDelete_: function () {
     if (Board.delBtn && Board.delBtn.parentNode) { Board.delBtn.parentNode.removeChild(Board.delBtn); }
@@ -377,8 +385,10 @@ var Board = {
     $('addCancel').addEventListener('click', function () { $('addText').blur(); Board.closeSheet_('addSheet'); }, false);
     $('addTimeClear').addEventListener('click', function () { $('addTime').value = ''; }, false);
     $('addText').addEventListener('keydown', function (e) { if (e.keyCode === 13) { Board.addFromSheet_(); } }, false);
+    document.addEventListener('touchstart', function () { Board.delJustShown = false; }, true);
     document.addEventListener('click', function (e) {
-      if (Board.delBtn && e.target !== Board.delBtn && Date.now() - Board.delShownAt > 400) { Board.hideDelete_(); }
+      if (Board.delJustShown) { Board.delJustShown = false; return; }
+      if (Board.delBtn && e.target !== Board.delBtn) { Board.hideDelete_(); }
     }, true);
     $('dayClose').addEventListener('click', function () { Board.closeSheet_('daySheet'); Board.openDayKey = null; }, false);
     $('notesBtn').addEventListener('click', function () { Board.openSheet_('notesSheet'); }, false);
@@ -418,7 +428,13 @@ var Board = {
       var del = document.createElement('button');
       del.type = 'button'; del.className = 'dsBtn'; del.innerHTML = '&times;';
       del.setAttribute('aria-label', 'Delete');
-      del.addEventListener('click', function () { Sync.apply({ action: 'deleteTask', id: it.id }); }, false);
+      del.addEventListener('click', function () {
+        if (del.className.indexOf('ask') < 0) {   // first tap asks, second tap deletes
+          del.className = 'dsBtn ask'; del.textContent = 'Delete?';
+          return;
+        }
+        Sync.apply({ action: 'deleteTask', id: it.id });
+      }, false);
       r.appendChild(ck); r.appendChild(del);
     }
     return r;

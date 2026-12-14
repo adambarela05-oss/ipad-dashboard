@@ -3,6 +3,14 @@
 var path = require('path');
 module.exports = async function (page, out, setFailApi, stack) {
   function report(name, ok, extra) { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  ' + extra : '')); }
+  // "+N more" and the To do strip stay inside the screen
+  var fit = await page.evaluate(function () {
+    var col = document.querySelector('#week .col.today'), more = col.querySelector('.more');
+    var cr = col.getBoundingClientRect(), mr = more ? more.getBoundingClientRect() : null;
+    return { moreInside: !!mr && mr.bottom <= cr.bottom + 1, todoH: document.getElementById('todoRow').getBoundingClientRect().height };
+  });
+  report('+N more is visible inside the column', fit.moreInside);
+  report('long To do chip stays two lines', fit.todoH < 80, 'todo row ' + fit.todoH + 'px');
   if (stack) {
     // OK dismisses the warning for good
     await page.click('#bandOk');
@@ -56,6 +64,12 @@ module.exports = async function (page, out, setFailApi, stack) {
   await page.click('#dayList .dsRow:has-text("Walk Ben") .dsBtn >> nth=0');
   await page.waitForTimeout(300);
   report('day sheet lists it and its check button un-checks it', rows === 1 && (await isDone('t3')) === false);
+  // × in the day sheet asks first
+  var x = '#dayList .dsRow:has-text("Walk Ben") .dsBtn >> nth=1';
+  await page.click(x);
+  await page.waitForTimeout(200);
+  var asked = (await isDone('t3')) !== null && /Delete\?/.test(await page.textContent('#dayList .dsRow:has-text("Walk Ben")'));
+  report('day sheet x asks before deleting', asked);
   await page.click('#dayClose');
 
   // 3. hold a To do chip -> Delete; click it -> gone
@@ -63,12 +77,16 @@ module.exports = async function (page, out, setFailApi, stack) {
   await page.mouse.move(box.x + 20, box.y + 10);
   await page.mouse.down();
   await page.waitForTimeout(750);
+  await page.evaluate(function () { Board.delShownAt = 0; });   // as if the hold lasted a long time
   await page.mouse.up();
   await page.waitForTimeout(100);
   var delShown = await page.locator(chip + ' .delBtn').count();
   var stillUndone = await page.evaluate(function (s) { return !/\bdone\b/.test(document.querySelector(s).className); }, chip);
   report('hold shows Delete and does not check the task', delShown === 1 && stillUndone);
   await page.screenshot({ path: path.join(out, 'interact-hold.png') });
+  // a slow release and a background sync must not lose the button
+  await page.evaluate(function () { Sync.notify_(); });
+  report('Delete survives a background sync', (await page.locator(chip + ' .delBtn').count()) === 1);
   await page.click(chip + ' .delBtn');
   await page.waitForTimeout(300);
   report('Delete removes the task', (await page.locator(chip).count()) === 0);

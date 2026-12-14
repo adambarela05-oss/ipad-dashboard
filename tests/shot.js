@@ -34,6 +34,7 @@ function seed() {
     { action: 'addTask', id: 't6', text: 'Email the landlord', day: dayKey(-2) },
     { action: 'addTask', id: 't7', text: 'Groceries' },
     { action: 'addTask', id: 't8', text: 'Fix the bike tire' },
+    { action: 'addTask', id: 't10', text: 'Look into whether the car registration renewal can be done online or needs an office visit' },
     { action: 'addTask', id: 't9', text: 'Dentist appointment', due: local(2, 10) },
     { action: 'completeTask', id: 't5', done: true }
   ];

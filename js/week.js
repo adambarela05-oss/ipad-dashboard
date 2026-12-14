@@ -14,6 +14,25 @@ function taskDay(task) {
   return (task && task.day) || null;
 }
 
+/* True when a calendar event is only the board's own copy of a task:
+   tagged with that task's id; a routine's weekly event on a day its routine
+   task exists; or (events from an older backend, no tags) same minute and
+   same title as a timed task. */
+function eventIsTaskCopy(e, tasks) {
+  var i, t, s = eventStart(e).getTime(), day, title;
+  if (isNaN(s)) { return false; }
+  day = dateKey(new Date(s));
+  title = eventTitle(e).toLowerCase();
+  for (i = 0; i < (tasks || []).length; i++) {
+    t = tasks[i];
+    if (e.taskId) { if (t.id === e.taskId) { return true; } continue; }
+    if (e.routineId) { if (t.routineId === e.routineId && t.routineDate === day) { return true; } continue; }
+    if (t.due && Math.floor(new Date(t.due).getTime() / 60000) === Math.floor(s / 60000) &&
+        String(t.text || '').toLowerCase() === title) { return true; }
+  }
+  return false;
+}
+
 /* "3 PM" / "3:30 PM" — short time for notes. */
 function weekShortTime_(d) {
   var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'AM' : 'PM';
@@ -59,9 +78,8 @@ function weekColumns(events, tasks, nowMs) {
     col = { key: k, label: i === 0 ? 'Today' : (i === 1 ? 'Tomorrow' : DAYS[d.getDay()]), isToday: i === 0, items: [] };
     cols.push(col); byKey[k] = col;
   }
-  var todayK = cols[0].key, taskIds = {};
+  var todayK = cols[0].key;
   tasks = tasks || [];
-  for (i = 0; i < tasks.length; i++) { taskIds[tasks[i].id] = true; }
 
   for (i = 0; i < tasks.length; i++) {
     t = tasks[i];
@@ -80,9 +98,29 @@ function weekColumns(events, tasks, nowMs) {
 
   for (i = 0; i < (events || []).length; i++) {
     e = events[i];
-    if (e.stack || (e.taskId && taskIds[e.taskId])) { continue; }
+    if (e.stack || eventIsTaskCopy(e, tasks)) { continue; }
     var s = eventStart(e);
     if (isNaN(s.getTime())) { continue; }
+    var eEnd = eventEnd(e);
+    if (!e.allDay && dateKey(new Date(eEnd.getTime() - 1)) !== dateKey(s)) {
+      // a timed event over several days: first day at its time, middle days
+      // "All day", last day "until <time>"
+      var lastK = dateKey(new Date(eEnd.getTime() - 1)), guard2 = 0, it;
+      d = new Date(s.getFullYear(), s.getMonth(), s.getDate());
+      do {
+        k = dateKey(d);
+        if (byKey[k]) {
+          it = weekEventItem_(e, nowMs);
+          if (k !== dateKey(s)) {
+            it.startMs = null;
+            if (k === lastK) { it.time = 'until ' + formatTimeShort(eEnd); } else { it.time = 'All day'; it.allDay = true; }
+          }
+          byKey[k].items.push(it);
+        }
+        d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      } while (k < lastK && ++guard2 < 40);
+      continue;
+    }
     if (e.allDay) {
       var end = eventEnd(e), guard = 0;
       d = s;
