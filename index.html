@@ -223,9 +223,10 @@ li.empty { color: var(--ink3); font-size: 18px; }
 #setupMsg { margin-top: 16px; font-size: 17px; color: var(--important); min-height: 24px; }
 
 /* Night dimmer (always on top, never blocks taps) */
-#night { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: #000; opacity: 0; pointer-events: none;
+#night { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: #0B0716; opacity: 0; pointer-events: none;
   -webkit-transition: opacity 1.5s ease; transition: opacity 1.5s ease; }
-#night.sleep { pointer-events: auto; cursor: pointer; }
+#night.sleep { pointer-events: auto; cursor: pointer; background: #000; }
+#art.nightOnly { background: #1A1433; }
 
 /* Brightness sheet */
 #brightSheet { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(0,0,0,.45); }
