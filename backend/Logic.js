@@ -4,7 +4,8 @@
 
    State: { rev, board: {focus, focusDone, morning, afternoon, evening, brainDump}, tasks: [Task] }
    Task:  { id, text, done, created, completed, due, group, emoji, sprite,
-            eventId, source, order, routineId, routineDate }
+            eventId, source, order, routineId, routineDate,
+            day ('YYYY-MM-DD' or null), stack, step, auto }
    ========================================================================== */
 
 var BOARD_KEYS = ['focus', 'focusDone', 'morning', 'afternoon', 'evening', 'brainDump'];
@@ -58,15 +59,32 @@ function routineTasksForDate(routines, tasks, dateStr, offset) {
     if (!r.active || r.days.indexOf(weekday) < 0) { continue; }
     var id = r.id + '-' + dateStr;
     if (findTaskIndex(tasks, id) > -1) { continue; }
-    ops.push({
+    var op = {
       action: 'addTask', id: id, text: r.text,
       due: new Date(dateStr + 'T' + r.time + ':00' + offset).toISOString(),
       group: r.group || 'routine', source: 'routine',
       routineId: r.id, routineDate: dateStr
-    });
+    };
+    if (r.stack) { op.stack = r.stack; op.step = Number(r.step) || null; op.auto = r.auto || null; }
+    ops.push(op);
   }
   return ops;
 }
+
+/* Only plain routines and the first step of a stack get a calendar event
+   (so the phone buzzes once per stack, not once per step). */
+function routineWantsEvent(r) { return !!r.active && (!r.stack || Number(r.step) === 1); }
+
+/* Seed rows not yet in the Routines tab — only on the very first setup, so
+   rows the owner deletes later stay deleted. */
+function missingSeedRows(seedRows, existingIds, alreadySeeded) {
+  if (alreadySeeded) { return []; }
+  var out = [];
+  for (var i = 0; i < seedRows.length; i++) { if (existingIds.indexOf(String(seedRows[i][0])) < 0) { out.push(seedRows[i]); } }
+  return out;
+}
+
+function dayOrNull_(v) { return /^\d{4}-\d\d-\d\d$/.test(String(v || '')) ? String(v) : null; }
 
 /* Routine tasks from earlier days quietly disappear (no pile-up of old chores).
    -> [deleteTask op] */
@@ -104,7 +122,9 @@ function applyOp(state, op, nowIso) {
         created: nowIso, completed: null, due: d.due,
         group: op.group || c.group, emoji: c.emoji, sprite: c.sprite,
         eventId: null, source: op.source || 'ipad', order: maxOrder + 1,
-        routineId: op.routineId || null, routineDate: op.routineDate || null
+        routineId: op.routineId || null, routineDate: op.routineDate || null,
+        day: dayOrNull_(op.day), stack: op.stack || null,
+        step: Number(op.step) || null, auto: op.auto || null
       };
       tasks.push(t);
       return result_(s, true, t, { rolled: d.rolled });
@@ -124,6 +144,10 @@ function applyOp(state, op, nowIso) {
       if (f.due !== undefined) {
         var d2 = normalizeDue(f.due, nowIso);
         if (d2.due !== t.due) { t.due = d2.due; changed = true; }
+      }
+      if (f.day !== undefined) {
+        var dy = dayOrNull_(f.day);
+        if (dy !== (t.day || null)) { t.day = dy; changed = true; }
       }
       if (f.group !== undefined && f.group !== t.group) { t.group = groupById(f.group).id; changed = true; }
       // eventId is set only by the server (Calendar.js), never by devices.

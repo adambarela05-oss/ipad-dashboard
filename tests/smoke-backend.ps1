@@ -31,12 +31,14 @@ Check 'key cannot be claimed twice' ($again.ok -eq $false)
 
 $s0 = Call @{ action = 'state'; key = $key }
 Check 'state readable' ($s0.ok -eq $true)
+Check 'state has a spoken summary for Siri' ([string]$s0.spoken -ne '')
 $rev0 = [int]$s0.rev
 
 $a1 = Op @{ action = 'addTask'; id = 'smoke-1'; text = 'take meds (smoke test)'; source = 'claude' }
 $a2 = Op @{ action = 'addTask'; id = 'smoke-1'; text = 'take meds (smoke test)'; source = 'claude' }
 $s1 = Call @{ action = 'state'; key = $key }
 $mine = @($s1.state.tasks | Where-Object { $_.id -eq 'smoke-1' })
+Check 'addTask replies with a message for Siri' ([string]$a1.result.message -ne '')
 Check 'addTask saved once (retry safe)' ($a1.changed -eq $true -and $a2.changed -eq $false -and $mine.Count -eq 1)
 Check 'rules applied (health, pill)' ($mine[0].group -eq 'health' -and $mine[0].sprite -eq 'pill')
 Check 'rev increased' ([int]$s1.rev -gt $rev0)
@@ -53,13 +55,27 @@ $del = Op @{ action = 'deleteTask'; id = 'smoke-1' }
 $s2 = Call @{ action = 'state'; key = $key }
 Check 'deleteTask + cleanup' ($del.changed -eq $true -and @($s2.state.tasks | Where-Object { $_.id -like 'smoke-*' }).Count -eq 0)
 
+# --- Siri: plain-field add + spoken summary ---
+$sa = Call @{ action = 'add'; key = $key; text = 'smoke siri test' }
+Check 'Siri add replies with a message' ($sa.ok -eq $true -and [string]$sa.message -ne '' -and $sa.id)
+$sum = Call @{ action = 'summary'; key = $key }
+Check 'Siri summary mentions the new task' ($sum.ok -eq $true -and [string]$sum.spoken -match 'task')
+$null = Op @{ action = 'deleteTask'; id = $sa.id }
+
 # --- Calendar: timed task -> colored event with alert ---
 $due = (Get-Date).ToUniversalTime().AddHours(2).ToString('yyyy-MM-ddTHH:mm:00.000Z')
 $t = Op @{ action = 'addTask'; id = 'smoke-cal'; text = 'important test appointment (smoke)'; due = $due; source = 'claude' }
 $evId = $t.result.task.eventId
 Check 'timed task creates calendar event' ($t.changed -eq $true -and $evId)
 Check 'Siri wording for due time' ($t.result.dueSpoken -match '^\d{1,2}:\d\d [AP]M')
+Check 'Siri message says when it will remind' ($t.result.message -match "remind you at")
 $cal = Call @{ action = 'calendar'; key = $key; days = 2 }
+$mineEv = @($cal.events | Where-Object { $_.taskId -eq 'smoke-cal' })
+Check 'calendar event carries the board task id' ($mineEv.Count -eq 1)
+$setup = Call @{ action = 'setupRoutines'; key = $key }
+$rts = Call @{ action = 'routines'; key = $key }
+$ids = @($rts.routines | ForEach-Object { $_.id })
+Check 'morning stack rows present' ((@('s-wk-1','s-wk-2','s-wk-3','s-we-1','s-we-2') | Where-Object { $ids -notcontains $_ }).Count -eq 0)
 $ev = @($cal.events | Where-Object { $_.id -eq $evId })
 Check 'event listed, orange Important color' ($ev.Count -eq 1 -and $ev[0].hex -eq '#E39B5B' -and $ev[0].group -eq 'important')
 Check 'event title drops the "important" prefix word' ($ev[0].title -eq 'test appointment (smoke)')

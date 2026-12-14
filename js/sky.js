@@ -33,8 +33,8 @@ var SKY_LIGHT = [
   { e: 18, top: '#E3ECF1', bottom: '#F5F2EA' }   // full day: pale sky over paper
 ];
 var SKY_DARK = [
-  { e: -18, top: '#0F1115', bottom: '#14171C' }, // night
-  { e: -10, top: '#121731', bottom: '#1B1C30' }, // late twilight
+  { e: -18, top: '#1A1433', bottom: '#241A3D' }, // night: midnight purple
+  { e: -10, top: '#1B1838', bottom: '#272043' }, // late twilight
   { e: -4,  top: '#1D2547', bottom: '#33304F' }, // blue hour
   { e: 0,   top: '#2B3460', bottom: '#5E4258' }  // just after sunset: dusk with a rose horizon
 ];
@@ -46,6 +46,17 @@ var SKY_INK = {
     ring: '#7D848D', done: '#7FB8A4', checkInk: '#121417', accent: '#E39B5B',
     urgent: '#D9776B', important: '#E39B5B', health: '#7FB8A4', routine: '#D9C26A', normal: '#6FA3C7' }
 };
+
+/* WCAG contrast ratio between two #RRGGBB colors (1..21). */
+function contrastRatio(a, b) {
+  function lum(h) {
+    var c = skyHex(h), i, v, out = [];
+    for (i = 0; i < 3; i++) { v = c[i] / 255; out.push(v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }
+    return 0.2126 * out[0] + 0.7152 * out[1] + 0.0722 * out[2];
+  }
+  var x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
 
 function skyHex(h) {
   return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];
@@ -86,7 +97,7 @@ function applySky(theme) {
   for (k in theme) {
     if (theme.hasOwnProperty(k) && k !== 'mode') { s.setProperty('--' + k, theme[k]); }
   }
-  document.documentElement.className = 'sky-' + theme.mode;
+  document.documentElement.className = 'sky-' + theme.mode + (typeof PHONE !== 'undefined' && PHONE ? ' phone' : '');
 }
 
 /* Page driver: call Sky.update(now) on every clock tick. Within the day or

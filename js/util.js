@@ -73,3 +73,13 @@ function isNight(d) {
   var end = CONFIG.NIGHT_END_HOUR * 60 + CONFIG.NIGHT_END_MIN;
   return start > end ? (mins >= start || mins < end) : (mins >= start && mins < end);
 }
+
+/* Phone-sized screens (narrow side ≤ 600 px) get the reduced phone view. */
+function detectMode(widthPx) { return widthPx <= 600 ? 'phone' : 'active'; }
+
+/* "Good morning, Adam" (name from CONFIG.NAME; no name = no comma). */
+function greeting(d, name) {
+  var h = d.getHours();
+  var g = (h < 5 || h >= 22) ? 'Good night' : (h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening'));
+  return name ? g + ', ' + name : g;
+}

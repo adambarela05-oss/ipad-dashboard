@@ -33,7 +33,7 @@ test('daytime theme is light with dark ink', function () {
 
 test('deep night theme is the darkest stop with light ink', function () {
   var t = skyTheme(-40);
-  eq(t.mode, 'dark'); eq(t.top, '#0F1115'); eq(t.ink, '#F3F0E9');
+  eq(t.mode, 'dark'); eq(t.top, '#1A1433'); eq(t.ink, '#F3F0E9');
 });
 
 test('theme flips exactly at the horizon', function () {
@@ -43,4 +43,16 @@ test('theme flips exactly at the horizon', function () {
 test('colors blend between stops', function () {
   eq(skyMix('#000000', '#FFFFFF', 0.5), '#808080');
   eq(skyTheme(3.5).top, skyMix('#F3C89E', '#F5E3CB', 0.5));
+});
+
+test('deep night is midnight purple', function () {
+  var t = skyTheme(-30);
+  eq([t.top, t.bottom], ['#1A1433', '#241A3D']);
+});
+test('night secondary text stays readable on the purple', function () {
+  ok(contrastRatio(SKY_INK.dark.ink2, '#241A3D') >= 4.5, 'ink2 contrast ' + contrastRatio(SKY_INK.dark.ink2, '#241A3D'));
+  ok(contrastRatio(SKY_INK.dark.ink3, '#241A3D') >= 4.5, 'ink3 contrast ' + contrastRatio(SKY_INK.dark.ink3, '#241A3D'));
+});
+test('contrastRatio black on white is 21', function () {
+  ok(Math.abs(contrastRatio('#000000', '#FFFFFF') - 21) < 0.01);
 });

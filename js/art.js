@@ -196,6 +196,7 @@ function showNextArt(attempt) {
 function artStep() {
   var wantNightOnly = isNight(new Date()) && CONFIG.NIGHT_ART_MODE === 'clock';
   if (wantNightOnly !== art.nightOnly) { art.nightOnly = wantNightOnly; if (wantNightOnly) { clearArtImages(); } }
+  $('art').classList.toggle('nightOnly', art.nightOnly);
   art.slides++;
   if (!art.nightOnly) { showNextArt(0); }
   if (art.slides % (art.nightOnly ? 2 : CONFIG.ART_CLOCK_MOVE_EVERY) === 0) { placeArtClock(false); }
@@ -225,6 +226,7 @@ function enterArt() {
   if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
   art.slides = 0;
   art.nightOnly = isNight(new Date()) && CONFIG.NIGHT_ART_MODE === 'clock';
+  $('art').classList.toggle('nightOnly', art.nightOnly);
   if (!art.nightOnly) { showNextArt(0); }
   art.timer = setInterval(artStep, CONFIG.ART_SLIDE_MS);
 }

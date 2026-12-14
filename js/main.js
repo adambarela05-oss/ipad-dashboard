@@ -4,6 +4,11 @@
 
 var idle = { timer: null, last: Date.now(), ignoreClicksUntil: 0 };
 
+/* Phone view: same page, reduced layout. No weather, Art Mode, night dimming or idle timer. */
+var PHONE = detectMode(Math.min(window.screen.width || window.innerWidth, window.screen.height || window.innerHeight,
+                                window.innerWidth)) === 'phone';
+if (PHONE) { document.documentElement.className += ' phone'; }
+
 function resetIdle() {
   idle.last = Date.now();
   if (art.active) { return; }
@@ -13,6 +18,7 @@ function resetIdle() {
 
 /* Which sync pace fits right now. */
 function currentMode() {
+  if (PHONE) { return 'phone'; }
   if (isNight(new Date())) { return 'night'; }
   if (art.active) { return 'art'; }
   if (Date.now() - idle.last > CONFIG.IDLE_TO_ART_MS) { return 'idle'; }
@@ -38,10 +44,10 @@ function initVisibility() {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { stopTick(); return; }
     startTick();
-    if (Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
+    if (!PHONE && Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
     loadEvents();
     Sync.syncNow();
-    resetIdle();
+    if (!PHONE) { resetIdle(); }
   }, false);
 }
 
@@ -77,15 +83,13 @@ function initSetup() {
   initSetup();
   Board.init();
   initCalendar();
-  renderWeather();
-  Brightness.init();
+  if (!PHONE) { renderWeather(); Brightness.init(); }
   startTick();
-  loadWeather();
-  initIdle();
+  if (!PHONE) { loadWeather(); initIdle(); }
   initVisibility();
 
   Sync.syncNow();
-  setTimeout(function () {
+  if (!PHONE) setTimeout(function () {
     if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
   }, 20000);
 })();
