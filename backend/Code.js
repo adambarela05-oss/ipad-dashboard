@@ -2,14 +2,16 @@
    Wall Board backend — web app entry point.
    Every request needs ?key=<secret>. Actions:
      ping                       -> { ok, version }
-     state                      -> { ok, rev, state }
-     op   (op=<JSON op>)        -> { ok, rev, changed, result }
+     state                      -> { ok, rev, state, spoken }      (spoken: for Siri)
+     op   (op=<JSON op>)        -> { ok, rev, changed, result }   (result.message: for Siri)
      ops  (ops=<JSON [op,...]>) -> { ok, rev, results: [...] }   (outbox batches)
+     add  (text=..., due=ISO?)  -> { ok, message }      (Siri: "Add to my board")
+     summary                    -> { ok, spoken }       (Siri: "What's on my board")
      claimKey (newKey=...)      -> one-time: sets the secret if none is set yet
    Reads use GET; writes may use GET params or a text/plain POST JSON body.
    ========================================================================== */
 
-var BACKEND_VERSION = '1';
+var BACKEND_VERSION = '2';
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -37,7 +39,9 @@ function handle_(p) {
     if (!checkKey_(p.key)) { return { ok: false, error: 'bad key' }; }
     switch (p.action) {
       case 'ping':  return { ok: true, version: BACKEND_VERSION };
-      case 'state': { var s = loadState(); return { ok: true, rev: s.rev, state: s }; }
+      case 'state': { var s = loadState(); return { ok: true, rev: s.rev, state: s, spoken: spokenSummary(s) }; }
+      case 'add':   return siriAdd_(p);
+      case 'summary': return { ok: true, spoken: spokenSummary(loadState()) };
       case 'calendar': return { ok: true, events: listEvents(p.days) };
       case 'setupRoutines': return setupRoutines_();
       case 'routines': return { ok: true, routines: loadRoutines() };
@@ -78,12 +82,30 @@ function runOps_(ops, many) {
       var r = applyOp(state, ops[i], new Date().toISOString());
       if (r.changed) { afterOp_(ops[i], r, before); anyChange = true; }
       state = r.state;
-      results.push({ changed: r.changed, task: r.task, rolled: !!r.rolled, dueSpoken: r.dueSpoken || '' });
+      results.push({ changed: r.changed, task: r.task, rolled: !!r.rolled, dueSpoken: r.dueSpoken || '',
+                     message: replyFor_(ops[i], r) });
     }
     if (anyChange) { saveState(state); }
     if (many) { return { ok: true, rev: state.rev, results: results }; }
     return { ok: true, rev: state.rev, changed: results[0].changed, result: results[0] };
   } finally { lock.releaseLock(); }
+}
+
+function siriAdd_(p) {
+  var op = siriAddOp(p.text, p.due, new Date().getTime());
+  if (!op) { return { ok: false, message: 'I didn\'t catch anything to add.' }; }
+  var r = runOps_([op], false);
+  return { ok: r.ok, id: op.id, message: r.result ? r.result.message : 'Something went wrong.' };
+}
+
+/* A short sentence Siri can speak back after a change. */
+function replyFor_(op, r) {
+  var jokes = props_().getProperty('JOKES') !== '0';
+  if (op.action === 'addTask') {
+    if (!r.changed) { return 'That one is already on your board.'; }
+    return addedMessage(r.task && r.task.due ? (r.dueSpoken || spokenDue(r.task.due)) : '', jokes);
+  }
+  return r.changed ? 'Done.' : 'Nothing changed.';
 }
 
 /* Side effects after a successful change: keep Google Calendar in step with

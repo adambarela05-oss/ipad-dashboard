@@ -243,6 +243,32 @@ li.empty { color: var(--ink3); font-size: 18px; }
 #sleepNowBtn { background: #1E2235; color: #E8E6F0; }
 #brightClose { background: var(--done); color: var(--checkInk); }
 #brightNote { font-size: 14px; color: var(--ink2); margin: 16px 0 20px 0; line-height: 1.45; }
+/* ---------- Phone view (narrow screens): Next up, Focus, Tasks, Brain dump ---------- */
+html.phone body { overflow: auto; }
+html.phone #app { padding: 18px 18px 90px 18px; }
+html.phone #side, html.phone #colCal, html.phone #legend, html.phone #wxUpd,
+html.phone #brightBtn, html.phone #artBtn, html.phone #art, html.phone #night,
+html.phone .plan .blabel, html.phone .plan #planMorning, html.phone .plan #planAfternoon, html.phone .plan #planEvening { display: none; }
+html.phone #heroText { font-size: 34px; letter-spacing: -0.5px; }
+html.phone #heroText.calm { font-size: 30px; }
+html.phone #heroIcon { margin-right: 12px; }
+html.phone #focusBox { -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 16px 0 14px 0; }
+html.phone #focusLead { font-size: 18px; width: 100%; -webkit-order: -1; order: -1; margin: 0 0 4px 0; }
+html.phone #focusStar { margin-right: 10px; }
+html.phone #focusInput { font-size: 22px; }
+html.phone #cols { display: block; }
+html.phone #colTasks, html.phone #colPlan { width: auto; margin: 0 0 18px 0; }
+html.phone #taskList { max-height: none; }
+html.phone .ttext { font-size: 19px; }
+html.phone #taskInput { font-size: 18px; min-height: 56px; }
+html.phone #taskAddBtn { min-height: 56px; padding: 0 22px; }
+html.phone #brainDump { height: 140px; font-size: 17px; }
+html.phone #colPlan > .label { font-size: 0; }
+html.phone #colPlan > .label:after { content: 'Brain dump'; font-size: 15px; }
+html.phone #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px; background: var(--bottom); border-top: 1px solid var(--line); }
+html.phone .flink { min-height: 56px; padding-left: 18px; }
+html.phone #setup { padding: 30px 22px; }
+html.phone #setup h1 { font-size: 28px; }
 </style>
 </head>
 <body>
@@ -367,6 +393,7 @@ li.empty { color: var(--ink3); font-size: 18px; }
 <script src="js/util.js"></script>
 <script src="backend/Rules.js"></script>
 <script src="backend/Logic.js"></script>
+<script src="backend/Humor.js"></script>
 <script src="js/api.js"></script>
 <script src="js/sprite-data.js"></script>
 <script src="js/sky.js"></script>

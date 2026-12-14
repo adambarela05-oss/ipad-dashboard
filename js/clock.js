@@ -13,10 +13,10 @@ function tick() {
   var k = dateKey(now);
   if (k !== clock.lastDayKey) { clock.lastDayKey = k; calShowToday(); }
 
-  Brightness.apply();
+  if (!PHONE) { Brightness.apply(); }
 
   clock.count++;
-  if (clock.count % CONFIG.PIXEL_SHIFT_EVERY_TICKS === 0) {
+  if (!PHONE && clock.count % CONFIG.PIXEL_SHIFT_EVERY_TICKS === 0) {
     var v = 'translate(' + randInt(-3, 3) + 'px,' + randInt(-3, 3) + 'px)';
     $('app').style.webkitTransform = v; $('app').style.transform = v;
   }

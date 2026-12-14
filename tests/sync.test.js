@@ -93,3 +93,10 @@ test('setup link is read from the address', function () {
   eq(parseSetupHash(''), null);
   eq(parseSetupHash('#setup&u=http%3A%2F%2Fevil.test&k=x'), null, 'only https Google script URLs');
 });
+
+test('detectMode: phone-sized screens get the phone view', function () {
+  eq(detectMode(390), 'phone');
+  eq(detectMode(600), 'phone');
+  eq(detectMode(768), 'active');
+  eq(detectMode(1024), 'active');
+});

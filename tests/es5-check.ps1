@@ -3,7 +3,7 @@
 $root = Split-Path -Parent $PSScriptRoot
 $files = @()
 $files += Get-ChildItem (Join-Path $root 'js') -Filter *.js -ErrorAction SilentlyContinue
-$files += Get-Item (Join-Path $root 'backend\Rules.js'), (Join-Path $root 'backend\Logic.js') -ErrorAction SilentlyContinue
+$files += Get-Item (Join-Path $root 'backend\Rules.js'), (Join-Path $root 'backend\Logic.js'), (Join-Path $root 'backend\Humor.js') -ErrorAction SilentlyContinue
 $failed = 0
 foreach ($f in $files) {
   $tmp = Join-Path $env:TEMP 'es5check_one.js'

@@ -86,7 +86,7 @@ function applySky(theme) {
   for (k in theme) {
     if (theme.hasOwnProperty(k) && k !== 'mode') { s.setProperty('--' + k, theme[k]); }
   }
-  document.documentElement.className = 'sky-' + theme.mode;
+  document.documentElement.className = 'sky-' + theme.mode + (typeof PHONE !== 'undefined' && PHONE ? ' phone' : '');
 }
 
 /* Page driver: call Sky.update(now) on every clock tick. Within the day or

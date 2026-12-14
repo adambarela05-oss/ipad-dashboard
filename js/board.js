@@ -12,6 +12,12 @@ var Board = {
   heroSig: null,
   events: [],      // Google Calendar events (filled in by the calendar panel, step 7)
   fieldTimers: {},
+  lines: {},       // one friendly line per kind, picked once so it doesn't flicker
+
+  line_: function (kind) {
+    if (!Board.lines[kind]) { Board.lines[kind] = humorPick(kind, CONFIG.JOKES); }
+    return Board.lines[kind];
+  },
 
   init: function () {
     Board.bindFields_();
@@ -192,7 +198,7 @@ var Board = {
     if (!tasks.length) {
       var e = document.createElement('li');
       e.className = 'empty';
-      e.textContent = 'Nothing here yet. Add one small thing.';
+      e.textContent = Board.line_('empty');
       ul.appendChild(e);
     }
     Board.wiggles = 0;   // at most 3 hopping icons at once
@@ -203,7 +209,7 @@ var Board = {
   updateCount_: function (state) {
     var left = 0;
     for (var i = 0; i < state.tasks.length; i++) { if (!state.tasks[i].done) { left++; } }
-    $('taskCount').textContent = state.tasks.length ? (left === 0 ? 'All done. Nice work ✨' : left + (left === 1 ? ' task' : ' tasks') + ' to go') : 'Tasks';
+    $('taskCount').textContent = state.tasks.length ? (left === 0 ? Board.line_('allDone') : left + (left === 1 ? ' task' : ' tasks') + ' to go') : 'Tasks';
     $('clearDoneBtn').className = 'flink' + (state.tasks.length > left ? '' : ' hide');
   },
 

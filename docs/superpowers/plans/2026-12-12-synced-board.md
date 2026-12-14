@@ -10,6 +10,13 @@
 
 **Spec:** `docs/2026-12-12-synced-board-design.md`
 
+> **Status (2026-12-14):** all code is done and unit-tested. Open boxes are the
+> owner's steps (Pages, iPad/iPhone install, Siri acceptance): see
+> `docs/FINISH-SETUP.md`. Changes from the plan: sprites live in
+> `js/sprite-data.js` (motion = hop + confetti in `js/board.js`); humor and Siri
+> wording live in shared `backend/Humor.js`; Siri uses a plain-field `add`
+> action and a `summary` action instead of building op JSON in Shortcuts.
+
 ## Global Constraints
 
 - iPad mini 2, iOS 12.5.8, Safari 12, 1 GB RAM: every file the browser loads is strict ES5 (no `let`/`const`/arrows/template strings/`fetch`/Promise/`Array.prototype.find`/`includes`/`Object.assign`), XHR only, `-webkit-` prefixed flex, no flex `gap`, no `inset`.
@@ -85,14 +92,14 @@ ipad-dashboard/
 **Interfaces:**
 - Produces: decision recorded in `docs/2026-12-12-synced-board-design.md` § Risks: `WRITE_TRANSPORT = 'post' | 'get'`, used by Task 6 `Api.request`.
 
-- [ ] **Step 1:** `git init` in `ipad-dashboard`; `.gitignore` = `.board-key`, `spike/`, `preview.png`, `node_modules/`. Commit v1 as baseline.
-- [ ] **Step 2:** Install tooling: `winget install OpenJS.NodeJS.LTS GitHub.cli`, then `npm i -g @google/clasp`. Verify `node -v`, `clasp -v`, `gh --version` print versions.
-- [ ] **Step 3:** Owner steps (write them in SETUP-CHECKLIST.md, walk owner through): create free GitHub account; run `gh auth login` (browser); enable https://script.google.com/home/usersettings "Google Apps Script API: On"; run `clasp login` (browser, owner's Google account).
-- [ ] **Step 4:** `spike/Code.js`: `doGet(e)` returns `ContentService` JSON `{ok:true, method:'GET', echo:e.parameter}`; `doPost(e)` returns `{ok:true, method:'POST', body:e.postData.contents}`. `clasp create --type webapp --rootDir spike`, `clasp push`, `clasp deploy`; record `/exec` URL.
-- [ ] **Step 5:** `spike/cors.html` (ES5): three XHR checks shown as huge PASS/FAIL rows: (a) GET `?a=1`, (b) GET with 1.5 KB `text` param, (c) POST `Content-Type: text/plain;charset=utf-8` body `{"x":1}`. Each reads JSON back and verifies echo.
-- [ ] **Step 6:** Verify on desktop: `serve.ps1` serves spike; headless Edge with iPad UA shows 3× PASS.
-- [ ] **Step 7:** Owner opens `http://192.168.0.75:8000/spike/cors.html` on the iPad and reads the three results to Claude. Expected: (a) and (b) PASS. If (c) PASS → `WRITE_TRANSPORT='post'`, else `'get'` (writes as GET params; payloads < 1.5 KB; brain dump/blocks chunked by field). If (a) FAILS → stop and revisit design with owner.
-- [ ] **Step 8:** Record decision in the design doc § Risks; commit `.gitignore`, docs.
+- [x] **Step 1:** `git init` in `ipad-dashboard`; `.gitignore` = `.board-key`, `spike/`, `preview.png`, `node_modules/`. Commit v1 as baseline.
+- [x] **Step 2:** Install tooling: `winget install OpenJS.NodeJS.LTS GitHub.cli`, then `npm i -g @google/clasp`. Verify `node -v`, `clasp -v`, `gh --version` print versions.
+- [x] **Step 3:** Owner steps (write them in SETUP-CHECKLIST.md, walk owner through): create free GitHub account; run `gh auth login` (browser); enable https://script.google.com/home/usersettings "Google Apps Script API: On"; run `clasp login` (browser, owner's Google account).
+- [x] **Step 4:** `spike/Code.js`: `doGet(e)` returns `ContentService` JSON `{ok:true, method:'GET', echo:e.parameter}`; `doPost(e)` returns `{ok:true, method:'POST', body:e.postData.contents}`. `clasp create --type webapp --rootDir spike`, `clasp push`, `clasp deploy`; record `/exec` URL.
+- [x] **Step 5:** `spike/cors.html` (ES5): three XHR checks shown as huge PASS/FAIL rows: (a) GET `?a=1`, (b) GET with 1.5 KB `text` param, (c) POST `Content-Type: text/plain;charset=utf-8` body `{"x":1}`. Each reads JSON back and verifies echo.
+- [x] **Step 6:** Verify on desktop: `serve.ps1` serves spike; headless Edge with iPad UA shows 3× PASS.
+- [x] **Step 7:** Owner opens `http://192.168.0.75:8000/spike/cors.html` on the iPad and reads the three results to Claude. Expected: (a) and (b) PASS. If (c) PASS → `WRITE_TRANSPORT='post'`, else `'get'` (writes as GET params; payloads < 1.5 KB; brain dump/blocks chunked by field). If (a) FAILS → stop and revisit design with owner.
+- [x] **Step 8:** Record decision in the design doc § Risks; commit `.gitignore`, docs.
 
 ---
 
@@ -110,7 +117,7 @@ ipad-dashboard/
   - Backend HTTP: `GET/POST /exec?key=K&action=state|calendar|op|ping` ; `op` carries `op=<JSON>`; response `{ok:true, rev, state?, result?}` or `{ok:false, error}`.
   - `loadState() -> State`, `saveState(State)` in Store.js (Sheet "Wall Board Data", tabs `Tasks`, `Board`, `Routines`; created on first run).
 
-- [ ] **Step 1: Harness + failing tests** in `tests/logic.test.js`:
+- [x] **Step 1: Harness + failing tests** in `tests/logic.test.js`:
   - `addTask appends with group/emoji from classifyTask and rev+1`
   - `addTask with existing id is a no-op` → `changed===false`, rev unchanged, one task.
   - `completeTask sets done and completed timestamp; undo clears completed`
@@ -118,13 +125,13 @@ ipad-dashboard/
   - `clearCompleted removes only done tasks`
   - `setBoard rejects unknown key` → `changed===false`
   - `applyOp does not mutate input state`
-- [ ] **Step 2:** Run `powershell -File tests/run-unit.ps1` → FAIL (`applyOp is not defined`).
-- [ ] **Step 3:** Implement `applyOp` in `backend/Logic.js` (ES5, top-level functions so Apps Script and the browser share it).
-- [ ] **Step 4:** Run `tests/run-unit.ps1` → `ALL PASS`; run `tests/es5-check.ps1` → no errors.
-- [ ] **Step 5:** Implement Store.js (whole-tab rewrite on save; `LockService.getScriptLock().waitLock(10000)` around load→apply→save) and Code.js router; key = Script Property `BOARD_KEY`, compared on every request; JSON via `ContentService.MimeType.JSON`. `appsscript.json`: `timeZone: "America/Phoenix"`, `webapp: {executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS"}`.
-- [ ] **Step 6:** Generate a 40-char random key into `.board-key`; set it as Script Property via a one-off `setupKey()` run from the editor (owner clicks Run once; Claude gives exact clicks). `clasp push && clasp deploy`.
-- [ ] **Step 7:** `tests/smoke-backend.ps1`: ping; wrong key → `ok:false`; addTask id `smoke-1` twice → one task; completeTask; deleteTask; state rev increases. Run → all lines "OK".
-- [ ] **Step 8:** Commit.
+- [x] **Step 2:** Run `powershell -File tests/run-unit.ps1` → FAIL (`applyOp is not defined`).
+- [x] **Step 3:** Implement `applyOp` in `backend/Logic.js` (ES5, top-level functions so Apps Script and the browser share it).
+- [x] **Step 4:** Run `tests/run-unit.ps1` → `ALL PASS`; run `tests/es5-check.ps1` → no errors.
+- [x] **Step 5:** Implement Store.js (whole-tab rewrite on save; `LockService.getScriptLock().waitLock(10000)` around load→apply→save) and Code.js router; key = Script Property `BOARD_KEY`, compared on every request; JSON via `ContentService.MimeType.JSON`. `appsscript.json`: `timeZone: "America/Phoenix"`, `webapp: {executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS"}`.
+- [x] **Step 6:** Generate a 40-char random key into `.board-key`; set it as Script Property via a one-off `setupKey()` run from the editor (owner clicks Run once; Claude gives exact clicks). `clasp push && clasp deploy`.
+- [x] **Step 7:** `tests/smoke-backend.ps1`: ping; wrong key → `ok:false`; addTask id `smoke-1` twice → one task; completeTask; deleteTask; state rev increases. Run → all lines "OK".
+- [x] **Step 8:** Commit.
 
 ---
 
@@ -140,7 +147,7 @@ ipad-dashboard/
   - `classifyTask(text) -> {group, emoji, sprite, cleanText}` — whole-word, case-insensitive; first matching group wins by priority; `cleanText` strips a leading `urgent`/`important` word.
   - `decorateTitle(text, emoji) -> string` — prefixes once, never doubles.
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - `"urgent call the pharmacy" -> group urgent, emoji 📞, cleanText "call the pharmacy"`
   - `"take meds" -> health, 💊, sprite pill`
   - `"pay electric bill" -> important, 💸, coin`
@@ -150,10 +157,10 @@ ipad-dashboard/
   - `"buy milk" -> normal, '' , ''`
   - `decorateTitle("💊 take meds","💊") === "💊 take meds"`
   - `every RULE_ICONS emoji is in IOS12_EMOJI allow-list` (allow-list constant in the test with the 12 emoji above, all Emoji ≤ 11).
-- [ ] **Step 2:** Run unit tests → FAIL.
-- [ ] **Step 3:** Implement `backend/Rules.js`; remove the Task 2 stub.
-- [ ] **Step 4:** Unit tests `ALL PASS`; ES5 check clean.
-- [ ] **Step 5:** Commit.
+- [x] **Step 2:** Run unit tests → FAIL.
+- [x] **Step 3:** Implement `backend/Rules.js`; remove the Task 2 stub.
+- [x] **Step 4:** Unit tests `ALL PASS`; ES5 check clean.
+- [x] **Step 5:** Commit.
 
 ---
 
@@ -172,12 +179,12 @@ ipad-dashboard/
   - `listEvents(days) -> [{id, title, start, end, allDay, hex}]` for primary calendar, today 00:00 → +days; `hex` mapped from event `colorId` via `RULE_GROUPS`, else calendar color.
   - HTTP: `action=calendar&days=7`; `op` results for addTask include `{dueSpoken: "3:00 PM" | "3:00 PM tomorrow"}` for Siri.
 
-- [ ] **Step 1: Failing tests:** `normalizeDue rolls past times to tomorrow` (now 16:00, due 15:00 same day → next day 15:00, rolled true); `normalizeDue keeps future times`; `normalizeDue null-safe`.
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement `normalizeDue`; wire into `applyOp` addTask/updateTask. **Step 4:** Run → PASS.
-- [ ] **Step 5:** Implement Calendar.js; in Code.js after a changed op: addTask/updateTask with due → `syncTaskEvent` and store `eventId`; deleteTask → `deleteTaskEvent`; due cleared → delete event, `eventId=null`.
-- [ ] **Step 6:** Extend smoke test: add `smoke-cal "important test appointment"` due now+2h → response has `eventId`; `calendar` action lists it with hex `#E39B5B`; delete task → event gone; **`missing event id is tolerated`**: delete the event via a debug-only action `debugDeleteEvent` (enabled only when Script Property `DEBUG=1`), then deleteTask → `ok:true`.
-- [ ] **Step 7:** `clasp push && clasp deploy`; run smoke → all OK; owner confirms phone buzzed (Google Calendar app) for a test 2 min out.
-- [ ] **Step 8:** Commit.
+- [x] **Step 1: Failing tests:** `normalizeDue rolls past times to tomorrow` (now 16:00, due 15:00 same day → next day 15:00, rolled true); `normalizeDue keeps future times`; `normalizeDue null-safe`.
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement `normalizeDue`; wire into `applyOp` addTask/updateTask. **Step 4:** Run → PASS.
+- [x] **Step 5:** Implement Calendar.js; in Code.js after a changed op: addTask/updateTask with due → `syncTaskEvent` and store `eventId`; deleteTask → `deleteTaskEvent`; due cleared → delete event, `eventId=null`.
+- [x] **Step 6:** Extend smoke test: add `smoke-cal "important test appointment"` due now+2h → response has `eventId`; `calendar` action lists it with hex `#E39B5B`; delete task → event gone; **`missing event id is tolerated`**: delete the event via a debug-only action `debugDeleteEvent` (enabled only when Script Property `DEBUG=1`), then deleteTask → `ok:true`.
+- [x] **Step 7:** `clasp push && clasp deploy`; run smoke → all OK; owner confirms phone buzzed (Google Calendar app) for a test 2 min out.
+- [x] **Step 8:** Commit.
 
 ---
 
@@ -194,10 +201,10 @@ ipad-dashboard/
   - `dailyRoutineJob()` (time trigger 04:00) applies them; `ensureRoutineEvents()` creates one weekly recurring event per routine (colorId from group, popup at start), storing its id in Script Properties `routineEvent_<id>`; routine tasks therefore do **not** get individual events.
   - `installTriggers()` idempotent.
 
-- [ ] **Step 1: Failing tests:** `Tuesday produces trash task due 19:00`; `Wednesday produces none`; `running twice does not duplicate`; `inactive routine ignored`.
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Run → PASS.
-- [ ] **Step 5:** Implement Routines.js; skip `syncTaskEvent` when `source==='routine'`. Push, run `installTriggers` + `ensureRoutineEvents` once (owner clicks Run in editor, Claude gives clicks). Verify in Google Calendar app: yellow "🗑️ Take out the trash" every Tuesday 7 PM.
-- [ ] **Step 6:** Commit.
+- [x] **Step 1: Failing tests:** `Tuesday produces trash task due 19:00`; `Wednesday produces none`; `running twice does not duplicate`; `inactive routine ignored`.
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Run → PASS.
+- [x] **Step 5:** Implement Routines.js; skip `syncTaskEvent` when `source==='routine'`. Push, run `installTriggers` + `ensureRoutineEvents` once (owner clicks Run in editor, Claude gives clicks). Verify in Google Calendar app: yellow "🗑️ Take out the trash" every Tuesday 7 PM.
+- [x] **Step 6:** Commit.
 
 ---
 
@@ -217,16 +224,16 @@ ipad-dashboard/
   - `Board.render(state)`, `Board.onChange(fn)`; every UI action = `applyOp` locally + `Outbox.enqueue(op)` + render. Client generates task ids `'t' + Date.now().toString(36) + random`.
   - Status line text: `"Synced just now" | "Synced N min ago" | "Offline — saved on this iPad"`.
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - `outbox survives reload and resends in order` (enqueue 3, re-read from storage, flush against fake transport → calls in order; failing 2nd call leaves ops 2–3).
   - `merge keeps tasks added on both sides` (remote has task A, pending addTask B → both present).
   - `merge: pending setBoard overrides remote focus`.
   - `pollIntervalMs per mode` exact values above.
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement api.js (inject transport for tests). **Step 4:** Run → PASS.
-- [ ] **Step 5:** Move v1 code into weather/clock/art/main/board unchanged in behavior; board reads/writes through `applyOp` + Outbox; v1 localStorage data (`dash.tasks`, `dash.focus`, `dash.plan*`, `dash.brainDump`) migrated once into the first sync as ops.
-- [ ] **Step 6:** Setup screen: two big fields (URL, key) + "Connect" → `ping`; on success hide forever; on failure friendly message.
-- [ ] **Step 7:** Verify: unit `ALL PASS`; ES5 check clean; headless Edge (iPad UA) against deployed backend: add task on page → appears in Sheet; add via smoke script → appears on page within one poll; v1 features still visible (clock, weather, art).
-- [ ] **Step 8:** Commit.
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement api.js (inject transport for tests). **Step 4:** Run → PASS.
+- [x] **Step 5:** Move v1 code into weather/clock/art/main/board unchanged in behavior; board reads/writes through `applyOp` + Outbox; v1 localStorage data (`dash.tasks`, `dash.focus`, `dash.plan*`, `dash.brainDump`) migrated once into the first sync as ops.
+- [x] **Step 6:** Setup screen: two big fields (URL, key) + "Connect" → `ping`; on success hide forever; on failure friendly message.
+- [x] **Step 7:** Verify: unit `ALL PASS`; ES5 check clean; headless Edge (iPad UA) against deployed backend: add task on page → appears in Sheet; add via smoke script → appears on page within one poll; v1 features still visible (clock, weather, art).
+- [x] **Step 8:** Commit.
 
 ---
 
@@ -238,11 +245,11 @@ ipad-dashboard/
 
 Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-official\frontend-design\1.1.1\skills\frontend-design\SKILL.md). Owner's brief wins where it pins things: charcoal `#121417` base, rounded corners, calm/low clutter, big targets, color groups, retro animated sprites, Ben.
 
-- [ ] **Step 1:** Write `docs/design-direction.md`: subject ("an ADHD-friendly home wall board with a retro-game soul"), 4–6 named hex palette (keeping `#121417` and the five group colors), type (one self-hosted pixel display face used sparingly — e.g. OFL "Press Start 2P" or "Silkscreen" as woff — plus one highly legible text face; Safari 12 supports woff), layout wireframes in ASCII, principles. Remove v1 generic tells: all-caps tracked eyebrows, identical cards everywhere, "A · B · C" meta strings. One memorable element (proposed: Focus box + star sprite); everything else quiet.
-- [ ] **Step 2:** Review the plan against the brief; note what was revised and why.
-- [ ] **Step 3:** Build 3 static mockups (same real content: focus "Call the pharmacy", tasks incl. 💊 meds due in 20 min, 🗑️ trash, 🐕 walk Ben, Next up "Dentist in 45 min") at 1024×768; screenshot each ×2; check all fonts ≤ 60 KB total and render in ES5/Safari-12-safe CSS.
-- [ ] **Step 4:** Owner picks one (or mixes); record choice in `docs/design-direction.md`; apply tokens to `index.html`; Tasks 7–9 use these tokens.
-- [ ] **Step 5:** Commit.
+- [x] **Step 1:** Write `docs/design-direction.md`: subject ("an ADHD-friendly home wall board with a retro-game soul"), 4–6 named hex palette (keeping `#121417` and the five group colors), type (one self-hosted pixel display face used sparingly — e.g. OFL "Press Start 2P" or "Silkscreen" as woff — plus one highly legible text face; Safari 12 supports woff), layout wireframes in ASCII, principles. Remove v1 generic tells: all-caps tracked eyebrows, identical cards everywhere, "A · B · C" meta strings. One memorable element (proposed: Focus box + star sprite); everything else quiet.
+- [x] **Step 2:** Review the plan against the brief; note what was revised and why.
+- [x] **Step 3:** Build 3 static mockups (same real content: focus "Call the pharmacy", tasks incl. 💊 meds due in 20 min, 🗑️ trash, 🐕 walk Ben, Next up "Dentist in 45 min") at 1024×768; screenshot each ×2; check all fonts ≤ 60 KB total and render in ES5/Safari-12-safe CSS.
+- [x] **Step 4:** Owner picks one (or mixes); record choice in `docs/design-direction.md`; apply tokens to `index.html`; Tasks 7–9 use these tokens.
+- [x] **Step 5:** Commit.
 
 ---
 
@@ -259,10 +266,10 @@ Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-of
   - `formatCountdown(ms) -> string` — `"now"` (<1 min or started), `"in 12 min"`, `"in 1 hr 5 min"`, `"at 7:00 PM"` (> 3 h).
   - `monthDots(events, year, month) -> {dayNumber: hex[]}` (max 3 per day).
 
-- [ ] **Step 1: Failing tests:** `nextUp picks earliest upcoming`; `nextUp ignores all-day and finished`; `formatCountdown` cases above; `monthDots caps at 3`.
-- [ ] **Step 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** UI: agenda (today + next 6 days, each row colored bar + emoji/sprite + time), grid dots, legend row (5 colored dots with labels), Next-up card hidden when null; calendar fetched every 15 min.
-- [ ] **Step 6:** Verify in headless Edge with real calendar; screenshot `preview.png` at 1024×768 ×2; commit.
+- [x] **Step 1: Failing tests:** `nextUp picks earliest upcoming`; `nextUp ignores all-day and finished`; `formatCountdown` cases above; `monthDots caps at 3`.
+- [x] **Step 2–4:** FAIL → implement → PASS.
+- [x] **Step 5:** UI: agenda (today + next 6 days, each row colored bar + emoji/sprite + time), grid dots, legend row (5 colored dots with labels), Next-up card hidden when null; calendar fetched every 15 min.
+- [x] **Step 6:** Verify in headless Edge with real calendar; screenshot `preview.png` at 1024×768 ×2; commit.
 
 ---
 
@@ -281,10 +288,10 @@ Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-of
   - `celebrate(el)` — one-shot jump + 8-bit pixel burst, removed after 800 ms.
   - `Humor.pick(kind) -> string`, kinds `added, allDone, empty` (lines incl. "Added. Future you says thanks.", "Got it — it's on the wall.", "Everything's done. Suspiciously productive. 😎"); returns neutral line when `CONFIG.JOKES === false`.
 
-- [ ] **Step 1: Failing tests:** every sprite has 16×16 frames and only palette chars; `shouldAnimate` table (due in 20 min → true; 45 min → false; overdue → true; done → false; night → false; off → false; always → true); `max 3 animated`; `Humor.pick respects JOKES=false`.
-- [ ] **Step 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Wire: task rows show sprite (fallback emoji, else none); Focus box star; Next-up sprite; check-off → `celebrate`. Re-evaluate `shouldAnimate` on each 15 s tick.
-- [ ] **Step 6:** Verify: render a sprite gallery page `tests/sprites.html` in headless Edge, screenshot, inspect (Ben black, crisp edges); ES5 check; commit.
+- [x] **Step 1: Failing tests:** every sprite has 16×16 frames and only palette chars; `shouldAnimate` table (due in 20 min → true; 45 min → false; overdue → true; done → false; night → false; off → false; always → true); `max 3 animated`; `Humor.pick respects JOKES=false`.
+- [x] **Step 2–4:** FAIL → implement → PASS.
+- [x] **Step 5:** Wire: task rows show sprite (fallback emoji, else none); Focus box star; Next-up sprite; check-off → `celebrate`. Re-evaluate `shouldAnimate` on each 15 s tick.
+- [x] **Step 6:** Verify: render a sprite gallery page `tests/sprites.html` in headless Edge, screenshot, inspect (Ben black, crisp edges); ES5 check; commit.
 
 ---
 
@@ -293,10 +300,10 @@ Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-of
 **Files:**
 - Modify: `index.html` (CSS `@media (max-width: 600px)`), `js/main.js` (mode `'phone'` when `window.innerWidth <= 600`: no weather fetch, no Art Mode, no night overlay, no idle timer)
 
-- [ ] **Step 1:** Test in `tests/sync.test.js`: `detectMode(width=390) === 'phone'`, `detectMode(1024) === 'active'`.
-- [ ] **Step 2–4:** FAIL → implement `detectMode(widthPx) -> 'phone'|'active'` → PASS.
-- [ ] **Step 5:** Layout: Focus, Next up, Tasks (add + check), Brain dump; 56 px targets.
-- [ ] **Step 6:** Verify headless Edge at 390×844 screenshot; commit.
+- [x] **Step 1:** Test in `tests/sync.test.js`: `detectMode(width=390) === 'phone'`, `detectMode(1024) === 'active'`.
+- [x] **Step 2–4:** FAIL → implement `detectMode(widthPx) -> 'phone'|'active'` → PASS.
+- [x] **Step 5:** Layout: Focus, Next up, Tasks (add + check), Brain dump; 56 px targets.
+- [x] **Step 6:** Verify headless Edge at 390×844 screenshot; commit.
 
 ---
 
@@ -310,9 +317,9 @@ Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-of
 - Produces: `checkForUpdate()` every 30 min: GET `version.json?ts=<now>`; if differs from the version loaded at boot and Art Mode/night or idle ≥ 3 min → flush outbox, then `location.reload()`.
 
 - [ ] **Step 1:** `gh repo create ipad-dashboard --public --source . --push`; enable Pages (`gh api -X POST repos/{owner}/ipad-dashboard/pages -f source[branch]=main -f source[path]=/`). Verify `https://<user>.github.io/ipad-dashboard/` returns 200 and contains no key (grep for the `.board-key` value in the deployed HTML/JS → none).
-- [ ] **Step 2:** Implement `checkForUpdate`; bump `version.json`, push; verify headless page reloads after forced check.
+- [x] **Step 2:** Implement `checkForUpdate`; bump `version.json`, push; verify headless page reloads after forced check.
 - [ ] **Step 3:** Owner checklist: on iPad open the GitHub Pages URL in Safari → setup screen (URL + key, Claude reads both aloud/copies) → Add to Home Screen → delete old home-screen icon → Auto-Lock Never, brightness 30–40%, Guided Access optional.
-- [ ] **Step 4:** Stop `serve.ps1` background server; commit.
+- [x] **Step 4:** Stop `serve.ps1` background server; commit.
 
 ---
 
@@ -321,9 +328,9 @@ Follow `frontend-design` (C:\Users\adamb\.claude\plugins\cache\claude-plugins-of
 **Files:**
 - Create: `docs/SIRI-SHORTCUTS.md`
 
-- [ ] **Step 1:** Write owner steps for **"Add to my board"**: Dictate Text → Get Dates from Input → If has date: format ISO 8601 → Get Contents of URL (`WRITE_TRANSPORT` method, `action=op`, `op={"action":"addTask","id":"s<timestamp>","text":<dictated>,"due":<iso or empty>,"source":"siri"}`, `key`) → Get Dictionary Value `result.message` → Speak Text. Backend `result.message` = humor "added" line + (due ? " I'll remind you at " + dueSpoken : "").
-- [ ] **Step 2:** Write owner steps for **"What's on my board"**: Get Contents of URL `action=state` → speak `result.spoken` (backend adds `spoken`: focus + open count + first three task texts).
-- [ ] **Step 3:** Add `message` / `spoken` to Code.js; smoke test asserts both present.
+- [x] **Step 1:** Write owner steps for **"Add to my board"**: Dictate Text → Get Dates from Input → If has date: format ISO 8601 → Get Contents of URL (`WRITE_TRANSPORT` method, `action=op`, `op={"action":"addTask","id":"s<timestamp>","text":<dictated>,"due":<iso or empty>,"source":"siri"}`, `key`) → Get Dictionary Value `result.message` → Speak Text. Backend `result.message` = humor "added" line + (due ? " I'll remind you at " + dueSpoken : "").
+- [x] **Step 2:** Write owner steps for **"What's on my board"**: Get Contents of URL `action=state` → speak `result.spoken` (backend adds `spoken`: focus + open count + first three task texts).
+- [x] **Step 3:** Add `message` / `spoken` to Code.js; smoke test asserts both present.
 - [ ] **Step 4:** Owner also installs Google Calendar app on iPhone, signs in, notifications on.
 - [ ] **Step 5: Acceptance with owner** (each observed, not assumed): "Hey Siri, add to my board — urgent call the pharmacy at 3pm" → red row with phone sprite on wall within ~1 min, red event in Google Calendar, phone buzzes at 3; check off on iPad → celebrate burst, done on phone view; Claude adds "walk Ben" via smoke script → Ben sprite appears; Tuesday trash routine visible; night dim and Art Mode unchanged.
 - [ ] **Step 6:** Commit, push, bump version.
