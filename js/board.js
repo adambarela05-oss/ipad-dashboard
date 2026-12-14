@@ -51,15 +51,11 @@ var Board = {
   },
 
   /* ---------- the big line at the top: what's next ---------- */
-  greeting_: function (now) {
-    var h = now.getHours();
-    if (h < 5 || h >= 22) { return 'Good night'; }
-    return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
-  },
+  greeting_: function (now) { return greeting(now, CONFIG.NAME); },
   renderHero_: function (state, now) {
     var n = nextUp(Board.events, state.tasks, now.getTime());
     var when = n ? formatCountdown(n.startMs, now.getTime()) : '';
-    var sig = n ? [n.title, n.emoji, when].join('|') : 'none|' + Board.greeting_(now);
+    var sig = (n ? [n.title, n.emoji, when].join('|') : 'none') + '|' + Board.greeting_(now);
     if (sig === Board.heroSig) { return; }
     Board.heroSig = sig;
     var label = $('heroLabel'), text = $('heroText'), icon = $('heroIcon');
@@ -70,7 +66,7 @@ var Board = {
       icon.className = 'nogrow none'; icon.innerHTML = '';
       return;
     }
-    label.textContent = 'Next up';
+    label.textContent = Board.greeting_(now) + '. Next up:';
     text.className = 'grow';
     text.textContent = n.title + ' ';
     var em = document.createElement('em');

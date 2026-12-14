@@ -4,6 +4,9 @@
    ========================================================================== */
 var CONFIG = {
 
+  /* ---- 👋 YOU ---- */
+  NAME: 'Adam',          // shown in the greeting: "Good morning, Adam"
+
   /* ---- 📍 LOCATION (National Weather Service, U.S. only) ---- */
   LAT: 31.8543,
   LON: -110.9937,

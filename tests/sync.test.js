@@ -100,3 +100,11 @@ test('detectMode: phone-sized screens get the phone view', function () {
   eq(detectMode(768), 'active');
   eq(detectMode(1024), 'active');
 });
+
+test('greeting uses the time of day and the name', function () {
+  eq(greeting(new Date(2026, 11, 14, 8, 0), 'Adam'), 'Good morning, Adam');
+  eq(greeting(new Date(2026, 11, 14, 13, 0), 'Adam'), 'Good afternoon, Adam');
+  eq(greeting(new Date(2026, 11, 14, 18, 0), 'Adam'), 'Good evening, Adam');
+  eq(greeting(new Date(2026, 11, 14, 23, 0), 'Adam'), 'Good night, Adam');
+  eq(greeting(new Date(2026, 11, 14, 8, 0), ''), 'Good morning');
+});
