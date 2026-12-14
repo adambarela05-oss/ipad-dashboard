@@ -17,7 +17,32 @@ cd ..
 powershell -File tests\smoke-backend.ps1
 ```
 
-Every line of the smoke test should start with `OK`.
+Every line of the smoke test should start with `OK`. The smoke test also
+runs the routines setup once, which:
+
+- adds your **morning stack** to the Sheet's Routines tab
+  (workdays 8:30 AM: meds & vitamins → review the board → overdraft
+  reports; weekends 10:00 AM: meds & vitamins → review the board), and
+- updates the phone alerts so you get a buzz **5 minutes early** and on time.
+
+To change the stack later, edit those rows in the Routines tab (or ask
+Claude), then run the setup again by opening this in a browser:
+`<your board link>?action=setupRoutines&key=<your private key>`
+
+## What's on the screen
+
+- **The week:** today (wider) plus the next six days. Up to 3 cards a day;
+  "+N more" opens the whole day.
+- **Tap a task** to check it off; tap again to undo. **Press and hold** a
+  task for a Delete button.
+- **+** adds a task: what it is, which day (or no day), and an optional time.
+  Tasks with no day sit in the **To do** strip at the bottom.
+- **5 minutes before** anything with a time, an orange band says "Start
+  wrapping up". Tap **OK** to dismiss it.
+- **Mornings**, your stack shows at the top. Tap the green step when it's
+  done; "Review the board" checks itself once you touch the board.
+- **Notes** (bottom) holds the Morning/Afternoon/Evening plan and the brain
+  dump. Your name for the greeting is `NAME` in `js/config.js`.
 
 ## 2. Put the board on the web (GitHub Pages)
 

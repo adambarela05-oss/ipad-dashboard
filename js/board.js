@@ -32,6 +32,7 @@ var Board = {
     Board.bindFocusDone_();
     Board.bindNewDay_();
     Board.bindSheets_();
+    Board.bindBands_();
     Sync.onChange(Board.render);
     Board.render(Sync.state);
   },
@@ -302,6 +303,71 @@ var Board = {
     var anyDone = false;
     for (var i = 0; i < state.tasks.length; i++) { if (state.tasks[i].done && !state.tasks[i].stack) { anyDone = true; } }
     $('clearDoneBtn').className = 'flink' + (anyDone ? '' : ' hide');
+  },
+
+  /* ---------- bands: 5-minute warning + morning stack ---------- */
+  dismissed: {},
+  bandSig: null,
+  stackSig: null,
+  bindBands_: function () {
+    Board.dismissed = pruneDismissed(store.get('bandDismissed', {}), Date.now());
+    $('bandOk').addEventListener('click', function () {
+      var id = $('band').getAttribute('data-id');
+      if (id) { Board.dismissed[id] = Date.now(); store.set('bandDismissed', Board.dismissed); }
+      Board.bandSig = null;
+      Board.renderBands_(new Date());
+    }, false);
+    // "Review the board" checks itself off when the board is touched after the step before it
+    function touched(e) {
+      if ($('stackBand').contains(e.target)) { return; }
+      var id = stackAutoStep(stackView(Sync.state.tasks, Date.now(), 'morning'));
+      if (id) { Sync.apply({ action: 'completeTask', id: id, done: true }); }
+    }
+    document.addEventListener('touchstart', touched, true);
+    document.addEventListener('mousedown', touched, true);
+  },
+  renderBands_: function (now) {
+    var b = transitionBand(Board.events, Sync.state.tasks, now.getTime(), Board.dismissed);
+    var sig = b ? b.id + '|' + bandText(b) : '';
+    if (sig !== Board.bandSig) {
+      Board.bandSig = sig;
+      var band = $('band');
+      band.className = 'band row center-y' + (b ? ' show' : '');
+      band.setAttribute('data-id', b ? b.id : '');
+      $('bandText').textContent = b ? '\u23F3 ' + bandText(b) : '';
+    }
+    var v = stackView(Sync.state.tasks, now.getTime(), 'morning');
+    var ssig = v ? JSON.stringify(v) : '';
+    if (ssig === Board.stackSig) { return; }
+    Board.stackSig = ssig;
+    var sb = $('stackBand'), i;
+    sb.className = 'band row center-y' + (v ? ' show' : '');
+    sb.innerHTML = '';
+    if (!v) { return; }
+    var label = document.createElement('div');
+    label.id = 'stackLabel';
+    label.textContent = '\u2600\uFE0F ' + v.label + (v.allDone ? ' done \u2728' : '');
+    sb.appendChild(label);
+    if (v.allDone) { return; }
+    var row = document.createElement('div');
+    row.className = 'grow';
+    for (i = 0; i < v.steps.length; i++) {
+      if (i > 0) {
+        var a = document.createElement('span');
+        a.className = 'arrow'; a.innerHTML = '&rarr;';
+        row.appendChild(a);
+      }
+      row.appendChild(Board.stepBtn_(v.steps[i]));
+    }
+    sb.appendChild(row);
+  },
+  stepBtn_: function (st) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'step' + (st.done ? ' done' : '') + (st.current ? ' current' : '');
+    b.textContent = (st.done ? '\u2713 ' : '') + st.text;
+    b.addEventListener('click', function () { Sync.apply({ action: 'completeTask', id: st.id, done: !st.done }); }, false);
+    return b;
   },
 
   /* ---------- sheets: day list, notes ---------- */

@@ -52,8 +52,8 @@
   - `STACK_SEED` rows in `backend/Routines.js` (exact rows from the spec table, `group: 'health'` for meds rows, `'routine'` otherwise; `auto` = `'touch'` for the "Review the board" rows); `ensureStackSeed_()` appends any seed row whose `id` is missing from the Routines tab.
   - `TASK_COLS` += `'day','stack','step','auto'`; `ROUTINE_COLS` += `'stack','step','auto'`.
 
-- [ ] **Step 1: Add the runner** `tests/run-unit.js`: opens `file://.../tests/unit.html` in Playwright Chromium, waits for `#results` to not read `running`, prints it, exits 0 only on `/^ALL PASS/`.
-- [ ] **Step 2: Write failing tests** in `tests/logic.test.js`:
+- [x] **Step 1: Add the runner** `tests/run-unit.js`: opens `file://.../tests/unit.html` in Playwright Chromium, waits for `#results` to not read `running`, prints it, exits 0 only on `/^ALL PASS/`.
+- [x] **Step 2: Write failing tests** in `tests/logic.test.js`:
 
 ```js
 test('addTask keeps day', function () {
@@ -82,10 +82,10 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 });
 ```
 
-- [ ] **Step 3: Run** `node tests/run-unit.js` → `FAILURES` naming these tests.
-- [ ] **Step 4: Implement** the fields in `applyOp`, `routineTasksForDate`, `routineWantsEvent`; append columns in `Store.js`/`Routines.js` (`loadState` parses `step` with `Number(...) || null`; `loadRoutines` parses `step` with `Number(...) || 0`); add `STACK_SEED` + `ensureStackSeed_()` and call it at the start of `setupRoutines_()`. In `ensureRoutineEvents()` replace the `!r.active` check with `!routineWantsEvent(r)` (deleting an existing event for rows that no longer want one).
-- [ ] **Step 5: Run** `node tests/run-unit.js` → `ALL PASS`. Run the ES5 parse (acorn `ecmaVersion: 5`) over `js/*.js backend/*.js` → no errors.
-- [ ] **Step 6: Commit** `Data: task day, stack steps, morning stack seed`.
+- [x] **Step 3: Run** `node tests/run-unit.js` → `FAILURES` naming these tests.
+- [x] **Step 4: Implement** the fields in `applyOp`, `routineTasksForDate`, `routineWantsEvent`; append columns in `Store.js`/`Routines.js` (`loadState` parses `step` with `Number(...) || null`; `loadRoutines` parses `step` with `Number(...) || 0`); add `STACK_SEED` + `ensureStackSeed_()` and call it at the start of `setupRoutines_()`. In `ensureRoutineEvents()` replace the `!r.active` check with `!routineWantsEvent(r)` (deleting an existing event for rows that no longer want one).
+- [x] **Step 5: Run** `node tests/run-unit.js` → `ALL PASS`. Run the ES5 parse (acorn `ecmaVersion: 5`) over `js/*.js backend/*.js` → no errors.
+- [x] **Step 6: Commit** `Data: task day, stack steps, morning stack seed`.
 
 ---
 
@@ -99,10 +99,10 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 - Routine events store `wallBoardStack: r.stack || ''` in their private properties.
 - `REMINDERS = [{ method: 'popup', minutes: 5 }, { method: 'popup', minutes: 0 }]` used by both `syncTaskEvent` and `ensureRoutineEvents`.
 
-- [ ] **Step 1: Extend smoke test:** after creating `smoke-cal`, the `calendar` action's matching event has `taskId -eq 'smoke-cal'`; `routines` action lists rows `s-wk-1`..`s-we-2` after `setupRoutines`.
-- [ ] **Step 2: Implement** the tags, `REMINDERS`, and `wallBoardStack`.
+- [x] **Step 1: Extend smoke test:** after creating `smoke-cal`, the `calendar` action's matching event has `taskId -eq 'smoke-cal'`; `routines` action lists rows `s-wk-1`..`s-we-2` after `setupRoutines`.
+- [x] **Step 2: Implement** the tags, `REMINDERS`, and `wallBoardStack`.
 - [ ] **Step 3: Verify** (owner's PC, see Task 9 doc): `clasp push`, `clasp deploy -i <id>`, `setupRoutines` action, smoke test → all `OK`. If no owner PC is available in this session, mark this step pending in the plan and continue.
-- [ ] **Step 4: Commit** `Calendar: event tags, 5-minute phone alert`.
+- [x] **Step 4: Commit** `Calendar: event tags, 5-minute phone alert`.
 
 ---
 
@@ -124,7 +124,7 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
   - `capItems(items, max) -> { shown: Item[], more: number }`.
 - Rules (from spec): stack tasks never in columns; events with a `taskId` whose task exists in `tasks` are skipped; events with a non-empty `stack` are skipped; routine events (no stack) are shown. Undone tasks with `taskDay < today` go to Today with `note` (`'from Tue'` if untimed, `'missed 3 PM Tue'` if timed). Order within a column: open items (all-day first, then by `startMs`, untimed tasks after timed, carried last), then done tasks and ended events (`past`).
 
-- [ ] **Step 1: Write failing tests** (`now = new Date(2026, 11, 14, 9, 0).getTime()`, a Monday):
+- [x] **Step 1: Write failing tests** (`now = new Date(2026, 11, 14, 9, 0).getTime()`, a Monday):
   - `weekColumns returns 7 days starting today` → labels `['Today','Tomorrow','Wednesday','Thursday','Friday','Saturday','Sunday']`.
   - `day task lands on its day` → task `{day:'2026-12-16'}` in column index 2.
   - `timed task lands on its due day with time` → `time === '3:00 PM'`.
@@ -137,10 +137,10 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
   - `weekColumns crosses the year` (now Dec 29 2026 → last column key `'2027-01-04'`).
   - `todoTasks: only undated, unstacked tasks`.
   - `capItems(5 items, 3) → shown 3, more 2`; `capItems(2 items, 3) → more 0`.
-- [ ] **Step 2: Run** `node tests/run-unit.js` → FAIL (`weekColumns is not defined`).
-- [ ] **Step 3: Implement** `js/week.js` with the signatures above.
-- [ ] **Step 4: Run** → `ALL PASS`; ES5 parse clean.
-- [ ] **Step 5: Commit** `Week logic: columns, carry-forward, cap`.
+- [x] **Step 2: Run** `node tests/run-unit.js` → FAIL (`weekColumns is not defined`).
+- [x] **Step 3: Implement** `js/week.js` with the signatures above.
+- [x] **Step 4: Run** → `ALL PASS`; ES5 parse clean.
+- [x] **Step 5: Commit** `Week logic: columns, carry-forward, cap`.
 
 ---
 
@@ -159,9 +159,9 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
   - `bandText(band) -> string`: `'In 5 min: Dentist. Start wrapping up.'`, `'In 1 min: …'`, `'Now: Dentist'`.
   - `pruneDismissed(dismissed, nowMs) -> object` — drops entries older than 24 h.
 
-- [ ] **Step 1: Write failing tests:** `nothing within 5 min → null`; `task due in 5 min → soon, minutes 5`; `due in 2.5 min → minutes 3`; `at start → now`; `9 min after start → now`; `10 min after start → null`; `dismissed id → null`; `done task never warns`; `all-day events never warn`; `event of a board task does not double the task`; `stack task title is 'Morning: Take meds & vitamins'`; `stack steps 2 and 3 never warn`; `sooner of two wins`; `bandText` for soon (5), soon (1) and now; `pruneDismissed drops 25 h old`.
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → `ALL PASS`; ES5 clean.
-- [ ] **Step 5: Commit** `Transition warning logic`.
+- [x] **Step 1: Write failing tests:** `nothing within 5 min → null`; `task due in 5 min → soon, minutes 5`; `due in 2.5 min → minutes 3`; `at start → now`; `9 min after start → now`; `10 min after start → null`; `dismissed id → null`; `done task never warns`; `all-day events never warn`; `event of a board task does not double the task`; `stack task title is 'Morning: Take meds & vitamins'`; `stack steps 2 and 3 never warn`; `sooner of two wins`; `bandText` for soon (5), soon (1) and now; `pruneDismissed drops 25 h old`.
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → `ALL PASS`; ES5 clean.
+- [x] **Step 5: Commit** `Transition warning logic`.
 
 ---
 
@@ -178,9 +178,9 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
   - `stackView(tasks, nowMs, name) -> null | { name, label, steps: [{ id, text, done, current, auto }], allDone }` — today's tasks with `stack === name` (by `taskDay` = today), sorted by `step`. Visible when `now ≥ firstStepDue - 5 min` and `now < 12:00` today, and either not all done or all done less than `STACK_DONE_SHOW_MS` ago (latest `completed`). `label` = name with a capital first letter. `current` = first undone step.
   - `stackAutoStep(view) -> id|null` — the current step's id when its `auto === 'touch'` and the step before it is done; else `null`.
 
-- [ ] **Step 1: Write failing tests:** `hidden before 8:25`; `visible at 8:25`; `current is first undone`; `allDone shows for 1 minute then hides`; `hidden at noon even if undone`; `other days' stack tasks ignored`; `stackAutoStep returns review step after meds done`; `stackAutoStep null while meds undone`; `weekend stack has two steps` (Saturday tasks s-we-1/2).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → `ALL PASS`; ES5 clean.
-- [ ] **Step 5: Commit** `Morning stack logic`.
+- [x] **Step 1: Write failing tests:** `hidden before 8:25`; `visible at 8:25`; `current is first undone`; `allDone shows for 1 minute then hides`; `hidden at noon even if undone`; `other days' stack tasks ignored`; `stackAutoStep returns review step after meds done`; `stackAutoStep null while meds undone`; `weekend stack has two steps` (Saturday tasks s-we-1/2).
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → `ALL PASS`; ES5 clean.
+- [x] **Step 5: Commit** `Morning stack logic`.
 
 ---
 
@@ -194,9 +194,9 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 - Produces: `SKY_DARK[0] = { e: -18, top: '#1A1433', bottom: '#241A3D' }`; `SKY_DARK[1]` blended toward purple (top `#1B1838`, bottom `#272043`); `contrastRatio(hexA, hexB) -> number` (WCAG) in `js/sky.js`.
 - `#night` background `#0B0716`, except class `sleep` → `#000`. Art Mode night-only clock (`art.nightOnly`) uses background `#1A1433` instead of `#000`.
 
-- [ ] **Step 1: Failing tests:** `deep night is midnight purple` (theme at elevation −30 has `top === '#1A1433'`); `night ink2 readable` (`contrastRatio(SKY_INK.dark.ink2, '#241A3D') >= 4.5`); `contrastRatio('#000000', '#FFFFFF') === 21` (±0.01).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement** (CSS: `#night { background: #0B0716 }`, `#night.sleep { background: #000 }`, `#art.nightOnly { background: #1A1433 }` and set/unset that class where `art.nightOnly` is assigned in `js/art.js`). **Step 4: Run** → `ALL PASS`.
-- [ ] **Step 5: Commit** `Night sky: midnight purple`.
+- [x] **Step 1: Failing tests:** `deep night is midnight purple` (theme at elevation −30 has `top === '#1A1433'`); `night ink2 readable` (`contrastRatio(SKY_INK.dark.ink2, '#241A3D') >= 4.5`); `contrastRatio('#000000', '#FFFFFF') === 21` (±0.01).
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement** (CSS: `#night { background: #0B0716 }`, `#night.sleep { background: #000 }`, `#art.nightOnly { background: #1A1433 }` and set/unset that class where `art.nightOnly` is assigned in `js/art.js`). **Step 4: Run** → `ALL PASS`.
+- [x] **Step 5: Commit** `Night sky: midnight purple`.
 
 ---
 
@@ -210,11 +210,11 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 - Consumes: `weekColumns`, `todoTasks`, `capItems`, `taskDay` (Task 3).
 - Produces (DOM ids later tasks use): `#band` (warning), `#stackBand`, `#week` (columns container), `#todo` (chips), `#addBtn`, `#addSheet`, `#daySheet`, `#notesSheet`, `#notesBtn`. `Board.render(state)` draws header, focus, week, To do; `Board.renderWeek_()`, `Board.renderTodo_()`, `Board.openDay_(key)`, `Board.openNotes_()`. Emoji via `Board.iconHtml_(emoji)` (no sprites).
 
-- [ ] **Step 1:** Build the layout per the spec sketch: header row (Next up left; time/date/weather right), focus row, `#band` and `#stackBand` (empty, hidden), `#week` row of 7 `.col` (Today `-webkit-flex: 2`, others `1`), `#todo` strip with `#addBtn` at its right, footer (`Clear completed`, `Notes`, `Brightness`, `Art mode`, `New day`, legend, sync status). Cards: `.card` 12 px radius, group tint by day (`background` = group color at ~14% alpha via a per-group class), dark slate `rgba(255,255,255,.07)` with 4 px colored left border at night (`html.sky-dark`), title max 2 lines (`-webkit-line-clamp: 2`), time line 14 px. `.card.event` lighter and no check ring; `.card.done` struck through + 55% opacity; `.note` small line for carried items.
-- [ ] **Step 2:** Render week with `capItems(col.items, 3)`; `+N more` button opens `#daySheet` listing all items of that day (each task row has a ✓ button and an × button). `#notesSheet` holds the existing plan textareas + brain dump (same ids, so `BOARD_FIELDS` binding is unchanged).
-- [ ] **Step 3:** Phone (`html.phone`): show only header Next up, focus, bands, Today column (no cap: pass `Infinity`), To do, `#addBtn`; hide other columns, notes, weather, legend, Art/Brightness.
-- [ ] **Step 4: Verify:** `node tests/run-unit.js` → `ALL PASS`; ES5 clean; `node tests/shot.js` with mock data (events on 3 days incl. one all-day, 5 tasks today incl. one done, a 90-char task, one carried task, 2 To do chips) → no page errors; read both screenshots: Today shows 3 cards + `+N more`, long task clamped to 2 lines, nothing overflows 768 px height.
-- [ ] **Step 5: Commit** `Layout: week view, To do strip, day and notes sheets`.
+- [x] **Step 1:** Build the layout per the spec sketch: header row (Next up left; time/date/weather right), focus row, `#band` and `#stackBand` (empty, hidden), `#week` row of 7 `.col` (Today `-webkit-flex: 2`, others `1`), `#todo` strip with `#addBtn` at its right, footer (`Clear completed`, `Notes`, `Brightness`, `Art mode`, `New day`, legend, sync status). Cards: `.card` 12 px radius, group tint by day (`background` = group color at ~14% alpha via a per-group class), dark slate `rgba(255,255,255,.07)` with 4 px colored left border at night (`html.sky-dark`), title max 2 lines (`-webkit-line-clamp: 2`), time line 14 px. `.card.event` lighter and no check ring; `.card.done` struck through + 55% opacity; `.note` small line for carried items.
+- [x] **Step 2:** Render week with `capItems(col.items, 3)`; `+N more` button opens `#daySheet` listing all items of that day (each task row has a ✓ button and an × button). `#notesSheet` holds the existing plan textareas + brain dump (same ids, so `BOARD_FIELDS` binding is unchanged).
+- [x] **Step 3:** Phone (`html.phone`): show only header Next up, focus, bands, Today column (no cap: pass `Infinity`), To do, `#addBtn`; hide other columns, notes, weather, legend, Art/Brightness.
+- [x] **Step 4: Verify:** `node tests/run-unit.js` → `ALL PASS`; ES5 clean; `node tests/shot.js` with mock data (events on 3 days incl. one all-day, 5 tasks today incl. one done, a 90-char task, one carried task, 2 To do chips) → no page errors; read both screenshots: Today shows 3 cards + `+N more`, long task clamped to 2 lines, nothing overflows 768 px height.
+- [x] **Step 5: Commit** `Layout: week view, To do strip, day and notes sheets`.
 
 ---
 
@@ -230,10 +230,10 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 - Tap on a task card / chip / step → `completeTask` toggle with a CSS check animation (`.card.pop`, 400 ms scale). Event cards ignore taps.
 - Hold 600 ms on a task card/chip (cancel if `touchmove` > 10 px or `touchend` first) → card shows `.delBtn` "Delete"; tap it → `deleteTask`; tap anywhere else → hide. Mouse: `mousedown`/`mouseup` equivalents for desktop testing.
 
-- [ ] **Step 1: Write failing test** `addDayChips gives 8 chips ending in No day` (labels for Mon Dec 14: `Today, Tomorrow, Wednesday, Thursday, Friday, Saturday, Sunday, No day`). **Run** → FAIL. **Implement.** **Run** → PASS.
-- [ ] **Step 2: Implement** the add sheet and gestures in `js/board.js`.
-- [ ] **Step 3: Verify** with a Playwright script (extend `tests/shot.js` with an `--interact` flag): open add sheet, type "dentist", pick Wednesday + 10:00 → card appears in Wednesday column with `10:00 AM`; tap a Today task → gets `.done`; hold a To do chip 700 ms → Delete shows; click it → chip gone; with API routed to fail, add "offline test" → card shows, sync status reads offline; un-route → next sync sends it (outbox empty).
-- [ ] **Step 4: Commit** `Add sheet, tap to check, hold to delete`.
+- [x] **Step 1: Write failing test** `addDayChips gives 8 chips ending in No day` (labels for Mon Dec 14: `Today, Tomorrow, Wednesday, Thursday, Friday, Saturday, Sunday, No day`). **Run** → FAIL. **Implement.** **Run** → PASS.
+- [x] **Step 2: Implement** the add sheet and gestures in `js/board.js`.
+- [x] **Step 3: Verify** with a Playwright script (extend `tests/shot.js` with an `--interact` flag): open add sheet, type "dentist", pick Wednesday + 10:00 → card appears in Wednesday column with `10:00 AM`; tap a Today task → gets `.done`; hold a To do chip 700 ms → Delete shows; click it → chip gone; with API routed to fail, add "offline test" → card shows, sync status reads offline; un-route → next sync sends it (outbox empty).
+- [x] **Step 4: Commit** `Add sheet, tap to check, hold to delete`.
 
 ---
 
@@ -246,8 +246,8 @@ test('routineWantsEvent: plain routine and step 1 only', function () {
 - Consumes: `transitionBand`, `bandText`, `pruneDismissed` (Task 4); `stackView`, `stackAutoStep` (Task 5).
 - Produces: dismissed map stored as `store.set('bandDismissed', {...})`; `Board.renderBands_(now)` called from `Board.onTick` and `Board.render`.
 
-- [ ] **Step 1:** `#band`: shows `bandText(band)` + `OK` (56 px) when `transitionBand(...)` is non-null; `OK` adds `{ id: now }` to dismissed and hides. `#stackBand`: renders `stackView(Sync.state.tasks, now, 'morning')`; steps with arrows; current step big; tap current → `completeTask`; all done → `Morning done ✨`.
-- [ ] **Step 2:** In `initIdle` (and phone boot), a `touchstart`/`mousedown` anywhere outside `#stackBand` calls `stackAutoStep(view)` and, if it returns an id, `Sync.apply({ action: 'completeTask', id, done: true })`.
-- [ ] **Step 3: Verify:** unit `ALL PASS`; ES5 clean; `tests/shot.js` with now = Mon 8:27 and stack tasks + a task due 8:31 → screenshot shows the stack band with "Take meds & vitamins" current and the warning band "In 4 min: …"; click `OK` → band gone after re-render; phone screenshot shows both bands.
-- [ ] **Step 4:** Update `docs/FINISH-SETUP.md`: after `clasp deploy`, run the `setupRoutines` action once (adds the morning stack rows and updates phone alerts to 5 min + on time); describe the new screen in two lines (tap = done, hold = delete, + = add). Bump `version.json` (`{"v":"<UTC yyyymmddHHMM>"}`), tick this plan's boxes.
-- [ ] **Step 5: Commit** `Warning and morning bands; setup notes; version bump` and push the branch.
+- [x] **Step 1:** `#band`: shows `bandText(band)` + `OK` (56 px) when `transitionBand(...)` is non-null; `OK` adds `{ id: now }` to dismissed and hides. `#stackBand`: renders `stackView(Sync.state.tasks, now, 'morning')`; steps with arrows; current step big; tap current → `completeTask`; all done → `Morning done ✨`.
+- [x] **Step 2:** In `initIdle` (and phone boot), a `touchstart`/`mousedown` anywhere outside `#stackBand` calls `stackAutoStep(view)` and, if it returns an id, `Sync.apply({ action: 'completeTask', id, done: true })`.
+- [x] **Step 3: Verify:** unit `ALL PASS`; ES5 clean; `tests/shot.js` with now = Mon 8:27 and stack tasks + a task due 8:31 → screenshot shows the stack band with "Take meds & vitamins" current and the warning band "In 4 min: …"; click `OK` → band gone after re-render; phone screenshot shows both bands.
+- [x] **Step 4:** Update `docs/FINISH-SETUP.md`: after `clasp deploy`, run the `setupRoutines` action once (adds the morning stack rows and updates phone alerts to 5 min + on time); describe the new screen in two lines (tap = done, hold = delete, + = add). Bump `version.json` (`{"v":"<UTC yyyymmddHHMM>"}`), tick this plan's boxes.
+- [x] **Step 5: Commit** `Warning and morning bands; setup notes; version bump` and push the branch.

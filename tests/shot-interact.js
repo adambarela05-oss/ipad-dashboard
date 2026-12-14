@@ -1,8 +1,30 @@
 /* Interaction checks for tests/shot.js --interact (iPad page).
    Prints PASS/FAIL per check; saves interact-*.png screenshots. */
 var path = require('path');
-module.exports = async function (page, out, setFailApi) {
+module.exports = async function (page, out, setFailApi, stack) {
   function report(name, ok, extra) { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  ' + extra : '')); }
+  if (stack) {
+    // OK dismisses the warning for good
+    await page.click('#bandOk');
+    await page.waitForTimeout(200);
+    report('OK dismisses the warning for that item', !/Take meds/.test(await page.textContent('#bandText')));
+    // the next item (Team call 8:31) is within 5 min, so it shows next
+    await page.evaluate(function () { Board.renderBands_(new Date()); });
+    report('next warning takes its place', /Team call/.test(await page.textContent('#bandText')), await page.textContent('#bandText'));
+    // tap the current step (meds) -> Review the board becomes current
+    await page.click('#stackBand .step.current');
+    await page.waitForTimeout(200);
+    report('tapping the current step moves on', /Review the board/.test(await page.textContent('#stackBand .step.current')));
+    // touching the board elsewhere checks "Review the board"
+    await page.mouse.click(600, 600);
+    await page.waitForTimeout(200);
+    report('touching the board checks Review the board', /Review overdraft/.test(await page.textContent('#stackBand .step.current')));
+    await page.click('#stackBand .step.current');
+    await page.waitForTimeout(200);
+    report('all done shows Morning done', /Morning done/.test(await page.textContent('#stackBand')));
+    await page.screenshot({ path: path.join(out, 'interact-stack.png') });
+    return;
+  }
   async function cardIn(colIndex, text) {
     return page.evaluate(function (a) {
       var col = document.querySelectorAll('#week .col')[a[0]], cards = col ? col.querySelectorAll('.card') : [];

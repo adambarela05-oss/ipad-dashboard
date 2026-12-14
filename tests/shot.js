@@ -94,7 +94,7 @@ var server = http.createServer(function (req, res) {
     await page.screenshot({ path: path.join(OUT, sizes[n][0] + '.png') });
     console.log(sizes[n][0], 'errors:', JSON.stringify(errors));
     if (process.env.SHOT_DEBUG) { console.log(await page.evaluate(function () { return ['heroText', 'focusLead', 'todoLabel', 'app'].map(function (id) { var e = document.getElementById(id), c = getComputedStyle(e), r = e.getBoundingClientRect(); return id + ' ' + [c.color, c.opacity, r.y, r.height].join(' | '); }).join('\n') + ' html=' + document.documentElement.className; })); }
-    if (INTERACT && sizes[n][0] === 'ipad') { await require('./shot-interact.js')(page, OUT, function (v) { failApi = v; }); }
+    if (INTERACT && sizes[n][0] === 'ipad') { await require('./shot-interact.js')(page, OUT, function (v) { failApi = v; }, STACK); }
     await context.close();
   }
   await browser.close(); server.close();
