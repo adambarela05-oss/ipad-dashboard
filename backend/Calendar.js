@@ -6,6 +6,8 @@
 
 var CAL_ID = 'primary';
 var EVENT_MINUTES = 15;
+/* Phone alerts: a 5-minute "start wrapping up" heads-up, then on time. */
+var REMINDERS = [{ method: 'popup', minutes: 5 }, { method: 'popup', minutes: 0 }];
 
 /* Creates or updates the event for a timed task. -> eventId */
 function syncTaskEvent(task) {
@@ -19,7 +21,7 @@ function syncTaskEvent(task) {
     end: { dateTime: end.toISOString(), timeZone: tz },
     colorId: groupById(task.group).colorId,
     status: 'confirmed',
-    reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },
+    reminders: { useDefault: false, overrides: REMINDERS },
     extendedProperties: { 'private': { wallBoardTaskId: String(task.id) } }
   };
   if (task.eventId) {
@@ -36,7 +38,8 @@ function deleteTaskEvent(eventId) {
 }
 
 /* Upcoming events from today 00:00 for `days` days.
-   -> [{ id, title, start, end, allDay, group, hex }] */
+   -> [{ id, title, start, end, allDay, group, hex, taskId, routineId, stack }]
+   taskId/routineId/stack come from the private tags the board puts on its own events. */
 function listEvents(days) {
   days = Math.max(1, Math.min(31, Number(days) || 7));
   var from = new Date(); from.setHours(0, 0, 0, 0);
@@ -52,7 +55,11 @@ function listEvents(days) {
     var ev = items[i];
     if (ev.status === 'cancelled') { continue; }
     var g = groupForColorId_(ev.colorId);
+    var tags = (ev.extendedProperties && ev.extendedProperties['private']) || {};
     out.push({
+      taskId: String(tags.wallBoardTaskId || ''),
+      routineId: String(tags.wallBoardRoutineId || ''),
+      stack: String(tags.wallBoardStack || ''),
       id: ev.id,
       title: ev.summary || '(no title)',
       start: ev.start.dateTime || ev.start.date,

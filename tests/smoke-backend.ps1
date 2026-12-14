@@ -70,6 +70,12 @@ Check 'timed task creates calendar event' ($t.changed -eq $true -and $evId)
 Check 'Siri wording for due time' ($t.result.dueSpoken -match '^\d{1,2}:\d\d [AP]M')
 Check 'Siri message says when it will remind' ($t.result.message -match "remind you at")
 $cal = Call @{ action = 'calendar'; key = $key; days = 2 }
+$mineEv = @($cal.events | Where-Object { $_.taskId -eq 'smoke-cal' })
+Check 'calendar event carries the board task id' ($mineEv.Count -eq 1)
+$setup = Call @{ action = 'setupRoutines'; key = $key }
+$rts = Call @{ action = 'routines'; key = $key }
+$ids = @($rts.routines | ForEach-Object { $_.id })
+Check 'morning stack rows present' ((@('s-wk-1','s-wk-2','s-wk-3','s-we-1','s-we-2') | Where-Object { $ids -notcontains $_ }).Count -eq 0)
 $ev = @($cal.events | Where-Object { $_.id -eq $evId })
 Check 'event listed, orange Important color' ($ev.Count -eq 1 -and $ev[0].hex -eq '#E39B5B' -and $ev[0].group -eq 'important')
 Check 'event title drops the "important" prefix word' ($ev[0].title -eq 'test appointment (smoke)')

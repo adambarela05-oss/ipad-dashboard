@@ -117,8 +117,8 @@ function ensureRoutineEvents() {
       recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=' + byday.join(',')],
       colorId: groupById(r.group).colorId,
       status: 'confirmed',
-      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },
-      extendedProperties: { 'private': { wallBoardRoutineId: r.id } }
+      reminders: { useDefault: false, overrides: REMINDERS },
+      extendedProperties: { 'private': { wallBoardRoutineId: r.id, wallBoardStack: r.stack || '' } }
     };
     var id = null;
     if (existing) { try { id = Calendar.Events.patch(resource, CAL_ID, existing).id; } catch (e) { id = null; } }
