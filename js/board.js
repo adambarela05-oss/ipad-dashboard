@@ -192,6 +192,10 @@ var Board = {
     c.className = 'card g-' + (it.group || 'normal') + (it.kind === 'event' ? ' event' : '') +
                   (it.done ? ' done' : '') + (it.past ? ' past' : '');
     c.setAttribute('data-id', it.id);
+    if (it.id === Board.popId) {
+      c.className += ' pop';
+      setTimeout(function () { Board.popId = null; c.className = c.className.replace(' pop', ''); }, 450);
+    }
     var meta = it.time ? '<div class="tm">' + Board.esc_(it.time) + '</div>' : '';
     if (it.note) { meta += '<div class="nt">' + Board.esc_(it.note) + '</div>'; }
     c.innerHTML = (it.emoji ? '<span class="em">' + Board.esc_(it.emoji) + '</span>' : '') +
@@ -200,8 +204,85 @@ var Board = {
     if (it.kind === 'task') { Board.bindCard_(c, it); }
     return c;
   },
-  /* Taps and holds on task cards (set up in the interactions step). */
-  bindCard_: function (el, it) { },
+  /* Tap a task card = done / not done. Hold it ~0.6 s = a Delete button.
+     A hold that turns into a scroll (moves > 10 px) does nothing. */
+  bindCard_: function (el, it) {
+    var timer = null, sx = 0, sy = 0, held = false;
+    function start(x, y) {
+      held = false; sx = x; sy = y;
+      clearTimeout(timer);
+      timer = setTimeout(function () { held = true; Board.showDelete_(el, it); }, 600);
+    }
+    function move(x, y) { if (Math.abs(x - sx) > 10 || Math.abs(y - sy) > 10) { clearTimeout(timer); } }
+    function end() { clearTimeout(timer); }
+    el.addEventListener('touchstart', function (e) { start(e.touches[0].clientX, e.touches[0].clientY); }, false);
+    el.addEventListener('touchmove', function (e) { move(e.touches[0].clientX, e.touches[0].clientY); }, false);
+    el.addEventListener('touchend', end, false);
+    el.addEventListener('touchcancel', end, false);
+    el.addEventListener('mousedown', function (e) { start(e.clientX, e.clientY); }, false);
+    el.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); }, false);
+    el.addEventListener('mouseup', end, false);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); }, false);
+    el.addEventListener('click', function () {
+      if (held) { held = false; return; }
+      if (Board.delBtn && Board.delBtn.parentNode === el) { return; }
+      Board.popId = it.done ? null : it.id;
+      Sync.apply({ action: 'completeTask', id: it.id, done: !it.done });
+    }, false);
+  },
+  delBtn: null,
+  delShownAt: 0,
+  showDelete_: function (el, it) {
+    Board.hideDelete_();
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'delBtn'; b.textContent = 'Delete';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      Board.hideDelete_();
+      Sync.apply({ action: 'deleteTask', id: it.id });
+    }, false);
+    el.appendChild(b);
+    Board.delBtn = b;
+    Board.delShownAt = Date.now();
+  },
+  hideDelete_: function () {
+    if (Board.delBtn && Board.delBtn.parentNode) { Board.delBtn.parentNode.removeChild(Board.delBtn); }
+    Board.delBtn = null;
+  },
+
+  /* ---------- add sheet ---------- */
+  addDay: '',
+  openAdd_: function () {
+    $('addText').value = '';
+    $('addTime').value = '';
+    var chips = addDayChips(Date.now());
+    Board.addDay = chips[0].key;
+    Board.renderDayChips_(chips);
+    Board.openSheet_('addSheet');
+    $('addText').focus();
+  },
+  renderDayChips_: function (chips) {
+    var box = $('addDays'), i;
+    box.innerHTML = '';
+    for (i = 0; i < chips.length; i++) {
+      (function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dayChip' + (c.key === Board.addDay ? ' on' : '');
+        b.textContent = c.label;
+        b.addEventListener('click', function () { Board.addDay = c.key; Board.renderDayChips_(chips); }, false);
+        box.appendChild(b);
+      })(chips[i]);
+    }
+  },
+  addFromSheet_: function () {
+    var op = addTaskOp($('addText').value, Board.addDay, $('addTime').value,
+                       't' + Date.now().toString(36) + randInt(100, 999), Date.now());
+    if (!op) { $('addText').focus(); return; }
+    Sync.apply(op);
+    $('addText').blur();
+    Board.closeSheet_('addSheet');
+  },
 
   /* ---------- To do strip ---------- */
   renderTodo_: function (todo) {
@@ -229,6 +310,14 @@ var Board = {
 
   /* ---------- sheets: day list, notes ---------- */
   bindSheets_: function () {
+    $('addBtn').addEventListener('click', Board.openAdd_, false);
+    $('addSave').addEventListener('click', Board.addFromSheet_, false);
+    $('addCancel').addEventListener('click', function () { $('addText').blur(); Board.closeSheet_('addSheet'); }, false);
+    $('addTimeClear').addEventListener('click', function () { $('addTime').value = ''; }, false);
+    $('addText').addEventListener('keydown', function (e) { if (e.keyCode === 13) { Board.addFromSheet_(); } }, false);
+    document.addEventListener('click', function (e) {
+      if (Board.delBtn && e.target !== Board.delBtn && Date.now() - Board.delShownAt > 400) { Board.hideDelete_(); }
+    }, true);
     $('dayClose').addEventListener('click', function () { Board.closeSheet_('daySheet'); Board.openDayKey = null; }, false);
     $('notesBtn').addEventListener('click', function () { Board.openSheet_('notesSheet'); }, false);
     $('notesClose').addEventListener('click', function () {

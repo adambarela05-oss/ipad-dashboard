@@ -1,0 +1,78 @@
+/* Interaction checks for tests/shot.js --interact (iPad page).
+   Prints PASS/FAIL per check; saves interact-*.png screenshots. */
+var path = require('path');
+module.exports = async function (page, out, setFailApi) {
+  function report(name, ok, extra) { console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  ' + extra : '')); }
+  async function cardIn(colIndex, text) {
+    return page.evaluate(function (a) {
+      var col = document.querySelectorAll('#week .col')[a[0]], cards = col ? col.querySelectorAll('.card') : [];
+      for (var i = 0; i < cards.length; i++) { if (cards[i].textContent.indexOf(a[1]) > -1) { return cards[i].textContent; } }
+      return null;
+    }, [colIndex, text]);
+  }
+
+  // 1. add "dentist" on Wednesday at 10:00 -> Wednesday column shows it with 10:00 AM
+  await page.click('#addBtn');
+  await page.fill('#addText', 'dentist checkup');
+  await page.click('#addDays .dayChip:nth-child(3)');
+  await page.fill('#addTime', '10:00');
+  await page.click('#addSave');
+  await page.waitForTimeout(300);
+  var wed = await cardIn(2, 'dentist checkup');
+  report('add sheet puts a timed task on its day', !!wed && wed.indexOf('10:00 AM') > -1, wed);
+  await page.screenshot({ path: path.join(out, 'interact-add.png') });
+
+  // 2. tap a Today task -> done
+  // (a done task sorts below the open ones, so it may move into "+N more": check the board state)
+  function isDone(id) { return page.evaluate(function (i) { for (var k = 0; k < Sync.state.tasks.length; k++) { if (Sync.state.tasks[k].id === i) { return Sync.state.tasks[k].done; } } return null; }, id); }
+  await page.click('#week .col.today .card[data-id="t3"]');
+  await page.waitForTimeout(300);
+  report('tap checks a task off', (await isDone('t3')) === true);
+  await page.click('#week .col.today .more');
+  await page.waitForTimeout(200);
+  var rows = await page.locator('#dayList .dsRow', { hasText: 'Walk Ben' }).count();
+  await page.click('#dayList .dsRow:has-text("Walk Ben") .dsBtn >> nth=0');
+  await page.waitForTimeout(300);
+  report('day sheet lists it and its check button un-checks it', rows === 1 && (await isDone('t3')) === false);
+  await page.click('#dayClose');
+
+  // 3. hold a To do chip -> Delete; click it -> gone
+  var chip = '#todo .card[data-id="t7"]', box = await page.locator(chip).boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 10);
+  await page.mouse.down();
+  await page.waitForTimeout(750);
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  var delShown = await page.locator(chip + ' .delBtn').count();
+  var stillUndone = await page.evaluate(function (s) { return !/\bdone\b/.test(document.querySelector(s).className); }, chip);
+  report('hold shows Delete and does not check the task', delShown === 1 && stillUndone);
+  await page.screenshot({ path: path.join(out, 'interact-hold.png') });
+  await page.click(chip + ' .delBtn');
+  await page.waitForTimeout(300);
+  report('Delete removes the task', (await page.locator(chip).count()) === 0);
+
+  // 4. a hold that moves (scroll) does not show Delete
+  var chip2 = '#todo .card[data-id="t8"]', b2 = await page.locator(chip2).boundingBox();
+  await page.mouse.move(b2.x + 20, b2.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(b2.x + 60, b2.y + 10, { steps: 4 });
+  await page.waitForTimeout(750);
+  await page.mouse.up();
+  report('hold that moves shows no Delete', (await page.locator(chip2 + ' .delBtn').count()) === 0);
+
+  // 5. offline add -> shows at once, syncs when back
+  setFailApi(true);
+  await page.click('#addBtn');
+  await page.fill('#addText', 'offline test');
+  await page.click('#addDays .dayChip:nth-child(8)');
+  await page.click('#addSave');
+  await page.waitForTimeout(2500);
+  var shown = await page.locator('#todo .card', { hasText: 'offline test' }).count();
+  var status = await page.textContent('#syncStatus');
+  report('offline add shows at once and says offline', shown === 1 && /Offline/.test(status), status);
+  setFailApi(false);
+  await page.evaluate(function () { Sync.syncNow(); });
+  await page.waitForTimeout(1500);
+  var pending = await page.evaluate(function () { return Outbox.items.length; });
+  report('back online: outbox sent', pending === 0 && (await page.locator('#todo .card', { hasText: 'offline test' }).count()) === 1);
+};

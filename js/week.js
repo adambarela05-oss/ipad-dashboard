@@ -118,3 +118,29 @@ function todoTasks(tasks) {
 function capItems(items, max) {
   return { shown: items.slice(0, max), more: Math.max(0, items.length - max) };
 }
+
+/* Day choices in the add sheet: Today, Tomorrow, the next 5 weekdays, No day.
+   -> [{ key: 'YYYY-MM-DD' | '', label }] */
+function addDayChips(nowMs) {
+  var now = new Date(nowMs), out = [], i, d;
+  for (i = 0; i < 7; i++) {
+    d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    out.push({ key: dateKey(d), label: i === 0 ? 'Today' : (i === 1 ? 'Tomorrow' : DAYS[d.getDay()]) });
+  }
+  out.push({ key: '', label: 'No day' });
+  return out;
+}
+
+/* The addTask op for what was entered in the add sheet, or null without text.
+   dayKey '' + a time means today at that time. time is 'HH:MM' or ''. */
+function addTaskOp(text, dayKey, time, id, nowMs) {
+  var t = String(text || '').replace(/^\s+|\s+$/g, '');
+  if (!t) { return null; }
+  var day = dayKey || null, due = null, m = /^(\d{1,2}):(\d{2})/.exec(time || '');
+  if (m) {
+    if (!day) { day = dateKey(new Date(nowMs === undefined ? Date.now() : nowMs)); }
+    var p = calParse_(day);
+    due = new Date(p.getFullYear(), p.getMonth(), p.getDate(), +m[1], +m[2]).toISOString();
+  }
+  return { action: 'addTask', id: id, text: t, day: day, due: due, source: 'ipad' };
+}

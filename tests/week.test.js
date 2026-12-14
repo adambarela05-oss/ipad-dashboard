@@ -117,3 +117,22 @@ test('capItems shows up to max and counts the rest', function () {
   eq([r.shown, r.more], [[1, 2, 3], 2]);
   eq(capItems([1, 2], 3).more, 0);
 });
+
+test('addDayChips gives 8 chips ending in No day', function () {
+  var chips = addDayChips(W_NOW), labels = [];
+  for (var i = 0; i < chips.length; i++) { labels.push(chips[i].label); }
+  eq(labels, ['Today', 'Tomorrow', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'No day']);
+  eq([chips[0].key, chips[7].key], ['2026-12-14', '']);
+});
+
+test('addTaskOp: day only, day + time, no day + time, nothing', function () {
+  var o = addTaskOp('dentist', '2026-12-16', '10:00', 'x1');
+  eq([o.day, o.due], ['2026-12-16', new Date(2026, 11, 16, 10, 0).toISOString()]);
+  o = addTaskOp('groceries', '2026-12-16', '', 'x2');
+  eq([o.day, o.due], ['2026-12-16', null]);
+  o = addTaskOp('call', '', '15:30', 'x3', W_NOW);
+  eq([o.day, o.due], ['2026-12-14', new Date(2026, 11, 14, 15, 30).toISOString()]);
+  o = addTaskOp('bike', '', '', 'x4');
+  eq([o.day, o.due, o.text, o.source, o.action, o.id], [null, null, 'bike', 'ipad', 'addTask', 'x4']);
+  eq(addTaskOp('   ', '', '', 'x5'), null);
+});
