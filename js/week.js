@@ -1,0 +1,120 @@
+/* ==========================================================================
+   WEEK — pure logic for the week view (tested in tests/week.test.js).
+   Seven day columns starting today. Each column holds calendar events and
+   board tasks for that day; undone tasks from earlier days carry to Today.
+   Strict ES5.
+   ========================================================================== */
+
+/* The local day a task belongs to: its due day, else its chosen day. */
+function taskDay(task) {
+  if (task && task.due) {
+    var d = new Date(task.due);
+    if (!isNaN(d.getTime())) { return dateKey(d); }
+  }
+  return (task && task.day) || null;
+}
+
+/* "3 PM" / "3:30 PM" — short time for notes. */
+function weekShortTime_(d) {
+  var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'AM' : 'PM';
+  h = h % 12 || 12;
+  return h + (m ? ':' + pad2(m) : '') + ' ' + ap;
+}
+
+function weekTaskItem_(t, note) {
+  var s = t.due ? new Date(t.due).getTime() : NaN;
+  return {
+    kind: 'task', id: t.id, title: t.text, emoji: t.emoji || '',
+    hex: groupById(t.group).hex, group: groupById(t.group).id,
+    time: isNaN(s) ? '' : formatTimeShort(new Date(s)), startMs: isNaN(s) ? null : s,
+    done: !!t.done, past: false, note: note || '', allDay: false
+  };
+}
+
+function weekEventItem_(e, nowMs) {
+  var title = eventTitle(e), c = classifyTask(title), s = eventStart(e);
+  var group = e.group || c.group;
+  return {
+    kind: 'event', id: e.id, title: title, emoji: c.emoji || '',
+    hex: e.hex || groupById(group).hex, group: groupById(group).id,
+    time: e.allDay ? 'All day' : formatTimeShort(s), startMs: e.allDay ? null : s.getTime(),
+    done: false, past: eventEnd(e).getTime() <= nowMs, note: '', allDay: !!e.allDay
+  };
+}
+
+/* Sort rank: all-day, timed, untimed tasks, carried; then done/past. */
+function weekRank_(it) {
+  if (it.done || it.past) { return 4; }
+  if (it.note) { return 3; }
+  if (it.allDay) { return 0; }
+  return it.startMs === null ? 2 : 1;
+}
+
+/* -> [{ key, label, isToday, items: [Item] }] — 7 columns, today first. */
+function weekColumns(events, tasks, nowMs) {
+  var now = new Date(nowMs), cols = [], byKey = {}, i, d, e, t, k, col;
+  for (i = 0; i < 7; i++) {
+    d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    k = dateKey(d);
+    col = { key: k, label: i === 0 ? 'Today' : (i === 1 ? 'Tomorrow' : DAYS[d.getDay()]), isToday: i === 0, items: [] };
+    cols.push(col); byKey[k] = col;
+  }
+  var todayK = cols[0].key, taskIds = {};
+  tasks = tasks || [];
+  for (i = 0; i < tasks.length; i++) { taskIds[tasks[i].id] = true; }
+
+  for (i = 0; i < tasks.length; i++) {
+    t = tasks[i];
+    if (t.stack) { continue; }
+    k = taskDay(t);
+    if (!k) { continue; }
+    if (k < todayK) {
+      if (t.done) { continue; }
+      var when = t.due ? new Date(t.due) : null;
+      var dayName = DAYS[(when || calParse_(k)).getDay()].substr(0, 3);
+      cols[0].items.push(weekTaskItem_(t, when ? 'missed ' + weekShortTime_(when) + ' ' + dayName : 'from ' + dayName));
+    } else if (byKey[k]) {
+      byKey[k].items.push(weekTaskItem_(t, ''));
+    }
+  }
+
+  for (i = 0; i < (events || []).length; i++) {
+    e = events[i];
+    if (e.stack || (e.taskId && taskIds[e.taskId])) { continue; }
+    var s = eventStart(e);
+    if (isNaN(s.getTime())) { continue; }
+    if (e.allDay) {
+      var end = eventEnd(e), guard = 0;
+      d = s;
+      do {
+        if (byKey[dateKey(d)]) { byKey[dateKey(d)].items.push(weekEventItem_(e, nowMs)); }
+        d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      } while (d < end && ++guard < 40);
+    } else if (byKey[dateKey(s)]) {
+      byKey[dateKey(s)].items.push(weekEventItem_(e, nowMs));
+    }
+  }
+
+  for (i = 0; i < cols.length; i++) {
+    cols[i].items.sort(function (a, b) {
+      var ra = weekRank_(a), rb = weekRank_(b);
+      if (ra !== rb) { return ra - rb; }
+      return (a.startMs === null ? Infinity : a.startMs) - (b.startMs === null ? Infinity : b.startMs);
+    });
+  }
+  return cols;
+}
+
+/* Tasks with no day, no time and no stack: the "To do" strip. */
+function todoTasks(tasks) {
+  var out = [], i;
+  for (i = 0; i < (tasks || []).length; i++) {
+    if (!tasks[i].due && !tasks[i].day && !tasks[i].stack) { out.push(tasks[i]); }
+  }
+  return out.sort(function (a, b) { return a.order - b.order; });
+}
+
+/* -> { shown: first max items, more: how many are left } */
+function capItems(items, max) {
+  return { shown: items.slice(0, max), more: Math.max(0, items.length - max) };
+}
