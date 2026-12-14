@@ -56,36 +56,38 @@ button, .tap { cursor: pointer; }
 .nogrow   { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
 
 .label { font-size: 15px; color: var(--ink2); margin: 0 0 10px 0; }
-.chip { background: var(--chip); border-radius: 10px; padding: 4px; width: 40px; height: 40px;
-  font-size: 22px; line-height: 32px; text-align: center; }
-.chip svg { display: block; }
-.chip.blank { background: transparent; }
 
-/* ---------- Top: Next up (hero) + clock ---------- */
-#heroLabel { font-size: 17px; color: var(--ink2); margin-bottom: 4px; min-height: 21px; }
-#heroIcon { margin-right: 18px; padding: 6px; border-radius: 14px; width: 60px; height: 60px; line-height: 48px; font-size: 36px; }
+/* ---------- Layout: one column that fills the screen; the week takes the rest ---------- */
+#app { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; padding: 18px 26px 58px 26px; }
+.sheetCard, .col, .card, .chipT { -webkit-tap-highlight-color: rgba(0,0,0,0); }
+/* Surfaces follow day/night */
+html.sky-light { --card: rgba(255,255,255,0.62); --colbg: rgba(255,255,255,0.32); --sheet: #F7F4EE; }
+html.sky-dark  { --card: rgba(255,255,255,0.08); --colbg: rgba(255,255,255,0.04); --sheet: #221A38; }
+/* ---------- Header: Next up + clock ---------- */
+#header { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+#heroLabel { font-size: 15px; color: var(--ink2); margin-bottom: 2px; min-height: 19px; }
+#heroIcon { margin-right: 12px; width: 48px; height: 48px; line-height: 48px; font-size: 32px; text-align: center; }
 #heroIcon.none { display: none; }
-#heroText { font-size: 60px; line-height: 1.04; font-weight: 700; letter-spacing: -1px; word-wrap: break-word; }
+#heroText { font-size: 38px; line-height: 1.08; font-weight: 700; letter-spacing: -0.5px; word-wrap: break-word; }
 #heroText em { font-style: normal; color: var(--accent); }
-#heroText.calm { font-size: 46px; font-weight: 400; letter-spacing: 0; }
+#heroText.calm { font-size: 34px; font-weight: 400; letter-spacing: 0; }
 #side { text-align: right; margin-left: 24px; }
-#time { font-size: 46px; line-height: 1; }
-#ampm { font-size: 18px; color: var(--ink2); margin-left: 4px; }
-#date, #wxLine, #wxHiLo { font-size: 17px; color: var(--ink2); margin-top: 6px; }
+#time { font-size: 40px; line-height: 1; font-weight: 700; }
+#ampm { font-size: 16px; color: var(--ink2); margin-left: 4px; }
+#date, #wxLine, #wxHiLo { font-size: 15px; color: var(--ink2); margin-top: 4px; }
 #wxIcon { margin-right: 4px; }
-
 /* ---------- The one thing ---------- */
-#focusBox { margin: 22px 0 20px 0; padding: 0 0 18px 0; border-bottom: 1px solid var(--line); }
-#focusStar { margin-right: 14px; }
-#focusLead { font-size: 26px; color: var(--ink2); margin-right: 8px; white-space: nowrap; }
-#focusInput { font-size: 26px; background: transparent; border: 0; padding: 6px 0; color: var(--ink); font-family: inherit;
+#focusBox { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin: 12px 0 10px 0; padding: 4px 6px 4px 14px; border-radius: 16px; background: var(--card); }
+#focusStar { margin-right: 10px; font-size: 22px; }
+#focusLead { font-size: 20px; color: var(--ink2); margin-right: 8px; white-space: nowrap; }
+#focusInput { font-size: 22px; background: transparent; border: 0; padding: 10px 0; color: var(--ink); font-family: inherit;
   -webkit-appearance: none; outline: 0; width: 100%; border-radius: 0; }
 #focusInput::-webkit-input-placeholder { color: var(--ink3); }
-#focusDoneBtn { width: 56px; height: 56px; margin-left: 14px; border: 0; padding: 0; background: transparent; outline: 0;
+#focusDoneBtn { width: 56px; height: 56px; margin-left: 10px; border: 0; padding: 0; background: transparent; outline: 0;
   -webkit-appearance: none; position: relative; }
-#focusDoneBtn .ring { position: absolute; left: 5px; top: 5px; width: 46px; height: 46px; border-radius: 23px; border: 2px solid var(--ring);
+#focusDoneBtn .ring { position: absolute; left: 9px; top: 9px; width: 38px; height: 38px; border-radius: 19px; border: 2px solid var(--ring);
   -webkit-transition: background .3s, border-color .3s; transition: background .3s, border-color .3s; }
-#focusDoneBtn .tick { position: absolute; left: 22px; top: 14px; width: 12px; height: 22px;
+#focusDoneBtn .tick { position: absolute; left: 23px; top: 16px; width: 10px; height: 19px;
   border-right: 3px solid var(--checkInk); border-bottom: 3px solid var(--checkInk);
   -webkit-transform: rotate(45deg) scale(0); transform: rotate(45deg) scale(0);
   -webkit-transition: -webkit-transform .3s ease; transition: transform .3s ease; }
@@ -93,106 +95,115 @@ button, .tap { cursor: pointer; }
 #focusBox.done .tick { -webkit-transform: rotate(45deg) scale(1); transform: rotate(45deg) scale(1); }
 #focusBox.done #focusInput { color: var(--ink3); text-decoration: line-through; }
 #focusBox.celebrate #focusStar { -webkit-animation: pop .9s ease; animation: pop .9s ease; }
-
-/* ---------- Three quiet columns ---------- */
-#colTasks { margin-right: 40px; }
-#colPlan { width: 230px; margin-right: 36px; }
-#colCal { width: 236px; }
-
-/* Tasks */
-#taskList { list-style: none; margin: 0; padding: 0; max-height: 330px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-#taskList li { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 56px; }
-.tbar { width: 3px; height: 30px; margin-right: 12px; border-radius: 2px; -webkit-flex: 0 0 3px; flex: 0 0 3px; background: var(--line); }
-.ticon { margin-right: 12px; -webkit-flex: 0 0 40px; flex: 0 0 40px; }
-.tbody { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; padding: 6px 4px; }
-.ttext { font-size: 20px; word-wrap: break-word; -webkit-transition: color .4s; transition: color .4s; }
-.tdue  { font-size: 14px; font-weight: 700; margin-top: 1px; color: var(--ink2); }
-li.done .ttext { color: var(--ink3); text-decoration: line-through; }
-li.done .tbar { background: var(--line) !important; }
-.del { width: 40px; height: 48px; -webkit-flex: 0 0 40px; flex: 0 0 40px; border: 0; background: transparent;
-  color: var(--ink3); font-size: 24px; outline: 0; -webkit-appearance: none; opacity: .7; }
-.chk { position: relative; width: 56px; height: 56px; -webkit-flex: 0 0 56px; flex: 0 0 56px;
-  border: 0; background: transparent; padding: 0; outline: 0; -webkit-appearance: none; }
-.chk .box { position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--ring);
-  -webkit-transition: background .25s, border-color .25s; transition: background .25s, border-color .25s; }
-.chk .tick { position: absolute; left: 23px; top: 16px; width: 10px; height: 18px;
-  border-right: 3px solid var(--checkInk); border-bottom: 3px solid var(--checkInk);
-  -webkit-transform: rotate(45deg) scale(0); transform: rotate(45deg) scale(0);
-  -webkit-transition: -webkit-transform .25s ease; transition: transform .25s ease; }
-.chk .ring { position: absolute; left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--done); opacity: 0; }
-li.done .chk .box  { background: var(--done); border-color: var(--done); }
-li.done .chk .tick { -webkit-transform: rotate(45deg) scale(1); transform: rotate(45deg) scale(1); }
-li.pop .chk .box   { -webkit-animation: pop .4s ease; animation: pop .4s ease; }
-li.pop .chk .ring  { -webkit-animation: ring .6s ease-out; animation: ring .6s ease-out; }
 @-webkit-keyframes pop { 0%{-webkit-transform:scale(1);} 40%{-webkit-transform:scale(1.22);} 100%{-webkit-transform:scale(1);} }
 @keyframes pop { 0%{transform:scale(1);} 40%{transform:scale(1.22);} 100%{transform:scale(1);} }
-@-webkit-keyframes ring { 0%{opacity:.9;-webkit-transform:scale(1);} 100%{opacity:0;-webkit-transform:scale(1.9);} }
-@keyframes ring { 0%{opacity:.9;transform:scale(1);} 100%{opacity:0;transform:scale(1.9);} }
-li.empty { color: var(--ink3); font-size: 18px; }
-#taskAddRow { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 4px; }
-#taskInput { font-size: 18px; background: transparent; border: 0; padding: 12px 0; color: var(--ink); font-family: inherit;
-  -webkit-appearance: none; outline: 0; width: 100%; border-radius: 0; }
-#taskInput::-webkit-input-placeholder { color: var(--ink3); }
-#taskAddBtn { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: var(--chip); color: var(--ink);
-  font-size: 16px; font-family: inherit; -webkit-appearance: none; outline: 0; }
-#taskCount { color: var(--ink2); }
-
-/* Retro motion: due-soon icons hop at 2 fps; checking a task pops pixel confetti */
-.wiggle svg { -webkit-animation: hop 1s steps(1) infinite; animation: hop 1s steps(1) infinite; }
-@-webkit-keyframes hop { 0% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-3px); } }
-@keyframes hop { 0% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.spark { position: absolute; left: 25px; top: 25px; width: 6px; height: 6px; pointer-events: none;
-  -webkit-transition: -webkit-transform .5s steps(4), opacity .5s steps(4); transition: transform .5s steps(4), opacity .5s steps(4); }
-
-/* Plan + brain dump: plain writing, no boxes */
-.blabel { font-size: 14px; color: var(--ink2); }
-.plan textarea, #brainDump {
-  -webkit-appearance: none; outline: 0; width: 100%; resize: none; border: 0; border-radius: 0;
-  background: transparent; color: var(--ink); font-family: inherit; font-size: 18px; line-height: 1.35;
-  padding: 2px 0 6px 0; margin-bottom: 8px; height: 56px; border-bottom: 1px solid transparent;
-}
-.plan textarea:focus, #brainDump:focus { border-bottom-color: var(--line); }
-.plan ::-webkit-input-placeholder { color: var(--ink3); }
-#brainDump { font-size: 16px; color: var(--ink2); height: 110px; margin-top: 8px; }
-
-/* Calendar: Coming up list + month grid with colored dots */
-.agDay { font-size: 14px; color: var(--ink2); margin: 2px 0 5px 0; }
-.agEv { font-size: 17px; line-height: 1.25; margin-bottom: 9px; padding-left: 11px; border-left: 3px solid var(--line);
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.agEv span { display: block; font-size: 13px; color: var(--ink2); }
-.agEmpty { font-size: 16px; color: var(--ink3); margin-bottom: 8px; }
-#monthBtn { padding: 0; margin-top: 2px; }
-
-/* Month view: a big sheet opened from "Month view" */
-#month { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none; padding: 30px 60px;
-  background: var(--bottom); background-image: -webkit-linear-gradient(top, var(--top), var(--bottom)); background-image: linear-gradient(to bottom, var(--top), var(--bottom)); }
-#calHead { margin-bottom: 10px; }
-#calTitle { font-size: 30px; font-weight: 700; min-width: 300px; text-align: center; }
-.calNav { width: 64px; height: 64px; border: 0; border-radius: 32px; background: var(--chip); color: var(--ink); font-size: 34px;
-  -webkit-appearance: none; outline: 0; padding: 0; }
-#monthClose { min-height: 56px; padding: 0 28px; border-radius: 28px; border: 0; background: var(--done); color: var(--checkInk);
-  font-size: 19px; font-family: inherit; -webkit-appearance: none; outline: 0; }
-#calGrid { width: 100%; border-collapse: collapse; table-layout: fixed; }
-#calGrid th { font-size: 16px; color: var(--ink2); font-weight: 400; padding: 8px 0; }
-#calGrid td { text-align: center; height: 92px; font-size: 22px; vertical-align: top; padding-top: 6px; border-top: 1px solid var(--line); }
-#calGrid td.other { color: var(--ink3); opacity: .5; }
-#calGrid td.wkend { color: var(--ink2); }
-#calGrid td .d { display: inline-block; width: 44px; height: 44px; line-height: 44px; border-radius: 22px; }
-#calGrid td.today .d { background: var(--done); color: var(--checkInk); font-weight: 700; }
-#calGrid td .dots { display: block; height: 12px; line-height: 0; margin-top: 6px; }
-#calGrid td .dots i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin: 0 2px; }
-
-/* Footer */
-#foot { position: absolute; left: 34px; right: 34px; bottom: 14px; z-index: 2; font-size: 14px; color: var(--ink3);
+/* ---------- Bands: 5-minute warning + morning stack ---------- */
+.band { -webkit-flex: 0 0 auto; flex: 0 0 auto; display: none; border-radius: 16px; margin-bottom: 10px; padding: 6px 8px 6px 18px; min-height: 60px; }
+.band.show { display: -webkit-flex; display: flex; }
+#band { background: var(--accent); color: #FFFFFF; font-size: 22px; font-weight: 700; }
+#bandOk { min-width: 76px; min-height: 48px; margin-left: 12px; border-radius: 24px; border: 0; background: rgba(255,255,255,0.25);
+  color: #FFFFFF; font-size: 18px; font-weight: 700; font-family: inherit; -webkit-appearance: none; outline: 0; }
+#stackBand { background: var(--card); font-size: 18px; }
+#stackLabel { font-weight: 700; margin-right: 14px; white-space: nowrap; }
+.step { border: 0; background: transparent; color: var(--ink2); font-family: inherit; font-size: 18px; -webkit-appearance: none; outline: 0;
+  padding: 8px 10px; border-radius: 22px; min-height: 48px; }
+.step.done { color: var(--ink3); text-decoration: line-through; }
+.step.current { background: var(--done); color: var(--checkInk); font-size: 21px; font-weight: 700; padding: 8px 18px; }
+.arrow { color: var(--ink3); margin: 0 4px; }
+/* ---------- Week ---------- */
+#week { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; }
+.col { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-right: 8px; padding: 10px 8px 8px 8px; border-radius: 16px; background: var(--colbg); overflow: hidden; }
+.col:last-child { margin-right: 0; }
+.col.today { -webkit-flex: 2 1 0%; flex: 2 1 0%; background: var(--card); }
+.colHead { font-size: 16px; font-weight: 700; color: var(--ink2); margin: 0 4px 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col.today .colHead { color: var(--ink); font-size: 20px; }
+.colHead span { font-weight: 400; color: var(--ink3); margin-left: 6px; }
+.card { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start;
+  border-radius: 12px; padding: 8px 8px; margin-bottom: 7px; background: var(--card); border-left: 4px solid var(--normal); }
+.card .em { -webkit-flex: 0 0 auto; flex: 0 0 auto; font-size: 18px; line-height: 22px; margin-right: 6px; }
+.card .cb { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+.card .tt { font-size: 17px; line-height: 21px; word-wrap: break-word; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 42px; }
+.col.today .card .tt { font-size: 20px; line-height: 24px; max-height: 48px; }
+.card .tm { font-size: 14px; font-weight: 700; color: var(--ink2); margin-top: 2px; }
+.card .nt { font-size: 13px; color: var(--ink3); margin-top: 1px; }
+.card .ck { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 11px; border: 2px solid var(--ring); margin: 0 0 0 6px; position: relative; }
+.card.done .ck { background: var(--done); border-color: var(--done); }
+.card.done .ck:after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border-right: 2px solid var(--checkInk);
+  border-bottom: 2px solid var(--checkInk); -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.card.done { opacity: .55; }
+.card.done .tt { text-decoration: line-through; }
+.card.event { border-left-style: dotted; }
+.card.past { opacity: .5; }
+.card.pop { -webkit-animation: pop .4s ease; animation: pop .4s ease; }
+/* group tints: pastel by day, colored edge by night */
+.g-urgent { border-left-color: var(--urgent); } .g-important { border-left-color: var(--important); }
+.g-health { border-left-color: var(--health); } .g-routine { border-left-color: var(--routine); } .g-normal { border-left-color: var(--normal); }
+html.sky-light .card.g-urgent { background: #F6DEDA; } html.sky-light .card.g-important { background: #F8E5D3; }
+html.sky-light .card.g-health { background: #DAEFE7; } html.sky-light .card.g-routine { background: #F2EACB; }
+html.sky-light .card.g-normal { background: #DDE9F3; }
+.more { border: 0; background: transparent; color: var(--ink2); font-size: 15px; font-family: inherit; -webkit-appearance: none; outline: 0;
+  min-height: 40px; padding: 0 4px; }
+.delBtn { position: absolute; right: 4px; top: 50%; margin-top: -20px; height: 40px; padding: 0 14px; border-radius: 20px; border: 0;
+  background: var(--urgent); color: #FFFFFF; font-size: 16px; font-weight: 700; font-family: inherit; -webkit-appearance: none; outline: 0; }
+/* ---------- To do strip + add ---------- */
+#todoRow { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-top: 10px; }
+#todoLabel { font-size: 16px; font-weight: 700; color: var(--ink2); margin-right: 10px; white-space: nowrap; }
+#todo { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; padding: 4px 0; }
+#todo .card { display: inline-block; vertical-align: middle; margin: 0 8px 0 0; padding: 10px 14px; max-width: 280px; white-space: normal; }
+#todo .card .em { display: inline; }
+#todo .card .cb { display: inline; }
+#todo .card .tt { display: inline; font-size: 18px; }
+#todoEmpty { color: var(--ink3); font-size: 16px; }
+#todo .card .ck { display: none; }
+/* narrow day columns: emoji sits inline with the text, no check circle (tap still checks) */
+.col:not(.today) .card { display: block; padding: 7px 7px; }
+.col:not(.today) .card .em { display: inline; font-size: 15px; margin-right: 3px; }
+.col:not(.today) .card .cb { display: inline; }
+.col:not(.today) .card .tt { display: inline; display: -webkit-box; font-size: 16px; line-height: 20px; max-height: 40px; }
+.col:not(.today) .card .ck { display: none; }
+#addBtn { width: 64px; height: 64px; border-radius: 32px; border: 0; margin-left: 12px; background: var(--done); color: var(--checkInk);
+  font-size: 38px; line-height: 60px; font-family: inherit; -webkit-appearance: none; outline: 0; padding: 0; }
+/* ---------- Footer ---------- */
+#foot { position: absolute; left: 26px; right: 26px; bottom: 6px; z-index: 2; font-size: 14px; color: var(--ink3);
   -webkit-transition: opacity 1.5s ease; transition: opacity 1.5s ease; }
 #syncStatus.offline { color: var(--important); }
 #wxUpd { margin-left: 14px; }
 .flink { border: 0; background: transparent; color: var(--ink2); font-size: 15px; font-family: inherit; -webkit-appearance: none; outline: 0;
-  min-height: 44px; padding: 0 0 0 26px; }
+  min-height: 44px; padding: 0 0 0 22px; }
 #clearDoneBtn.hide { display: none; }
-#legend span { margin: 0 7px; white-space: nowrap; }
+#legend span { margin: 0 6px; white-space: nowrap; }
 #legend i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 5px; }
-
+/* ---------- Sheets (add, day, notes) ---------- */
+.sheet { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(0,0,0,.45); }
+.sheet.show { display: block; }
+.sheetCard { position: absolute; left: 50%; top: 40px; width: 640px; margin-left: -320px; max-height: 680px; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; padding: 24px 28px; border-radius: 24px; background: var(--sheet); color: var(--ink); }
+.sheetCard h2 { margin: 0 0 16px 0; font-size: 26px; }
+.sheetBtns { margin-top: 18px; }
+.btnMain, .btnSoft { min-height: 56px; padding: 0 26px; border-radius: 28px; border: 0; font-size: 19px; font-family: inherit; -webkit-appearance: none; outline: 0; }
+.btnMain { background: var(--done); color: var(--checkInk); font-weight: 700; }
+.btnSoft { background: var(--chip); color: var(--ink); margin-right: 12px; }
+#addText { -webkit-appearance: none; outline: 0; width: 100%; background: var(--chip); color: var(--ink); border: 0; border-radius: 14px;
+  font-size: 22px; font-family: inherit; padding: 14px 16px; margin-bottom: 16px; }
+.dayChip { min-height: 48px; padding: 0 16px; margin: 0 8px 8px 0; border-radius: 24px; border: 2px solid var(--line); background: transparent;
+  color: var(--ink); font-size: 17px; font-family: inherit; -webkit-appearance: none; outline: 0; }
+.dayChip.on { background: var(--done); border-color: var(--done); color: var(--checkInk); font-weight: 700; }
+#addTimeRow { margin-top: 8px; font-size: 17px; color: var(--ink2); }
+#addTime { -webkit-appearance: none; outline: 0; background: var(--chip); color: var(--ink); border: 0; border-radius: 12px; font-size: 20px;
+  font-family: inherit; padding: 10px 14px; margin-left: 12px; min-width: 150px; min-height: 48px; }
+#addTimeClear { margin-left: 8px; }
+.dsRow { min-height: 60px; border-bottom: 1px solid var(--line); }
+.dsRow .em { font-size: 22px; width: 34px; }
+.dsRow .tt { font-size: 20px; }
+.dsRow .tm { font-size: 14px; color: var(--ink2); }
+.dsRow.done .tt { text-decoration: line-through; color: var(--ink3); }
+.dsBtn { width: 52px; height: 52px; border-radius: 26px; border: 0; margin-left: 8px; background: var(--chip); color: var(--ink); font-size: 22px;
+  font-family: inherit; -webkit-appearance: none; outline: 0; padding: 0; }
+.blabel { font-size: 14px; color: var(--ink2); }
+#notesSheet textarea { -webkit-appearance: none; outline: 0; width: 100%; resize: none; border: 0; border-radius: 12px;
+  background: var(--chip); color: var(--ink); font-family: inherit; font-size: 18px; line-height: 1.35; padding: 8px 12px; margin: 4px 0 12px 0; height: 64px; }
+#notesSheet #brainDump { height: 130px; }
 /* Art mode */
 #art { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; background: #000; display: none; opacity: 0;
   -webkit-transition: opacity 1.6s ease; transition: opacity 1.6s ease; cursor: pointer; }
@@ -244,30 +255,24 @@ li.empty { color: var(--ink3); font-size: 18px; }
 #sleepNowBtn { background: #1E2235; color: #E8E6F0; }
 #brightClose { background: var(--done); color: var(--checkInk); }
 #brightNote { font-size: 14px; color: var(--ink2); margin: 16px 0 20px 0; line-height: 1.45; }
-/* ---------- Phone view (narrow screens): Next up, Focus, Tasks, Brain dump ---------- */
+/* ---------- Phone view: Next up, focus, bands, Today, To do, + ---------- */
 html.phone body { overflow: auto; }
-html.phone #app { padding: 18px 18px 90px 18px; }
-html.phone #side, html.phone #colCal, html.phone #legend, html.phone #wxUpd,
-html.phone #brightBtn, html.phone #artBtn, html.phone #art, html.phone #night,
-html.phone .plan .blabel, html.phone .plan #planMorning, html.phone .plan #planAfternoon, html.phone .plan #planEvening { display: none; }
-html.phone #heroText { font-size: 34px; letter-spacing: -0.5px; }
-html.phone #heroText.calm { font-size: 30px; }
-html.phone #heroIcon { margin-right: 12px; }
-html.phone #focusBox { -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 16px 0 14px 0; }
-html.phone #focusLead { font-size: 18px; width: 100%; -webkit-order: -1; order: -1; margin: 0 0 4px 0; }
-html.phone #focusStar { margin-right: 10px; }
-html.phone #focusInput { font-size: 22px; }
-html.phone #cols { display: block; }
-html.phone #colTasks, html.phone #colPlan { width: auto; margin: 0 0 18px 0; }
-html.phone #taskList { max-height: none; }
-html.phone .ttext { font-size: 19px; }
-html.phone #taskInput { font-size: 18px; min-height: 56px; }
-html.phone #taskAddBtn { min-height: 56px; padding: 0 22px; }
-html.phone #brainDump { height: 140px; font-size: 17px; }
-html.phone #colPlan > .label { font-size: 0; }
-html.phone #colPlan > .label:after { content: 'Brain dump'; font-size: 15px; }
-html.phone #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px; background: var(--bottom); border-top: 1px solid var(--line); }
-html.phone .flink { min-height: 56px; padding-left: 18px; }
+html.phone #app { position: relative; min-height: 100%; display: block; padding: 16px 14px 90px 14px; }
+html.phone #side, html.phone #legend, html.phone #wxUpd, html.phone #brightBtn, html.phone #artBtn, html.phone #notesBtn,
+html.phone #art, html.phone #night, html.phone .col { display: none; }
+html.phone .col.today { display: block; margin: 0; }
+html.phone #heroText { font-size: 30px; }
+html.phone #heroText.calm { font-size: 28px; }
+html.phone #focusBox { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+html.phone #focusLead { font-size: 16px; width: 100%; -webkit-order: -1; order: -1; margin: 8px 0 0 0; }
+html.phone .band { font-size: 18px; }
+html.phone #todoRow { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+html.phone #todo { white-space: normal; overflow: visible; }
+html.phone #todo .card { margin-bottom: 8px; }
+html.phone #addBtn { position: fixed; right: 16px; bottom: 70px; z-index: 30; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+html.phone #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px 14px; background: var(--bottom); border-top: 1px solid var(--line); }
+html.phone .flink { min-height: 56px; padding-left: 16px; }
+html.phone .sheetCard { left: 8px; right: 8px; width: auto; margin-left: 0; top: 16px; max-height: none; bottom: 16px; padding: 18px; }
 html.phone #setup { padding: 30px 22px; }
 html.phone #setup h1 { font-size: 28px; }
 </style>
@@ -282,7 +287,7 @@ html.phone #setup h1 { font-size: 28px; }
     <div class="grow">
       <div id="heroLabel">&nbsp;</div>
       <div class="row center-y">
-        <div id="heroIcon" class="chip nogrow none"></div>
+        <div id="heroIcon" class="nogrow none"></div>
         <div id="heroText" class="grow calm">&nbsp;</div>
       </div>
     </div>
@@ -293,66 +298,56 @@ html.phone #setup h1 { font-size: 28px; }
       <div id="wxHiLo"></div>
     </div>
   </div>
-
   <div id="focusBox" class="row center-y">
-    <div id="focusStar" class="nogrow"></div>
+    <div id="focusStar" class="nogrow">&#11088;</div>
     <div id="focusLead" class="nogrow">The one thing today:</div>
     <input id="focusInput" class="grow" type="text" placeholder="tap to choose" autocomplete="off">
     <button id="focusDoneBtn" class="nogrow" type="button" aria-label="Mark the one thing done"><span class="ring"></span><span class="tick"></span></button>
   </div>
-
-  <div id="cols" class="row top-y">
-    <div id="colTasks" class="grow">
-      <div class="label"><span id="taskCount">Tasks</span></div>
-      <ul id="taskList"></ul>
-      <div id="taskAddRow" class="row center-y">
-        <input id="taskInput" class="grow" type="text" placeholder="+ Add a task" autocomplete="off">
-        <button id="taskAddBtn" class="nogrow" type="button">Add</button>
-      </div>
-    </div>
-
-    <div id="colPlan" class="nogrow plan">
-      <div class="label">Today's plan</div>
-      <div class="blabel">Morning</div>
-      <textarea id="planMorning" placeholder="A few gentle things&hellip;"></textarea>
-      <div class="blabel">Afternoon</div>
-      <textarea id="planAfternoon" placeholder="&hellip;"></textarea>
-      <div class="blabel">Evening</div>
-      <textarea id="planEvening" placeholder="&hellip;"></textarea>
-      <textarea id="brainDump" placeholder="Brain dump: park any thought here so it stops circling&hellip;"></textarea>
-    </div>
-
-    <div id="colCal" class="nogrow">
-      <div class="label">Coming up</div>
-      <div id="agenda"></div>
-      <button id="monthBtn" class="flink" type="button">Month view &rsaquo;</button>
-    </div>
+  <div id="band" class="band row center-y"><div id="bandText" class="grow"></div><button id="bandOk" type="button">OK</button></div>
+  <div id="stackBand" class="band row center-y"></div>
+  <div id="week" class="row"></div>
+  <div id="todoRow" class="row center-y">
+    <div id="todoLabel">To do</div>
+    <div id="todo"></div>
+    <button id="addBtn" type="button" aria-label="Add a task">+</button>
   </div>
 </div>
-
 <div id="foot" class="row center-y between">
   <div><span id="syncStatus"></span><span id="wxUpd"></span></div>
   <div id="legend"><span><i style="background:var(--urgent)"></i>Urgent</span><span><i style="background:var(--important)"></i>Important</span><span><i style="background:var(--health)"></i>Health</span><span><i style="background:var(--routine)"></i>Routine</span><span><i style="background:var(--normal)"></i>Everyday</span></div>
   <div>
     <button id="clearDoneBtn" class="flink hide" type="button">Clear completed</button>
+    <button id="notesBtn" class="flink" type="button">Notes</button>
     <button id="brightBtn" class="flink" type="button">Brightness</button>
     <button id="artBtn" class="flink" type="button">Art mode</button>
     <button id="freshBtn" class="flink" type="button">New day</button>
   </div>
 </div>
-
-<div id="month">
-  <div id="calHead" class="row center-y between">
-    <div class="row center-y">
-      <button id="calPrev" class="calNav" type="button" aria-label="Previous month">&lsaquo;</button>
-      <div id="calTitle" class="tap">&nbsp;</div>
-      <button id="calNext" class="calNav" type="button" aria-label="Next month">&rsaquo;</button>
-    </div>
-    <button id="monthClose" type="button">Done</button>
-  </div>
-  <table id="calGrid"></table>
-</div>
-
+<div id="addSheet" class="sheet"><div class="sheetCard">
+  <h2>Add a task</h2>
+  <input id="addText" type="text" placeholder="What is it?" autocomplete="off">
+  <div id="addDays"></div>
+  <div id="addTimeRow" class="row center-y">Time (optional)<input id="addTime" type="time"><button id="addTimeClear" class="flink" type="button">No time</button></div>
+  <div class="sheetBtns row between"><button id="addCancel" class="btnSoft" type="button">Cancel</button><button id="addSave" class="btnMain" type="button">Add</button></div>
+</div></div>
+<div id="daySheet" class="sheet"><div class="sheetCard">
+  <h2 id="dayTitle">&nbsp;</h2>
+  <div id="dayList"></div>
+  <div class="sheetBtns row" style="-webkit-justify-content:flex-end;justify-content:flex-end"><button id="dayClose" class="btnMain" type="button">Done</button></div>
+</div></div>
+<div id="notesSheet" class="sheet"><div class="sheetCard plan">
+  <h2>Notes</h2>
+  <div class="blabel">Morning</div>
+  <textarea id="planMorning" placeholder="A few gentle things&hellip;"></textarea>
+  <div class="blabel">Afternoon</div>
+  <textarea id="planAfternoon" placeholder="&hellip;"></textarea>
+  <div class="blabel">Evening</div>
+  <textarea id="planEvening" placeholder="&hellip;"></textarea>
+  <div class="blabel">Brain dump</div>
+  <textarea id="brainDump" placeholder="Park any thought here so it stops circling&hellip;"></textarea>
+  <div class="sheetBtns row" style="-webkit-justify-content:flex-end;justify-content:flex-end"><button id="notesClose" class="btnMain" type="button">Done</button></div>
+</div></div>
 <div id="art">
   <img id="artA" class="artImg" alt="">
   <img id="artB" class="artImg" alt="">
@@ -396,10 +391,12 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="backend/Logic.js"></script>
 <script src="backend/Humor.js"></script>
 <script src="js/api.js"></script>
-<script src="js/sprite-data.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/calendar.js"></script>
+<script src="js/week.js"></script>
+<script src="js/transition.js"></script>
+<script src="js/stack.js"></script>
 <script src="js/brightness.js"></script>
 <script src="js/art.js"></script>
 <script src="js/board.js"></script>

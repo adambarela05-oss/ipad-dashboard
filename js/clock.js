@@ -10,9 +10,6 @@ function tick() {
   $('ampm').textContent = ft.ap;
   $('date').textContent = formatDate(now);
 
-  var k = dateKey(now);
-  if (k !== clock.lastDayKey) { clock.lastDayKey = k; calShowToday(); }
-
   if (!PHONE) { Brightness.apply(); }
 
   clock.count++;
@@ -23,7 +20,6 @@ function tick() {
 
   Sky.update(now);
   Sync.renderStatus();
-  if (clock.count % 4 === 0) { renderAgenda(); }   // drop finished events once a minute
   Board.onTick(now);
   if (art.active) { updateArtClock(now); }
 }
