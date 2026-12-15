@@ -1,5 +1,5 @@
 /* Screenshots of the board with a fake Google backend (no network needed).
-   Usage: node tests/shot.js [--now 2026-12-14T10:00] [--out dir] [--interact] [--stack]
+   Usage: node tests/shot.js [--now 2026-12-14T10:00] [--out dir] [--interact] [--stack] [--month] [--oldscript]
    Serves the repo on localhost, fakes the Apps Script API by applying ops with
    backend/Logic.js, and saves ipad.png (1024x768) and phone.png (390x844).
    Prints page errors and, with --interact, the result of each interaction check. */
@@ -9,6 +9,7 @@ var ROOT = path.join(__dirname, '..');
 function arg(name, dflt) { var i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : dflt; }
 var NOW = arg('--now', '2026-12-14T10:00'), OUT = arg('--out', path.join(__dirname, '_shots'));
 var INTERACT = process.argv.indexOf('--interact') > -1, STACK = process.argv.indexOf('--stack') > -1;
+var MONTH = process.argv.indexOf('--month') > -1, OLDSCRIPT = process.argv.indexOf('--oldscript') > -1;
 fs.mkdirSync(OUT, { recursive: true });
 
 /* shared board logic, as the real backend runs it */
@@ -50,7 +51,8 @@ function seed() {
 var EVENTS = [
   { id: 'e1', title: '🗑️ Take out the trash', start: local(1, 19), end: local(1, 19, 15), allDay: false, hex: '#D9C26A', group: 'routine', taskId: '', routineId: 'r-trash', stack: '' },
   { id: 'e2', title: 'Mom visiting', start: dayKey(3), end: dayKey(5), allDay: true, hex: '#6FA3C7', group: '', taskId: '', routineId: '', stack: '' },
-  { id: 'e3', title: 'Haircut', start: local(4, 14), end: local(4, 15), allDay: false, hex: '#6FA3C7', group: '', taskId: '', routineId: '', stack: '' }
+  { id: 'e3', title: 'Haircut', start: local(4, 14), end: local(4, 15), allDay: false, hex: '#6FA3C7', group: '', taskId: '', routineId: '', stack: '' },
+  { id: 'e4', title: 'Dinner with Sam', start: local(30, 18), end: local(30, 20), allDay: false, hex: '#6FA3C7', group: '', taskId: '', routineId: '', stack: '' }
 ];
 
 var server = http.createServer(function (req, res) {
@@ -79,7 +81,12 @@ var server = http.createServer(function (req, res) {
         var ops = JSON.parse(body.ops), results = [];
         ops.forEach(function (op) { var r = ctx.applyOp(state, op, new Date().toISOString()); state = r.state; results.push({ changed: r.changed }); });
         out = { ok: true, rev: state.rev, results: results };
-      } else if (action === 'calendar') { out = { ok: true, events: EVENTS }; }
+      } else if (action === 'calendar') {
+        var from = u.searchParams.get('from'), days = +u.searchParams.get('days') || 7;
+        var lo = from || dayKey(0), hi = new Date(Date.UTC(+lo.substr(0, 4), +lo.substr(5, 2) - 1, +lo.substr(8, 2) + days)).toISOString().substr(0, 10);
+        if (OLDSCRIPT) { lo = dayKey(0); hi = dayKey(Math.min(days, 31)); }
+        out = { ok: true, from: OLDSCRIPT ? undefined : lo, events: EVENTS.filter(function (e) { var k = String(e.start).substr(0, 10); return k >= lo && k < hi; }) };
+      }
       else { out = { ok: true, rev: state.rev, state: state }; }
       route.fulfill({ contentType: 'application/json', body: JSON.stringify(out) });
     });
@@ -95,6 +102,12 @@ var server = http.createServer(function (req, res) {
     await page.screenshot({ path: path.join(OUT, sizes[n][0] + '.png') });
     console.log(sizes[n][0], 'errors:', JSON.stringify(errors));
     if (process.env.SHOT_DEBUG) { console.log(await page.evaluate(function () { return ['heroText', 'focusLead', 'todoLabel', 'app'].map(function (id) { var e = document.getElementById(id), c = getComputedStyle(e), r = e.getBoundingClientRect(); return id + ' ' + [c.color, c.opacity, r.y, r.height].join(' | '); }).join('\n') + ' html=' + document.documentElement.className; })); }
+    if (MONTH) {
+      await page.click('#monthBtn'); await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(OUT, 'month-' + sizes[n][0] + '.png') });
+      console.log(sizes[n][0], 'month note:', JSON.stringify(await page.textContent('#monthNote')));
+      await page.click('#monthClose');
+    }
     if (INTERACT && sizes[n][0] === 'ipad') { await require('./shot-interact.js')(page, OUT, function (v) { failApi = v; }, STACK); }
     await context.close();
   }

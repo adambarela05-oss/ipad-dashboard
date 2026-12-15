@@ -40,13 +40,13 @@ function deleteTaskEvent(eventId) {
 /* Upcoming events from today 00:00 for `days` days.
    -> [{ id, title, start, end, allDay, group, hex, taskId, routineId, stack }]
    taskId/routineId/stack come from the private tags the board puts on its own events. */
-function listEvents(days) {
-  days = Math.max(1, Math.min(31, Number(days) || 7));
-  var from = new Date(); from.setHours(0, 0, 0, 0);
-  var to = new Date(from.getTime() + days * 24 * 3600 * 1000);
+/* Events in the window calendarWindow() (Logic.js) picks: `days` days from
+   fromKey ('YYYY-MM-DD'), or from today. */
+function listEvents(days, fromKey) {
+  var w = calendarWindow(days, fromKey, Date.now());
   var resp = Calendar.Events.list(CAL_ID, {
-    timeMin: from.toISOString(), timeMax: to.toISOString(),
-    singleEvents: true, orderBy: 'startTime', maxResults: 150
+    timeMin: w.from.toISOString(), timeMax: w.to.toISOString(),
+    singleEvents: true, orderBy: 'startTime', maxResults: 250
   });
   var calColor = '#6FA3C7';
   try { calColor = Calendar.CalendarList.get(CAL_ID).backgroundColor || calColor; } catch (e) { }

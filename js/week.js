@@ -71,14 +71,24 @@ function weekRank_(it) {
 
 /* -> [{ key, label, isToday, items: [Item] }] — 7 columns, today first. */
 function weekColumns(events, tasks, nowMs) {
-  var now = new Date(nowMs), cols = [], byKey = {}, i, d, e, t, k, col;
-  for (i = 0; i < 7; i++) {
-    d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+  var now = new Date(nowMs);
+  return dayColumns_(events, tasks, nowMs, new Date(now.getFullYear(), now.getMonth(), now.getDate()), 7, true);
+}
+
+/* n day columns from the local day `start`. With carry, undone tasks from
+   before today move to the first column (the week view); without it every
+   task stays on its own day (the month view). */
+function dayColumns_(events, tasks, nowMs, start, n, carry) {
+  var now = new Date(nowMs), cols = [], byKey = {}, i, d, e, t, k, col, off;
+  var todayK = dateKey(now);
+  for (i = 0; i < n; i++) {
+    d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     k = dateKey(d);
-    col = { key: k, label: i === 0 ? 'Today' : (i === 1 ? 'Tomorrow' : DAYS[d.getDay()]), isToday: i === 0, items: [] };
+    off = Math.round((d.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+    col = { key: k, label: off === 0 ? 'Today' : (off === 1 ? 'Tomorrow' : DAYS[d.getDay()]), isToday: k === todayK, items: [] };
+    if (!carry) { col.title = DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
     cols.push(col); byKey[k] = col;
   }
-  var todayK = cols[0].key;
   tasks = tasks || [];
 
   for (i = 0; i < tasks.length; i++) {
@@ -86,7 +96,7 @@ function weekColumns(events, tasks, nowMs) {
     if (t.stack) { continue; }
     k = taskDay(t);
     if (!k) { continue; }
-    if (k < todayK) {
+    if (carry && k < todayK) {
       if (t.done) { continue; }
       var when = t.due ? new Date(t.due) : null;
       var dayName = DAYS[(when || calParse_(k)).getDay()].substr(0, 3);

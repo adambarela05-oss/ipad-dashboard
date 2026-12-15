@@ -72,6 +72,9 @@ Check 'Siri message says when it will remind' ($t.result.message -match "remind 
 $cal = Call @{ action = 'calendar'; key = $key; days = 2 }
 $mineEv = @($cal.events | Where-Object { $_.taskId -eq 'smoke-cal' })
 Check 'calendar event carries the board task id' ($mineEv.Count -eq 1)
+$mFrom = (Get-Date).AddDays(-20).ToString('yyyy-MM-dd')
+$calM = Call @{ action = 'calendar'; key = $key; days = 42; from = $mFrom }
+Check 'month view: calendar lists from a chosen day' ($calM.ok -eq $true -and $calM.from -eq $mFrom)
 $setup = Call @{ action = 'setupRoutines'; key = $key }
 $rts = Call @{ action = 'routines'; key = $key }
 $ids = @($rts.routines | ForEach-Object { $_.id })

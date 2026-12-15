@@ -33,6 +33,42 @@ module.exports = async function (page, out, setFailApi, stack) {
     await page.screenshot({ path: path.join(out, 'interact-stack.png') });
     return;
   }
+  // Month page: this month, next month's event, tap a day for its list
+  await page.click('#monthBtn');
+  await page.waitForTimeout(500);
+  var mt = await page.textContent('#monthTitle');
+  report('Month opens on this month', mt === await page.evaluate(function () { var d = new Date(); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }), mt);
+  report('Month shows the week\'s events', (await page.locator('#monthGrid .mItem', { hasText: 'Haircut' }).count()) === 1);
+  await page.screenshot({ path: path.join(out, 'interact-month.png') });
+  await page.click('#monthNext');
+  await page.waitForTimeout(500);
+  report('next month loads its own events', (await page.locator('#monthGrid .mCell:not(.out) .mItem', { hasText: 'Dinner with Sam' }).count()) === 1,
+    await page.textContent('#monthTitle') + ' note=' + await page.textContent('#monthNote'));
+  await page.screenshot({ path: path.join(out, 'interact-month-next.png') });
+  await page.locator('#monthGrid .mCell:not(.out)', { hasText: 'Dinner with Sam' }).click();
+  await page.waitForTimeout(300);
+  report('tapping a day opens its list', /Dinner with Sam/.test(await page.textContent('#dayList')) && /, /.test(await page.textContent('#dayTitle')),
+    await page.textContent('#dayTitle'));
+  await page.click('#dayClose');
+  await page.locator('#monthGrid .mCell:not(.out)').nth(20).click();
+  await page.waitForTimeout(300);
+  var freeTxt = await page.textContent('#dayList');
+  report('an empty day says free', /free/.test(freeTxt), freeTxt);
+  await page.click('#dayClose');
+  await page.click('#monthClose');
+  await page.waitForTimeout(200);
+  report('Done closes the Month page', !(await page.isVisible('#monthSheet')));
+
+  // the page put back after the keyboard pushed it up (the light bar at the bottom)
+  var top = await page.evaluate(function () {
+    document.body.style.overflow = 'visible'; document.body.style.height = '2000px';
+    window.scrollTo(0, 120);
+    var before = window.pageYOffset;
+    document.dispatchEvent(new Event('focusout'));
+    return new Promise(function (r) { setTimeout(function () { var a = window.pageYOffset; document.body.style.overflow = ''; document.body.style.height = ''; r([before, a]); }, 400); });
+  });
+  report('page scrolls back after the keyboard closes', top[0] > 0 && top[1] === 0, JSON.stringify(top));
+
   async function cardIn(colIndex, text) {
     return page.evaluate(function (a) {
       var col = document.querySelectorAll('#week .col')[a[0]], cards = col ? col.querySelectorAll('.card') : [];

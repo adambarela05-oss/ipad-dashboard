@@ -406,13 +406,24 @@ var Board = {
     Board.openSheet_('daySheet');
   },
   fillDay_: function (key) {
-    var col = null, i;
-    for (i = 0; i < Board.cols.length; i++) { if (Board.cols[i].key === key) { col = Board.cols[i]; } }
+    var col = null, i, sources = [Board.cols];
+    // the Month page's days come first while it is open (same day, whole list)
+    if (typeof MonthView !== 'undefined' && MonthView.isOpen) { sources.unshift(MonthView.cols); }
+    for (var s = 0; s < sources.length && !col; s++) {
+      for (i = 0; i < sources[s].length; i++) { if (sources[s][i].key === key) { col = sources[s][i]; } }
+    }
     var list = $('dayList');
     list.innerHTML = '';
     if (!col) { return; }
-    $('dayTitle').textContent = col.label === 'Today' || col.label === 'Tomorrow' ? col.label : col.label + ' ' + calParse_(key).getDate();
+    $('dayTitle').textContent = col.title ? col.title :
+      (col.label === 'Today' || col.label === 'Tomorrow' ? col.label : col.label + ' ' + calParse_(key).getDate());
     for (i = 0; i < col.items.length; i++) { list.appendChild(Board.dayRow_(col.items[i])); }
+    if (!col.items.length) {
+      var free = document.createElement('div');
+      free.className = 'dsFree';
+      free.textContent = 'Nothing planned. You\u2019re free.';
+      list.appendChild(free);
+    }
   },
   dayRow_: function (it) {
     var r = document.createElement('div');

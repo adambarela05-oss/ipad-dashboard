@@ -76,12 +76,32 @@ function initSetup() {
   }, false);
 }
 
+/* iOS 12 home-screen apps: closing the keyboard can leave the whole page
+   pushed up, with a light bar at the bottom. The board never scrolls as a
+   page (only #app scrolls), so put it back whenever it moved. */
+function resetPageScroll() {
+  var a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { return; }   // keyboard still open
+  if (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); }
+}
+function initPageScrollFix() {
+  function later() { setTimeout(resetPageScroll, 250); }
+  document.addEventListener('focusout', later, true);
+  window.addEventListener('resize', later, false);
+  window.addEventListener('orientationchange', later, false);
+  document.addEventListener('visibilitychange', later, false);
+  window.addEventListener('scroll', later, false);
+  resetPageScroll();
+}
+
 (function boot() {
   art.layers = [$('artA'), $('artB')];
   Sync.init();
   Sync.modeFn = currentMode;
   initSetup();
   Board.init();
+  MonthView.init();
+  if (!PHONE) { initPageScrollFix(); }
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }
   startTick();

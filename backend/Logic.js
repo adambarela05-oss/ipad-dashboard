@@ -84,6 +84,18 @@ function missingSeedRows(seedRows, existingIds, alreadySeeded) {
   return out;
 }
 
+/* The days the "calendar" action lists: `days` (1-42, default 7) local days
+   from fromKey ('YYYY-MM-DD'), or from today when fromKey is missing.
+   -> { from: Date, to: Date, fromKey } */
+function calendarWindow(days, fromKey, nowMs) {
+  var n = (days === undefined || days === null || days === '' || isNaN(Number(days))) ? 7 : Number(days), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fromKey || '')), now = new Date(nowMs), from, to;
+  n = Math.max(1, Math.min(42, Math.floor(n)));
+  from = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + n);
+  var p2 = function (x) { return x < 10 ? '0' + x : '' + x; };
+  return { from: from, to: to, fromKey: from.getFullYear() + '-' + p2(from.getMonth() + 1) + '-' + p2(from.getDate()) };
+}
+
 function dayOrNull_(v) { return /^\d{4}-\d\d-\d\d$/.test(String(v || '')) ? String(v) : null; }
 
 /* Routine tasks from earlier days quietly disappear (no pile-up of old chores).

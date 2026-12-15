@@ -5,14 +5,14 @@ Do them in order. Each one takes a few minutes.
 
 ## 1. Send the new Google script live (on your Windows PC)
 
-The Google script got two new things for Siri: an "add" action and a spoken
-summary. Send it to Google and update the existing link, so nothing else
-has to change:
+The Google script got new things: Siri's "add" action and spoken summary,
+and events for any month (for the Month page). Send it to Google and update
+the existing link, so nothing else has to change:
 
 ```powershell
 cd ipad-dashboard\backend
 clasp push
-clasp deploy -i AKfycbwyySYpl1cEva0JYQnCocy48vmjgGnKInRymT7zyWU4JEgcn7c2GQW3-X7T0UZnUBlK -d "Siri replies"
+clasp deploy -i AKfycbwyySYpl1cEva0JYQnCocy48vmjgGnKInRymT7zyWU4JEgcn7c2GQW3-X7T0UZnUBlK -d "Month view"
 cd ..
 powershell -File tests\smoke-backend.ps1
 ```
@@ -41,6 +41,10 @@ Claude), then run the setup again by opening this in a browser:
   wrapping up". Tap **OK** to dismiss it.
 - **Mornings**, your stack shows at the top. Tap the green step when it's
   done; "Review the board" checks itself once you touch the board.
+- **Month** (bottom) opens the whole month: arrows or a swipe for other
+  months, **Today** to come back, tap a day to see everything on it (an
+  empty day says you're free). Other months need the updated Google script
+  from step 1; until then it shows only the next few weeks.
 - **Notes** (bottom) holds the Morning/Afternoon/Evening plan and the brain
   dump. Your name for the greeting is `NAME` in `js/config.js`.
 
