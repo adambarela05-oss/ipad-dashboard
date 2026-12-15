@@ -170,7 +170,8 @@ html.sky-light .card.g-normal { background: #DDE9F3; }
 /* ---------- Footer ---------- */
 #foot { position: absolute; left: 26px; right: 26px; bottom: 6px; z-index: 2; font-size: 14px; color: var(--ink3);
   -webkit-transition: opacity 1.5s ease; transition: opacity 1.5s ease; }
-#syncStatus.offline { color: var(--important); }
+#syncStatus.offline { color: var(--important); cursor: pointer; text-decoration: underline; display: inline-block; padding: 12px 0; }
+html.phone #foot > div:first-child { white-space: normal; -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
 #wxUpd { margin-left: 14px; }
 .flink { border: 0; background: transparent; color: var(--ink2); font-size: 15px; font-family: inherit; -webkit-appearance: none; outline: 0;
   min-height: 44px; padding: 0 0 0 18px; }

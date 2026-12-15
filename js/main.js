@@ -117,6 +117,11 @@ function initPageScrollFix() {
   initSetup();
   Board.init();
   MonthView.init();
+  $('syncStatus').addEventListener('click', function () {
+    if (!Sync.offline) { return; }
+    $('syncStatus').textContent = 'Trying again\u2026';
+    Sync.syncNow();
+  }, false);
   if (!PHONE) { initPageScrollFix(); }
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }

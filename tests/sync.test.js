@@ -108,3 +108,23 @@ test('greeting uses the time of day and the name', function () {
   eq(greeting(new Date(2026, 11, 14, 23, 0), 'Adam'), 'Good night, Adam');
   eq(greeting(new Date(2026, 11, 14, 8, 0), ''), 'Good morning');
 });
+
+test('offline status says why (network, timeout, HTTP, Google error)', function () {
+  freshOutbox();
+  Sync.offline = true;
+  Sync.lastErr = 'network'; eq(Sync.statusText(), 'Offline — no connection. Tap to retry');
+  Sync.lastErr = 'timeout'; eq(Sync.statusText(), 'Offline — timed out. Tap to retry');
+  Sync.lastErr = 'HTTP 0'; eq(Sync.statusText(), 'Offline — can\u2019t reach Google. Tap to retry');
+  Sync.lastErr = 'HTTP 500'; eq(Sync.statusText(), 'Offline — Google error (HTTP 500). Tap to retry');
+  Sync.lastErr = 'bad key'; eq(Sync.statusText(), 'Offline — Google says: bad key. Tap to retry');
+  Sync.lastErr = 'Unexpected token < in JSON'; eq(Sync.statusText(), 'Offline — Google sent a web page, not data. Tap to retry');
+  Sync.lastErr = ''; eq(Sync.statusText(), 'Offline — will retry');
+  Sync.offline = false; Sync.lastErr = '';
+});
+test('syncNow records the error message', function () {
+  freshOutbox();
+  Api.transport = function (m, u, b, cb) { cb(new Error('timeout')); };
+  Sync.syncNow();
+  eq(Sync.lastErr, 'timeout');
+  clearTimeout(Sync.timer); Sync.offline = false; Sync.lastErr = '';
+});
