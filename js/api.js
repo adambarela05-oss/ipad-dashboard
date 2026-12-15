@@ -96,6 +96,7 @@ var Sync = {
   state: null,
   lastOk: 0,
   offline: false,
+  lastErr: '',
   timer: null,
   pushTimer: null,
   listeners: [],
@@ -141,9 +142,9 @@ var Sync = {
     clearTimeout(Sync.timer);
     if (!Api.isConfigured()) { return; }
     Outbox.flush(function (err) {
-      if (err) { Sync.done_(false); return; }
+      if (err) { Sync.done_(false, err); return; }
       Api.request('state', {}, function (e2, data) {
-        if (e2) { Sync.done_(false); return; }
+        if (e2) { Sync.done_(false, e2); return; }
         Sync.state = Sync.merge(Sync.state, data.state, Outbox.items);
         store.set('boardState', Sync.state);
         Sync.done_(true);
@@ -152,8 +153,9 @@ var Sync = {
     });
   },
 
-  done_: function (ok) {
+  done_: function (ok, err) {
     Sync.offline = !ok;
+    Sync.lastErr = ok ? '' : String((err && err.message) || err || '');
     if (ok) { Sync.lastOk = Date.now(); }
     Sync.renderStatus();
     var wait = ok ? Sync.pollIntervalMs(Sync.modeFn()) : Math.min(Sync.pollIntervalMs(Sync.modeFn()), 2 * 60 * 1000);
@@ -162,10 +164,25 @@ var Sync = {
 
   statusText: function () {
     if (!Api.isConfigured()) { return 'Not connected yet'; }
-    if (Sync.offline) { return Outbox.items.length ? 'Offline — saved on this iPad' : 'Offline — will retry'; }
+    if (Sync.offline) {
+      var why = Sync.whyText_(Sync.lastErr);
+      if (why) { return 'Offline — ' + why + '. Tap to retry'; }
+      return Outbox.items.length ? 'Offline — saved on this iPad' : 'Offline — will retry';
+    }
     if (!Sync.lastOk) { return 'Connecting…'; }
     var min = Math.floor((Date.now() - Sync.lastOk) / 60000);
     return min < 1 ? 'Synced just now' : 'Synced ' + min + ' min ago';
+  },
+  /* Plain words for why the last sync failed ('' when unknown). */
+  whyText_: function (e) {
+    e = String(e || '');
+    if (!e) { return ''; }
+    if (e === 'network') { return 'no connection'; }
+    if (e === 'timeout') { return 'timed out'; }
+    if (e === 'HTTP 0') { return 'can\u2019t reach Google'; }
+    if (/^HTTP /.test(e)) { return 'Google error (' + e + ')'; }
+    if (/JSON|token|Unexpected/i.test(e)) { return 'Google sent a web page, not data'; }
+    return 'Google says: ' + e.substr(0, 60);
   },
   renderStatus: function () {
     var el = document.getElementById('syncStatus');
