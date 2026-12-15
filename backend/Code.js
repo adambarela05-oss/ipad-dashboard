@@ -7,11 +7,12 @@
      ops  (ops=<JSON [op,...]>) -> { ok, rev, results: [...] }   (outbox batches)
      add  (text=..., due=ISO?)  -> { ok, message }      (Siri: "Add to my board")
      summary                    -> { ok, spoken }       (Siri: "What's on my board")
+     calendar (days=1-42, from=YYYY-MM-DD?) -> { ok, events, from }  (from: first day listed)
      claimKey (newKey=...)      -> one-time: sets the secret if none is set yet
    Reads use GET; writes may use GET params or a text/plain POST JSON body.
    ========================================================================== */
 
-var BACKEND_VERSION = '2';
+var BACKEND_VERSION = '3';
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -42,7 +43,7 @@ function handle_(p) {
       case 'state': { var s = loadState(); return { ok: true, rev: s.rev, state: s, spoken: spokenSummary(s) }; }
       case 'add':   return siriAdd_(p);
       case 'summary': return { ok: true, spoken: spokenSummary(loadState()) };
-      case 'calendar': return { ok: true, events: listEvents(p.days) };
+      case 'calendar': return { ok: true, events: listEvents(p.days, p.from), from: calendarWindow(p.days, p.from, Date.now()).fromKey };
       case 'setupRoutines': return setupRoutines_();
       case 'routines': return { ok: true, routines: loadRoutines() };
       case 'debugDeleteEvent': return debugDeleteEvent_(p.id);
