@@ -84,14 +84,30 @@ function resetPageScroll() {
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { return; }   // keyboard still open
   if (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); }
 }
+/* Some iOS 12 home-screen apps come back from sleep or Control Center with the
+   page one status bar shorter than the screen (a light bar at the bottom).
+   Re-setting the viewport tag makes Safari measure the screen again. */
+var tallest = {};   // tallest page height seen, per orientation
+function nudgeViewport() {
+  var m = document.querySelector('meta[name=viewport]');
+  if (!m || typeof window.orientation !== 'number') { return; }   // not a phone or tablet
+  var o = Math.abs(window.orientation) === 90 ? 'land' : 'port', h = window.innerHeight;
+  if (!tallest[o] || h > tallest[o]) { tallest[o] = h; return; }
+  if (h >= tallest[o]) { return; }
+  var c = m.getAttribute('content');
+  m.setAttribute('content', c + ', height=' + tallest[o]);
+  setTimeout(function () { m.setAttribute('content', c); window.scrollTo(0, 0); }, 60);
+}
 function initPageScrollFix() {
-  function later() { setTimeout(resetPageScroll, 250); }
+  function later() { setTimeout(resetPageScroll, 250); setTimeout(nudgeViewport, 400); }
   document.addEventListener('focusout', later, true);
   window.addEventListener('resize', later, false);
   window.addEventListener('orientationchange', later, false);
   document.addEventListener('visibilitychange', later, false);
+  window.addEventListener('pageshow', later, false);
   window.addEventListener('scroll', later, false);
   resetPageScroll();
+  nudgeViewport();   // remember this height
 }
 
 (function boot() {
