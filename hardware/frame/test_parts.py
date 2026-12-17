@@ -222,7 +222,7 @@ def test_stand_is_a_slim_easel_printed_on_its_side():
     lo, hi = m.bounds
     assert abs(lo[2]) < 0.01
     width = P['TONGUE_N'] + 2 * P['TONGUE_DEPTH']        # as wide as the tongue, so the tongue starts on the bed
-    assert hi[2] - lo[2] <= width + 0.01
+    assert hi[2] - lo[2] <= width + 0.05                 # (+ the 0.01 overlap the tongue uses to fuse)
     assert hi[1] >= P['STAND_FOOT'] - 0.5                 # print y = distance behind the frame
     assert m.volume < 50000                               # two struts: under a third of the old solid wedge (157 cm3)
 

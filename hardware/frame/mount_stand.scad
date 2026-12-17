@@ -19,4 +19,4 @@ module stand_world() {
   hull() { on_plate(PLATE_H - STRUT); foot(); }     // main strut from the top of the plate
   hull() { on_plate(0); foot(); }                   // brace from the bottom: makes a stiff triangle
 }
-if (PRINT) translate([0, 0, PLATE_W / 2]) rotate([0, -90, 0]) stand_world(); else multmatrix(W2L) stand_world();
+if (PRINT) translate([0, 0, PLATE_W / 2 + 0.01]) rotate([0, -90, 0]) stand_world(); else multmatrix(W2L) stand_world();
