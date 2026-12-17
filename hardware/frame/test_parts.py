@@ -128,3 +128,72 @@ def test_cover_bumps_land_in_frame_grooves():
     pts = [[bump_x, wall_y - 0.5, z],              # where the bump tip goes: groove, empty
            [cx + 14, wall_y - 0.5, z]]             # past the groove's end: solid wall
     assert solid_at('frame', pts) == [False, True]
+
+
+def test_tongue_fits_slot():
+    side = (P['DT_N'] - P['TONGUE_N']) / 2
+    assert 0.2 <= side <= 0.3
+    assert P['TONGUE_DEPTH'] < P['SLOT_DEPTH']
+    assert P['WEDGE'] > side                        # wedges tight at the top
+
+
+def test_skadis_hooks():
+    assert P['SKADIS_HOLE_W'] - P['PEG_W'] >= 0.4
+    assert P['SHANK_H'] + 3 <= P['SKADIS_HOLE_H']   # shank goes through with room to tilt in
+    reach = P['HOOK_UP'] - P['SKADIS_HOLE_H']       # how far the hook reaches above the slot, behind the board
+    assert reach >= 2
+    assert P['LOCK_LIFT'] < reach                   # the lower peg stops it lifting off
+    x, y, z = sorted(bbox('mount_skadis'))
+    assert z <= 256
+
+
+def as_mounted(name):
+    """The part in its mounted position (PRINT=false), origin at the slot's boss surface:
+    x across, y up, z toward the wall (z = 0 boss surface, plate from 0 to MOUNT_T)."""
+    out = os.path.join(STL, '_' + name + '_mounted.stl')
+    subprocess.run(['openscad', '-o', out, '-D', 'PRINT=false', os.path.join(HERE, name + '.scad')],
+                   check=True, capture_output=True)
+    return trimesh.load(out)
+
+
+def test_skadis_mount_has_two_hooks_40mm_apart_and_a_lock_peg():
+    m = as_mounted('mount_skadis')
+    behind = 3 + P['SKADIS_T'] + 0.6 + 1.5          # inside the uprights, behind the board
+    y_tip = 35 - 7.5 + 0.2 + P["HOOK_UP"] - 1          # near the top of an upright (hook slots centred at y = 35)
+    pts = [[-20, y_tip, behind], [20, y_tip, behind], [0, y_tip, behind],
+           [0, 35 - 19, 3 + 2]]                       # lock peg, one row lower, between the hooks
+    assert list(m.contains(pts)) == [True, True, False, True]
+
+
+def test_keyhole():
+    assert P['KEY_HEAD_D'] >= 9.5 and P['KEY_SLOT_W'] == 4.5 and P['KEY_POCKET'] >= 3
+
+
+def test_stand_stable():
+    import math
+    t = math.radians(P['STAND_LEAN'])
+    # world: origin at the frame's back-bottom edge, x = back, y = up
+    front_face_back = -P['FRAME_D'] * math.cos(t)
+    foot = P['STAND_FOOT']
+    assert foot - front_face_back >= 70
+    com_back = (P['OUT_H_'] / 2) * math.sin(t) + (6 - P['FRAME_D']) * math.cos(t)
+    assert 0 < com_back < foot - 20                  # centre of mass well inside the support
+
+
+def test_keyhole_mount_head_hole_slot_and_pocket():
+    m = as_mounted('mount_keyhole')
+    pts = [[0, 14, 2],      # head hole goes right through
+           [0, 24, 2],      # slot (wall side) the screw shank slides up
+           [3.5, 24, 2],    # beside the slot: solid wall layer the head bears on
+           [3.5, 24, -0.5], # pocket behind it: room for the screw head
+           [15, 24, 2]]     # plate
+    assert list(m.contains(pts)) == [False, False, True, False, True]
+
+
+def test_stand_prints_on_a_flat_base_and_reaches_the_foot():
+    m = mesh('mount_stand')
+    lo, hi = m.bounds
+    assert abs(lo[2]) < 0.01
+    on_bed = m.vertices[m.vertices[:, 2] < 0.01]
+    assert on_bed[:, 1].max() >= P['STAND_FOOT'] - 0.5          # print y = distance behind the frame
+    assert on_bed[:, 1].max() - on_bed[:, 1].min() >= 60

@@ -78,6 +78,28 @@ VENT_AREA = 2 * VENT_N * VENT_W * VENT_L;
 COVER_AREA = COVER_W * COVER_H;
 DEPTH_TOTAL = FRAME_D + BOSS_T;
 
+// --- mounts (all share the same tongue) ---
+TONGUE_L = BOSS_L - STOP_L - 0.5;            // seated against the stop at the top
+TONGUE_DEPTH = SLOT_DEPTH - 0.25;
+TONGUE_N = DT_N - 2 * DT_CLEAR;
+// IKEA Skadis, from community measurements (IKEA publishes no drawing):
+//   slots 5 x 15 mm, 40 mm apart in a row, rows 20 mm apart and offset 20 mm; board 5 mm.
+//   https://3dgo.app/models/printables/206256 , https://makerworld.com/en/models/2881396 ,
+//   https://makerworld.com/en/models/485806-parameterized-ikea-skadis-pegboard
+SKADIS_HOLE_W = 5; SKADIS_HOLE_H = 15; SKADIS_PITCH = 40; SKADIS_ROW = 20; SKADIS_T = 5;
+PEG_W = 4.4;             // 0.6 under the hole width
+SHANK_H = 4.5;
+HOOK_UP = 18;            // hook height from the shank's underside: reaches 3 mm above the slot behind the board
+HOOK_DEPTH = 3;
+LOCK_H = 9;              // straight lower peg (plus a 45 degree underside): lets the mount lift only LOCK_LIFT
+LOCK_LIFT = 1;
+// keyhole for one wall screw
+KEY_HEAD_D = 9.5; KEY_SLOT_W = 4.5; KEY_SLOT_L = 12; KEY_POCKET = 4;
+// desk stand: frame leans back STAND_LEAN degrees (65 degrees from the table)
+STAND_LEAN = 25;
+STAND_FOOT = 75;         // foot distance behind the frame's back-bottom edge
+STAND_HOLE = 13;          // half-diagonal of the diamond lightening hole (45 degree sides: no supports)
+
 if (ECHO_PARAMS) echo(OUT_W = OUT_W, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
   BTN_D = BTN_D, BTN_CAP_D = BTN_CAP_D, BTN_LEN = BTN_LEN, BTN_RECESS = BTN_RECESS,
   BTN_FLANGE_T = BTN_FLANGE_T, BTN_GAP = BTN_GAP, PRELOAD = PRELOAD, SNAP_COUNT = SNAP_COUNT,
@@ -86,4 +108,7 @@ if (ECHO_PARAMS) echo(OUT_W = OUT_W, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP
   COVER_W = COVER_W, COVER_H = COVER_H, BOSS_T = BOSS_T, BUMPER_H = BUMPER_H, VENT_AREA = VENT_AREA,
   COVER_AREA = COVER_AREA, DEPTH_TOTAL = DEPTH_TOTAL, SNAP_SLIT = SNAP_SLIT, DT_N = DT_N, DT_W = DT_W,
   DT_CLEAR = DT_CLEAR, SLOT_DEPTH = SLOT_DEPTH, WEDGE = WEDGE, MOUNT_T = MOUNT_T, BOSS_L = BOSS_L, STOP_L = STOP_L,
-  SLOT_UPPER_Y = SLOT_UPPER_Y, SLOT_LOWER_Y = SLOT_LOWER_Y);
+  SLOT_UPPER_Y = SLOT_UPPER_Y, SLOT_LOWER_Y = SLOT_LOWER_Y, TONGUE_N = TONGUE_N, TONGUE_DEPTH = TONGUE_DEPTH,
+  SKADIS_HOLE_W = SKADIS_HOLE_W, SKADIS_HOLE_H = SKADIS_HOLE_H, SKADIS_T = SKADIS_T, SKADIS_ROW = SKADIS_ROW, SKADIS_PITCH = SKADIS_PITCH, PEG_W = PEG_W,
+  SHANK_H = SHANK_H, HOOK_UP = HOOK_UP, LOCK_H = LOCK_H, LOCK_LIFT = LOCK_LIFT, KEY_HEAD_D = KEY_HEAD_D,
+  KEY_SLOT_W = KEY_SLOT_W, KEY_POCKET = KEY_POCKET, STAND_LEAN = STAND_LEAN, STAND_FOOT = STAND_FOOT, SLOT_LOWER_Y_ = SLOT_LOWER_Y, OUT_H_ = OUT_H);
