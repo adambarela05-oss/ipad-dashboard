@@ -43,8 +43,11 @@ def test_fittest_size():
 
 
 def test_outer_size():
-    assert 214 <= P['OUT_W'] <= 216
-    assert 148 <= P['OUT_H'] <= 151
+    # 5 mm side wall (owner asked for slimmer after the fit test): 200 + 2 * (0.4 + 5)
+    assert 210 <= P['OUT_W'] <= 211.5
+    assert 145 <= P['OUT_H'] <= 146.5
+    # the wall outside each snap groove must stay printable (>= 2 mm)
+    assert P['BORDER'] - P['REBATE'] - (P['SNAP_BUMP'] - P['COVER_CLEAR'] + 0.2) >= 2
 
 
 def close(a, b, tol=0.05):

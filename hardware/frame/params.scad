@@ -21,7 +21,7 @@ PORT_H = 7;       //   and thickness (Z)
 // --- front frame ---
 CLEAR = 0.4;      // gap around the iPad, each side
 LIP = 2;          // front face thickness
-BORDER = 7;       // wall outside the iPad pocket
+BORDER = 5;       // wall outside the iPad pocket (slimmed from 7 after the fit test)
 WIN_W = 162; WIN_H = 122; WIN_R = 2;   // window: the screen only
 WIN_CHAMFER = 1;
 OUT_W = IPAD_W + 2 * (CLEAR + BORDER);
