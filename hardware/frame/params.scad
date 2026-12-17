@@ -55,8 +55,35 @@ NOTCH_Z0 = LIP + 0.3;    // from just behind the front face...
 NOTCH_Z1 = Z_LEDGE;      // ...to the cover
 PLUG_CLEAR = 0.25;
 
+// --- back cover outline and its mount slots ---
+COVER_W = POCKET_W + 2 * REBATE - 2 * COVER_CLEAR;
+COVER_H = POCKET_H + 2 * REBATE - 2 * COVER_CLEAR;
+COVER_R = POCKET_R + REBATE - COVER_CLEAR;
+BOSS_T = 3.5;            // raised pad that holds a slot
+BOSS_W = 60; BOSS_L = 45;
+STOP_L = 6;              // closed end of the slot (top)
+SLOT_DEPTH = 3;          // dovetail depth into the boss
+DT_N = 34;               // dovetail width at the surface; 45 degree flanks
+DT_W = DT_N + 2 * SLOT_DEPTH;
+DT_CLEAR = 0.25;         // tongue vs slot, each side
+WEDGE = 0.3;             // slot narrows by this much per side over the last WEDGE_L: tongue wedges tight
+WEDGE_L = 8;
+SLOT_UPPER_Y = OUT_H * 0.72;   // hanging mounts
+SLOT_LOWER_Y = OUT_H * 0.25;   // the stand
+MOUNT_T = 3;             // mount plate thickness behind the boss
+BUMPER_H = BOSS_T + MOUNT_T;   // pads at the lower corners: frame hangs parallel to the wall
+BUMPER_D = 12;
+VENT_W = 3; VENT_L = 95; VENT_PITCH = 7; VENT_N = 8;   // per side
+VENT_AREA = 2 * VENT_N * VENT_W * VENT_L;
+COVER_AREA = COVER_W * COVER_H;
+DEPTH_TOTAL = FRAME_D + BOSS_T;
+
 if (ECHO_PARAMS) echo(OUT_W = OUT_W, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
   BTN_D = BTN_D, BTN_CAP_D = BTN_CAP_D, BTN_LEN = BTN_LEN, BTN_RECESS = BTN_RECESS,
   BTN_FLANGE_T = BTN_FLANGE_T, BTN_GAP = BTN_GAP, PRELOAD = PRELOAD, SNAP_COUNT = SNAP_COUNT,
   SNAP_BUMP = SNAP_BUMP, IPAD_T = IPAD_T, Z_LEDGE = Z_LEDGE, COVER_T = COVER_T,
-  NOTCH_W = NOTCH_W, NOTCH_Z0 = NOTCH_Z0, NOTCH_Z1 = NOTCH_Z1, PLUG_CLEAR = PLUG_CLEAR, BORDER = BORDER, CLEAR = CLEAR);
+  NOTCH_W = NOTCH_W, NOTCH_Z0 = NOTCH_Z0, NOTCH_Z1 = NOTCH_Z1, PLUG_CLEAR = PLUG_CLEAR, BORDER = BORDER, CLEAR = CLEAR,
+  COVER_W = COVER_W, COVER_H = COVER_H, BOSS_T = BOSS_T, BUMPER_H = BUMPER_H, VENT_AREA = VENT_AREA,
+  COVER_AREA = COVER_AREA, DEPTH_TOTAL = DEPTH_TOTAL, SNAP_SLIT = SNAP_SLIT, DT_N = DT_N, DT_W = DT_W,
+  DT_CLEAR = DT_CLEAR, SLOT_DEPTH = SLOT_DEPTH, WEDGE = WEDGE, MOUNT_T = MOUNT_T, BOSS_L = BOSS_L, STOP_L = STOP_L,
+  SLOT_UPPER_Y = SLOT_UPPER_Y, SLOT_LOWER_Y = SLOT_LOWER_Y);

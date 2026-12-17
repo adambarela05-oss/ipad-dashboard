@@ -76,3 +76,55 @@ def test_plug_fits_notch():
                    (P['NOTCH_Z1'] - P['NOTCH_Z0']) - 2 * P['PLUG_CLEAR'],
                    P['NOTCH_W'] - 2 * P['PLUG_CLEAR'] + 2 * 0.3])     # + friction ribs on both sides
     assert all(close(a, b) for a, b in zip(dims, want)), (dims, want)
+
+
+def test_cover_snaps():
+    assert P['SNAP_COUNT'] == 6
+    assert P['SNAP_BUMP'] >= 0.8
+    assert P['SNAP_SLIT'] > P['SNAP_BUMP']          # room for the finger to flex in
+
+
+def test_cover_holds_ipad():
+    preload = (P['LIP'] + P['IPAD_T']) - P['Z_LEDGE']
+    assert 0.1 <= preload <= 0.3
+
+
+def test_cover_vents():
+    assert P['VENT_AREA'] / P['COVER_AREA'] >= 0.15
+
+
+def test_total_depth():
+    assert 14 <= P['DEPTH_TOTAL'] <= 16
+
+
+def test_cover_size():
+    x, y, z = bbox('cover')
+    assert close(x, P['COVER_W'] + 2 * P['SNAP_BUMP'], 0.1)
+    assert close(y, P['COVER_H'] + 2 * P['SNAP_BUMP'], 0.1)
+    assert close(z, P['COVER_T'] + P['BUMPER_H'], 0.1)
+
+
+def solid_at(name, pts):
+    return list(mesh(name).contains(pts))
+
+
+def test_cover_slots_are_cut_and_undercut():
+    cx, top = P['OUT_W'] / 2, P['COVER_T'] + P['BOSS_T']
+    for y in (P['SLOT_UPPER_Y'], P['SLOT_LOWER_Y']):
+        mid = y - 5
+        pts = [[cx, mid, top - 1],                                   # inside the slot: empty
+               [cx + P['DT_N'] / 2 + 1, mid, top - 2.5],             # under the overhang: empty (dovetail)
+               [cx + P['DT_N'] / 2 + 1, mid, top - 0.3],             # the lip above it: solid
+               [cx, y + 45 / 2 - 2, top - 1]]                        # the stop at the top: solid
+        assert solid_at('cover', pts) == [False, False, True, True]
+
+
+def test_cover_bumps_land_in_frame_grooves():
+    # bottom long side, finger at x = center - IPAD_W/4; its bump sits near the free end (+x)
+    cx = P['OUT_W'] / 2 - 200 / 4
+    wall_y = P['BORDER'] + P['CLEAR'] - 2          # rebate wall, measured from the frame's bottom edge (REBATE = 2)
+    z = P['Z_LEDGE'] + P['COVER_T'] / 2
+    bump_x = cx + 16 / 2 - 2.75
+    pts = [[bump_x, wall_y - 0.5, z],              # where the bump tip goes: groove, empty
+           [cx + 14, wall_y - 0.5, z]]             # past the groove's end: solid wall
+    assert solid_at('frame', pts) == [False, True]
