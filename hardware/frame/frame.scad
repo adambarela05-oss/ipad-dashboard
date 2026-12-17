@@ -17,10 +17,10 @@ module front_frame() {
     rbox(OUT_W, OUT_H, FRAME_D, OUT_R);
     // window, with a chamfer on the front edge
     translate([0, 0, -0.01]) hull() {
-      rbox_at(CX, CY, WIN_W + 2 * WIN_CHAMFER, WIN_H + 2 * WIN_CHAMFER, 0.01, WIN_R + WIN_CHAMFER);
-      translate([0, 0, WIN_CHAMFER]) rbox_at(CX, CY, WIN_W, WIN_H, 0.01, WIN_R);
+      rbox_at(CX - WIN_DX, CY + WIN_DY, WIN_W + 2 * WIN_CHAMFER, WIN_H + 2 * WIN_CHAMFER, 0.01, WIN_R + WIN_CHAMFER);
+      translate([0, 0, WIN_CHAMFER]) rbox_at(CX - WIN_DX, CY + WIN_DY, WIN_W, WIN_H, 0.01, WIN_R);
     }
-    translate([0, 0, -1]) rbox_at(CX, CY, WIN_W, WIN_H, LIP + 2, WIN_R);
+    translate([0, 0, -1]) rbox_at(CX - WIN_DX, CY + WIN_DY, WIN_W, WIN_H, LIP + 2, WIN_R);
     // iPad pocket
     translate([0, 0, LIP]) rbox_at(CX, CY, POCKET_W, POCKET_H, FRAME_D, POCKET_R);
     // rebate for the cover
@@ -28,27 +28,27 @@ module front_frame() {
     // snap grooves in the rebate wall
     for (s = snap_spots()) snap_groove(s);
     // button hole and the recess for its rim
-    translate([BTN_CX, CY, -1]) cylinder(d = BTN_D, h = LIP + 2);
-    translate([BTN_CX, CY, LIP - BTN_RECESS]) cylinder(d = BTN_RECESS_D, h = BTN_RECESS + 0.01);
+    translate([BTN_CX, CY + BTN_DY, -1]) cylinder(d = BTN_D, h = LIP + 2);
+    translate([BTN_CX, CY + BTN_DY, LIP - BTN_RECESS]) cylinder(d = BTN_RECESS_D, h = BTN_RECESS + 0.01);
     // cable notch through the right wall (print -x)
-    translate([CX - POCKET_W / 2 - BORDER - 1, CY - NOTCH_W / 2, NOTCH_Z0]) cube([BORDER + 2, NOTCH_W, NOTCH_Z1 - NOTCH_Z0]);
+    translate([CX - POCKET_W / 2 - BORDER - 1, CY + NOTCH_DY - NOTCH_W / 2, NOTCH_Z0]) cube([BORDER + 2, NOTCH_W, NOTCH_Z1 - NOTCH_Z0]);
   }
 }
 
 // A groove in the rebate wall: 45 degree lead-in on the cover side.
 module snap_groove(s) {
   n = s[2];
-  // the rebate wall is this far in from the outside edge
-  wall_in = BORDER + CLEAR - REBATE;
+  // the rebate wall is this far in from the outside edge (OUT_W already includes CLEAR)
+  wall_in = BORDER - REBATE;
   px = s[0] + (n[0] == 0 ? 0 : -n[0] * wall_in);
   py = s[1] + (n[0] == 0 ? -n[1] * wall_in : 0);
   zc = Z_LEDGE + COVER_T / 2;
   translate([px, py, zc])
     rotate([0, 0, atan2(n[1], n[0])])
-      // extends outward (local +X) by SNAP_BUMP + 0.2, length SNAP_LEN + 2 along local Y
+      // extends outward (local +X) past the bump tip by 0.2, length SNAP_LEN + 2 along local Y
       hull() {
         translate([-0.01, -(SNAP_LEN + 2) / 2, -COVER_T / 2 + 0.3]) cube([0.01, SNAP_LEN + 2, COVER_T - 0.6]);
-        translate([SNAP_BUMP + 0.2 - 0.01, -(SNAP_LEN + 2) / 2, -0.4]) cube([0.01, SNAP_LEN + 2, 0.8]);
+        translate([SNAP_BUMP - COVER_CLEAR + 0.2 - 0.01, -(SNAP_LEN + 2) / 2, -0.4]) cube([0.01, SNAP_LEN + 2, 0.8]);
       }
 }
 

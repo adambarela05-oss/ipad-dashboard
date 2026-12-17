@@ -30,7 +30,7 @@ def bbox(name):
     return tuple(mesh(name).extents)
 
 
-@pytest.mark.parametrize('path', sorted(glob.glob(os.path.join(STL, '*.stl'))))
+@pytest.mark.parametrize('path', sorted(p for p in glob.glob(os.path.join(STL, '*.stl')) if not os.path.basename(p).startswith('_')))
 def test_every_part_is_solid_and_fits_the_p2s(path):
     m = trimesh.load(path)
     assert m.is_watertight, os.path.basename(path) + ' has holes'
@@ -121,13 +121,16 @@ def test_cover_slots_are_cut_and_undercut():
 
 def test_cover_bumps_land_in_frame_grooves():
     # bottom long side, finger at x = center - IPAD_W/4; its bump sits near the free end (+x)
-    cx = P['OUT_W'] / 2 - 200 / 4
-    wall_y = P['BORDER'] + P['CLEAR'] - 2          # rebate wall, measured from the frame's bottom edge (REBATE = 2)
+    cx = P['OUT_W'] / 2 - P['IPAD_W'] / 4
+    wall_y = P['BORDER'] - P['REBATE']             # rebate wall, from the frame's bottom edge (OUT includes CLEAR)
     z = P['Z_LEDGE'] + P['COVER_T'] / 2
-    bump_x = cx + 16 / 2 - 2.75
-    pts = [[bump_x, wall_y - 0.5, z],              # where the bump tip goes: groove, empty
+    bump_x = cx + P['SNAP_LEN'] / 2 - 2.75
+    tip_y = wall_y - (P['SNAP_BUMP'] - P['COVER_CLEAR'])  # how far the bump reaches past the wall
+    pts = [[bump_x, wall_y - 0.3, z],              # groove mouth: empty
+           [bump_x, tip_y - 0.1, z],               # just past the bump tip: still groove, so the tip never bottoms
+           [bump_x, wall_y + 0.1, z],              # inside the rebate: empty (cover side)
            [cx + 14, wall_y - 0.5, z]]             # past the groove's end: solid wall
-    assert solid_at('frame', pts) == [False, True]
+    assert solid_at('frame', pts) == [False, False, False, True]
 
 
 def test_tongue_fits_slot():
@@ -176,6 +179,11 @@ def test_stand_stable():
     front_face_back = -P['FRAME_D'] * math.cos(t)
     foot = P['STAND_FOOT']
     assert foot - front_face_back >= 70
+    # a push straight into the top edge of the screen must not tip it back (500 g framed iPad)
+    weight = 0.5 * 9.81
+    top = P['OUT_H_'] * math.cos(t)
+    com = (P['OUT_H_'] / 2) * math.sin(t)
+    assert weight * (foot - com) / top >= 3.0      # newtons; a firm tap is about 1 N
     com_back = (P['OUT_H_'] / 2) * math.sin(t) + (6 - P['FRAME_D']) * math.cos(t)
     assert 0 < com_back < foot - 20                  # centre of mass well inside the support
 
@@ -209,3 +217,56 @@ def test_button_and_notch_are_on_the_right_seen_from_the_front():
     assert list(m.contains(pts)) == [False, True, False, True]
     f = mesh('fittest')                                  # the fit test is the button end
     assert not f.contains([[P['BTN_X'] + P['BORDER'] + P['CLEAR'], cy, 1]])[0]
+
+
+def render_with(name, defines):
+    """Render a part with -D overrides; returns the mesh."""
+    out = os.path.join(STL, '_' + name + '_variant.stl')
+    cmd = ['openscad', '-o', out]
+    for k, v in defines.items():
+        cmd += ['-D', '%s=%s' % (k, v)]
+    subprocess.run(cmd + [os.path.join(HERE, name + '.scad')], check=True, capture_output=True)
+    return trimesh.load(out)
+
+
+def test_window_button_and_notch_positions_are_parameters():
+    # offsets are as seen from the front: + is right / up. Front right = print -x.
+    m = render_with('frame', {'WIN_DX': 3, 'WIN_DY': 2, 'BTN_DY': 4, 'NOTCH_DY': -5})
+    cx, cy = P['OUT_W'] / 2, P['OUT_H'] / 2
+    edge_r = cx - P['WIN_W'] / 2 - 3             # window's right edge as seen from the front, moved 3 right
+    bx = cx - P['IPAD_W'] / 2 + P['BTN_X']
+    z_notch = (P['NOTCH_Z0'] + P['NOTCH_Z1']) / 2
+    pts = [[edge_r + 0.5, cy + 2, 1],              # just inside the moved window: empty
+           [edge_r + 6, cy, 1],                    # further into the window: empty
+           [cx + P['WIN_W'] / 2 - 3 + 0.5, cy, 1], # left side moved 3 right: now frame
+           [bx, cy + 4, 1],                        # button hole moved up 4
+           [bx, cy - 4, 1],                        # old spot below: solid
+           [P['BORDER'] / 2, cy - 5, z_notch],     # notch moved down 5
+           [P['BORDER'] / 2, cy + 5, z_notch]]     # its old upper half: solid
+    assert list(m.contains(pts)) == [False, False, True, False, True, False, True]
+
+
+def test_skadis_mount_fits_round_ended_holes():
+    """Mounted pose against a board with real (round-ended) slots: no overlap at all."""
+    check = os.path.join(STL, '_skadis_check.scad')
+    with open(check, 'w') as f:
+        f.write("""use <../mount_skadis.scad>
+include <../params.scad>
+HOOK_Y = 35;
+module board() difference() {
+  translate([-60, -20, MOUNT_T]) cube([120, 90, SKADIS_T]);
+  for (x = [-60:SKADIS_PITCH:60], j = [-1:1])
+    translate([x + (j % 2 == 0 ? 0 : SKADIS_PITCH / 2), HOOK_Y + j * SKADIS_ROW, MOUNT_T - 1])
+      hull() for (s = [-1, 1]) translate([0, s * (SKADIS_HOLE_H - SKADIS_HOLE_W) / 2, 0])
+        cylinder(d = SKADIS_HOLE_W, h = SKADIS_T + 2, $fn = 48);
+}
+// the mount rests on its hooks: drop it until the hooks touch the slot bottoms
+intersection() { translate([0, -REST_DROP, 0]) skadis_mount(); board(); }
+""")
+    rest = P['HOOK_SEAT']
+    out = os.path.join(STL, '_skadis_check.stl')
+    if os.path.exists(out):
+        os.remove(out)
+    r = subprocess.run(['openscad', '-o', out, '-D', 'REST_DROP=%s' % rest, check], capture_output=True, text=True)
+    if 'empty' not in (r.stdout + r.stderr).lower():   # only the plate touching the board face is allowed
+        assert abs(trimesh.load(out).volume) < 0.01

@@ -27,7 +27,7 @@ Made for a **Bambu Lab P2S** (every part fits the 256 mm plate). All parts are P
 ## 1. Print the fit test (about an hour)
 
 1. Open **Bambu Studio**.
-2. Click **File → Import → Import 3MF/STL/STEP/SVG/OBJ…** and pick `fittest.stl`.
+2. Click **File → Import → Import 3MF/STL/STEP/SVG/OBJ…** and pick `fittest.stl` and `button.stl`.
    It lands face-down, ready to print. Don't click **Auto orient**.
 3. Top left, under **Printer**, pick **Bambu Lab P2S 0.4 nozzle**. Under **Filament**, pick your PLA.
 4. On the left, click the **Process** tab:
@@ -44,15 +44,16 @@ Lay the fit test face-down and drop the iPad's button end into it. Check:
 - The iPad's corner fits snugly without forcing.
 - The window edge doesn't cover any of the screen.
 - The round hole sits over the Home button.
+- Put the button in the hole (rim toward the iPad) and press it: the iPad should react. If it doesn't, tell Claude.
 - The notch lines up with the charging port.
 
-Too tight, too loose, or off? Tell Claude what you see. Every size is one number in `params.scad`.
+Too tight, too loose, or off? Tell Claude what you see. Every size and position is one number in `params.scad`.
 
 ## 3. Print the rest
 
 Same settings as the fit test, and don't rotate anything: each file is already in its print position.
 
-- **Plate 1:** `frame.stl`, plus `button.stl` and `notch_plug.stl` beside it (same color as the frame).
+- **Plate 1:** `frame.stl`, plus `notch_plug.stl` beside it (same color as the frame). Reuse the button from the fit test.
 - **Plate 2:** `cover.stl`.
 - **Plate 3:** the mount(s) you want. The Skådis mount prints standing up; that's on purpose.
 
@@ -74,8 +75,8 @@ To take the cover off, put a coin in the notch at the bottom edge and twist.
 ## Hang it
 
 - **Skådis:** tilt the bottom of the frame out, put both hooks into two holes in one row, let it drop, then swing the bottom in. The small peg goes into the hole below and stops it lifting off.
-- **Wall screw:** drive a pan-head screw (head up to 9 mm) into a wall anchor, leaving 4–5 mm sticking out. Put the head through the round hole, then let the frame drop.
-- **Desk:** slide the stand into the bottom slot. The frame leans back 25°.
+- **Wall screw:** drive a pan-head screw (head up to 9 mm across) into a wall anchor. Leave a 2.5–3 mm gap under the head, with the top of the head no more than 5.5 mm from the wall. Put the head through the round hole, then let the frame drop.
+- **Desk:** slide the stand into the bottom slot. The frame leans back 25°. On a slick desk, stick two small rubber feet under the stand so it doesn't slide when you tap the screen.
 
 ![on Skådis](renders/skadis.png) ![stand](renders/stand-back.png)
 

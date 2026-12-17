@@ -18,7 +18,9 @@ module stand_world() {
       multmatrix(L2W) plate();
       translate([-PLATE_W / 2, FRONT, 0]) cube([PLATE_W, STAND_FOOT - FRONT, 0.01]);
     }
-    translate([0, 36, 20]) rotate([45, 0, 0]) cube([PLATE_W + 2, STAND_HOLE * sqrt(2), STAND_HOLE * sqrt(2)], center = true);
+    // lightening holes: diamonds, so their roofs are 45 degrees (no supports)
+    for (h = [[36, 20, STAND_HOLE], [68, 13, 9]])
+      translate([0, h[0], h[1]]) rotate([45, 0, 0]) cube([PLATE_W + 2, h[2] * sqrt(2), h[2] * sqrt(2)], center = true);
   }
 }
 if (PRINT) stand_world(); else multmatrix(W2L) stand_world();

@@ -11,6 +11,10 @@ IPAD_T = 7.5;     // thickness
 IPAD_R = 10;      // corner radius (fit test checks it)
 SCREEN_W = 160.5; SCREEN_H = 120.6;   // active area, centered
 BTN_X = 10;       // Home button center, in from the right edge
+// Fit-test corrections, all as seen from the front (+ = right / up). Leave at 0 unless the fit test is off.
+WIN_DX = 0; WIN_DY = 0;   // window offset
+BTN_DY = 0;               // button hole offset
+NOTCH_DY = 0;             // cable notch offset
 PORT_W = 12;      // right-angle Lightning plug: height (Y)
 PORT_H = 7;       //   and thickness (Z)
 
@@ -91,16 +95,17 @@ PEG_W = 4.4;             // 0.6 under the hole width
 SHANK_H = 4.5;
 HOOK_UP = 18;            // hook height from the shank's underside: reaches 3 mm above the slot behind the board
 HOOK_DEPTH = 3;
-LOCK_H = 9;              // straight lower peg (plus a 45 degree underside): lets the mount lift only LOCK_LIFT
+LOCK_H = 7;              // straight lower peg (plus a 45 degree underside): lets the mount lift only LOCK_LIFT
 LOCK_LIFT = 1;
+HOOK_SEAT = 0.2;         // the shank's low point sits this far above the slot's bottom when modelled
 // keyhole for one wall screw
 KEY_HEAD_D = 9.5; KEY_SLOT_W = 4.5; KEY_SLOT_L = 12; KEY_POCKET = 4;
 // desk stand: frame leans back STAND_LEAN degrees (65 degrees from the table)
 STAND_LEAN = 25;
-STAND_FOOT = 75;         // foot distance behind the frame's back-bottom edge
+STAND_FOOT = 120;        // foot distance behind the frame's back-bottom edge
 STAND_HOLE = 13;          // half-diagonal of the diamond lightening hole (45 degree sides: no supports)
 
-if (ECHO_PARAMS) echo(OUT_W = OUT_W, IPAD_W = IPAD_W, BTN_X = BTN_X, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
+if (ECHO_PARAMS) echo(OUT_W = OUT_W, REBATE = REBATE, COVER_CLEAR = COVER_CLEAR, SNAP_LEN = SNAP_LEN, WIN_W = WIN_W, HOOK_SEAT = HOOK_SEAT, IPAD_W = IPAD_W, BTN_X = BTN_X, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
   BTN_D = BTN_D, BTN_CAP_D = BTN_CAP_D, BTN_LEN = BTN_LEN, BTN_RECESS = BTN_RECESS,
   BTN_FLANGE_T = BTN_FLANGE_T, BTN_GAP = BTN_GAP, PRELOAD = PRELOAD, SNAP_COUNT = SNAP_COUNT,
   SNAP_BUMP = SNAP_BUMP, IPAD_T = IPAD_T, Z_LEDGE = Z_LEDGE, COVER_T = COVER_T,
