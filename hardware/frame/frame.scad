@@ -3,7 +3,7 @@ include <params.scad>
 use <lib.scad>
 
 CX = OUT_W / 2; CY = OUT_H / 2;
-BTN_CX = CX + IPAD_W / 2 - BTN_X;
+BTN_CX = CX - IPAD_W / 2 + BTN_X;   // print -x = the viewer's right (the frame prints face-down)
 
 // Positions of the snap grooves: [x, y, side] where side is the wall's outward normal.
 function snap_spots() = [
@@ -30,8 +30,8 @@ module front_frame() {
     // button hole and the recess for its rim
     translate([BTN_CX, CY, -1]) cylinder(d = BTN_D, h = LIP + 2);
     translate([BTN_CX, CY, LIP - BTN_RECESS]) cylinder(d = BTN_RECESS_D, h = BTN_RECESS + 0.01);
-    // cable notch through the right wall
-    translate([CX + POCKET_W / 2 - 1, CY - NOTCH_W / 2, NOTCH_Z0]) cube([BORDER + 2, NOTCH_W, NOTCH_Z1 - NOTCH_Z0]);
+    // cable notch through the right wall (print -x)
+    translate([CX - POCKET_W / 2 - BORDER - 1, CY - NOTCH_W / 2, NOTCH_Z0]) cube([BORDER + 2, NOTCH_W, NOTCH_Z1 - NOTCH_Z0]);
   }
 }
 

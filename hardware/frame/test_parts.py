@@ -197,3 +197,15 @@ def test_stand_prints_on_a_flat_base_and_reaches_the_foot():
     on_bed = m.vertices[m.vertices[:, 2] < 0.01]
     assert on_bed[:, 1].max() >= P['STAND_FOOT'] - 0.5          # print y = distance behind the frame
     assert on_bed[:, 1].max() - on_bed[:, 1].min() >= 60
+
+
+def test_button_and_notch_are_on_the_right_seen_from_the_front():
+    # The frame prints face-down (z = 0 is the front), so the viewer's right is print -x.
+    m, cx, cy = mesh('frame'), P['OUT_W'] / 2, P['OUT_H'] / 2
+    bx = P['IPAD_W'] / 2 - P['BTN_X']
+    wall = P['OUT_W'] / 2 - P['BORDER'] / 2
+    z_notch = (P['NOTCH_Z0'] + P['NOTCH_Z1']) / 2
+    pts = [[cx - bx, cy, 1], [cx + bx, cy, 1], [cx - wall, cy, z_notch], [cx + wall, cy, z_notch]]
+    assert list(m.contains(pts)) == [False, True, False, True]
+    f = mesh('fittest')                                  # the fit test is the button end
+    assert not f.contains([[P['BTN_X'] + P['BORDER'] + P['CLEAR'], cy, 1]])[0]

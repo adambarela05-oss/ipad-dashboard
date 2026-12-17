@@ -100,7 +100,7 @@ STAND_LEAN = 25;
 STAND_FOOT = 75;         // foot distance behind the frame's back-bottom edge
 STAND_HOLE = 13;          // half-diagonal of the diamond lightening hole (45 degree sides: no supports)
 
-if (ECHO_PARAMS) echo(OUT_W = OUT_W, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
+if (ECHO_PARAMS) echo(OUT_W = OUT_W, IPAD_W = IPAD_W, BTN_X = BTN_X, OUT_H = OUT_H, FRAME_D = FRAME_D, LIP = LIP,
   BTN_D = BTN_D, BTN_CAP_D = BTN_CAP_D, BTN_LEN = BTN_LEN, BTN_RECESS = BTN_RECESS,
   BTN_FLANGE_T = BTN_FLANGE_T, BTN_GAP = BTN_GAP, PRELOAD = PRELOAD, SNAP_COUNT = SNAP_COUNT,
   SNAP_BUMP = SNAP_BUMP, IPAD_T = IPAD_T, Z_LEDGE = Z_LEDGE, COVER_T = COVER_T,
