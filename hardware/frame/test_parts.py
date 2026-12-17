@@ -75,10 +75,26 @@ def test_button_fits_hole():
 
 def test_plug_fits_notch():
     dims = sorted(bbox('notch_plug'))
+    h = (P['NOTCH_Z1'] - P['NOTCH_Z0']) - 2 * P['PLUG_CLEAR']
+    w = P['NOTCH_W'] - 2 * P['PLUG_CLEAR']
     want = sorted([P['BORDER'],                                        # through the wall, flush outside
-                   (P['NOTCH_Z1'] - P['NOTCH_Z0']) - 2 * P['PLUG_CLEAR'],
-                   P['NOTCH_W'] - 2 * P['PLUG_CLEAR'] + 2 * 0.3])     # + friction ribs on both sides
+                   h + 2 * 0.3,                                        # + friction ribs on the flat faces
+                   w])
     assert all(close(a, b) for a, b in zip(dims, want)), (dims, want)
+    # rounded ends (printed standing on its outside face): a corner of the old box is empty
+    plug = mesh('notch_plug')
+    assert not plug.contains([[w / 2 - 0.4, h / 2 - 0.4, 1]])[0]
+    assert plug.contains([[0, 0, 1]])[0]
+
+
+def test_notch_is_rounded():
+    m, cy = mesh('frame'), P['OUT_H'] / 2
+    z0, z1 = P['NOTCH_Z0'], P['NOTCH_Z1']
+    x = P['BORDER'] / 2
+    pts = [[x, cy, (z0 + z1) / 2],                                  # middle: open
+           [x, cy + P['NOTCH_W'] / 2 - 0.5, z0 + 0.5],              # old square corner: now solid
+           [x, cy + P['NOTCH_W'] / 2 - 0.5, (z0 + z1) / 2]]         # end of the slot at mid-height: open
+    assert list(m.contains(pts)) == [False, True, False]
 
 
 def test_cover_snaps():

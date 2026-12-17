@@ -31,7 +31,10 @@ module front_frame() {
     translate([BTN_CX, CY + BTN_DY, -1]) cylinder(d = BTN_D, h = LIP + 2);
     translate([BTN_CX, CY + BTN_DY, LIP - BTN_RECESS]) cylinder(d = BTN_RECESS_D, h = BTN_RECESS + 0.01);
     // cable notch through the right wall (print -x)
-    translate([CX - POCKET_W / 2 - BORDER - 1, CY + NOTCH_DY - NOTCH_W / 2, NOTCH_Z0]) cube([BORDER + 2, NOTCH_W, NOTCH_Z1 - NOTCH_Z0]);
+    // rounded ends, the same pill shape as the charging port
+    translate([CX - POCKET_W / 2 - BORDER - 1, CY + NOTCH_DY, (NOTCH_Z0 + NOTCH_Z1) / 2]) rotate([0, 90, 0])
+      hull() for (s = [-1, 1]) translate([0, s * (NOTCH_W - (NOTCH_Z1 - NOTCH_Z0)) / 2, 0])
+        cylinder(d = NOTCH_Z1 - NOTCH_Z0, h = BORDER + 2, $fn = 48);
   }
 }
 

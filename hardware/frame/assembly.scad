@@ -17,7 +17,9 @@ module framed() {
   color(FRAME_C) import("stl/frame.stl");
   ipad();
   color(FRAME_C) translate([CX - IPAD_W / 2 + BTN_X, CY, BTN_LEN]) mirror([0, 0, 1]) import("stl/button.stl");
-  color(FRAME_C) translate([0, CY - NOTCH_W / 2 + PLUG_CLEAR, NOTCH_Z0 + PLUG_CLEAR]) import("stl/notch_plug.stl");
+  // plug: its z (through the wall) -> frame x, its x -> frame y, its y -> frame z
+  color(FRAME_C) multmatrix([[0, 0, 1, 0], [1, 0, 0, CY + NOTCH_DY], [0, 1, 0, (NOTCH_Z0 + NOTCH_Z1) / 2], [0, 0, 0, 1]])
+    import("stl/notch_plug.stl");
   color([0.85, 0.85, 0.82]) translate([0, 0, Z_LEDGE]) import("stl/cover.stl");
 }
 // a mount's own coordinates: origin on the boss surface at the boss's bottom edge, z toward the wall
