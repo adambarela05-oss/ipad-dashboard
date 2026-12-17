@@ -57,7 +57,7 @@ Same settings as the fit test, and don't rotate anything: each file is already i
 - **Plate 2:** `cover.stl`.
 
 **Optional textured outside:** before slicing the frame, on the left click the **Process** tab, then **Others → Fuzzy skin**, and pick **Contour**. That roughens only the outside edge; the inside and the clip grooves stay smooth. The front face already gets a texture from the textured plate.
-- **Plate 3:** the mount(s) you want. The Skådis mount prints standing up; that's on purpose.
+- **Plate 3:** the mount(s) you want. The Skådis mount prints standing up and the desk stand prints on its side; that's on purpose.
 
 Test the Skådis mount on your board before you rely on it. The hole sizes came from other Skådis owners, not from IKEA.
 

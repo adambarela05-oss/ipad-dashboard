@@ -217,13 +217,14 @@ def test_keyhole_mount_head_hole_slot_and_pocket():
     assert list(m.contains(pts)) == [False, False, True, False, True]
 
 
-def test_stand_prints_on_a_flat_base_and_reaches_the_foot():
+def test_stand_is_a_slim_easel_printed_on_its_side():
     m = mesh('mount_stand')
     lo, hi = m.bounds
     assert abs(lo[2]) < 0.01
-    on_bed = m.vertices[m.vertices[:, 2] < 0.01]
-    assert on_bed[:, 1].max() >= P['STAND_FOOT'] - 0.5          # print y = distance behind the frame
-    assert on_bed[:, 1].max() - on_bed[:, 1].min() >= 60
+    width = P['TONGUE_N'] + 2 * P['TONGUE_DEPTH']        # as wide as the tongue, so the tongue starts on the bed
+    assert hi[2] - lo[2] <= width + 0.01
+    assert hi[1] >= P['STAND_FOOT'] - 0.5                 # print y = distance behind the frame
+    assert m.volume < 50000                               # two struts: under a third of the old solid wedge (157 cm3)
 
 
 def test_button_and_notch_are_on_the_right_seen_from_the_front():
