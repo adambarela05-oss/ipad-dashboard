@@ -24,12 +24,13 @@ function renderWeather() {
   if (!d) { return; }
   $('wxIcon').textContent = wxEmoji(d.desc, d.isDay);
   $('wxTemp').textContent = d.temp + '°';
-  $('wxDesc').textContent = d.desc + (d.pop >= 20 ? ', ' + d.pop + '% chance of rain' : '');
+  $('wxDesc').textContent = d.desc + (d.pop >= 20 ? ', ' + d.pop + '%' : '');
   var hi = d.hiLabel + ' ' + d.hi + '°', lo = d.loLabel + ' ' + d.lo + '°';
   $('wxHiLo').textContent = d.hiLabel === 'High' ? hi + ', ' + lo : lo + ', ' + hi;
   var stale = Date.now() - d.ts > 2 * 60 * 60 * 1000;
   $('wxUpd').textContent = stale ? 'Weather offline' : '';
   updateArtClock(new Date());
+  if (Scene.ctx) { SkyWx.update(new Date()); }
 }
 
 function getPointsUrls(cb) {

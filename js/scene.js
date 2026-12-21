@@ -121,7 +121,8 @@ var Scene = {
       Scene.outside = outside; Scene.minute = m;
       clearTimeout(Scene.fade);
       el.style.opacity = 0;
-      Scene.fade = setTimeout(function () { Scene.draw_(new Date()); el.style.opacity = 1; }, 700);
+      $('skywx').style.opacity = 0;
+      Scene.fade = setTimeout(function () { Scene.draw_(new Date()); SkyWx.update(new Date()); el.style.opacity = 1; $('skywx').style.opacity = 1; }, 700);
       return;
     }
     if (m === Scene.minute) { return; }

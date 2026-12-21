@@ -20,6 +20,7 @@ function tick() {
 
   Sky.update(now);
   Buddy.update(now);
+  SkyWx.update(now);
   Sync.renderStatus();
   Board.onTick(now);
   if (MonthView.isOpen) { MonthView.tick(now); }

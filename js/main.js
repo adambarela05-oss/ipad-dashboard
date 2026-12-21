@@ -36,7 +36,7 @@ function initIdle() {
   document.addEventListener('click', function (e) {
     if (Date.now() < idle.ignoreClicksUntil) { e.stopPropagation(); e.preventDefault(); }
   }, true);
-  $('artBtn').addEventListener('click', function () { setTimeout(enterArt, 50); }, false);
+  $('artBtn').addEventListener('click', function () { setTimeout(function () { enterArt(true); }, 50); }, false);
   resetIdle();
 }
 
@@ -44,7 +44,7 @@ function initVisibility() {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { stopTick(); return; }
     startTick();
-    if (!PHONE && Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
+    if (Date.now() - weather.lastOk > CONFIG.WEATHER_REFRESH_MS) { loadWeather(); }
     loadEvents();
     Sync.syncNow();
     if (!PHONE) { resetIdle(); }
@@ -127,7 +127,8 @@ function initPageScrollFix() {
   if (!PHONE) { renderWeather(); Brightness.init(); }
   Scene.init(); Buddy.init();
   startTick();
-  if (!PHONE) { loadWeather(); initIdle(); }
+  loadWeather();
+  if (!PHONE) { initIdle(); }
   initVisibility();
 
   Sync.syncNow();

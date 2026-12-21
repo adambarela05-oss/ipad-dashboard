@@ -234,6 +234,43 @@ html.sky-dark:not(.phone) .card { background: rgba(255,255,255,0.10); }
 html.sky-dark:not(.phone) #todo .card { background: var(--card); }
 html:not(.phone) #todoLabel { padding: 6px 12px; border-radius: 14px; background: var(--card); color: var(--ink); }
 html:not(.phone) #foot { left: 14px; right: 14px; bottom: 8px; padding: 0 14px; border-radius: 22px; background: var(--card); color: var(--ink2); }
+/* ---------- Weather in the window ---------- */
+#skywx { position: fixed; z-index: 0; overflow: hidden; pointer-events: none; left: 57.03%; top: 2.34%; width: 17.97%; height: 13.02%;
+  border-radius: 54px 54px 0 0 / 40px 40px 0 0; }
+html:not(.phone) #side { max-width: 214px; }
+#skywx.out { left: 0; top: 0; width: 100%; height: 86%; border-radius: 0; }
+.wxL { position: absolute; top: 0; left: 0; right: 0; bottom: 0; image-rendering: pixelated; }
+.wxGrey { background: rgba(142,156,176,.42); } .night .wxGrey { background: rgba(38,34,70,.5); }
+.k-rain .wxGrey, .k-storm .wxGrey { background: rgba(96,112,138,.58); } .night.k-rain .wxGrey, .night.k-storm .wxGrey { background: rgba(26,24,54,.62); }
+.wxCloud { right: -400px; background-repeat: repeat-x; background-size: 400px 88px; -webkit-animation: wxDrift 70s linear infinite; animation: wxDrift 70s linear infinite; }
+.wxCloud.slow { -webkit-animation-duration: 110s; animation-duration: 110s; opacity: .92; }
+.wxCloud.low { top: 26px; }
+.out .wxCloud { opacity: .7; } .out .wxGrey { opacity: .6; }
+.k-rain .wxCloud, .k-storm .wxCloud { opacity: .8; }
+.windy .wxCloud { -webkit-animation-duration: 22s; animation-duration: 22s; }
+@-webkit-keyframes wxDrift { from { -webkit-transform: translate3d(-400px,0,0); } to { -webkit-transform: translate3d(0,0,0); } }
+@keyframes wxDrift { from { transform: translate3d(-400px,0,0); } to { transform: translate3d(0,0,0); } }
+.wxCloud { left: 0; }
+.wxRain, .wxSnow { top: -128px; background-size: 128px 128px; }
+.wxRain { -webkit-animation: wxFall .7s linear infinite; animation: wxFall .7s linear infinite; }
+.k-storm .wxRain { -webkit-animation-duration: .5s; animation-duration: .5s; }
+.wxSnow { -webkit-animation: wxFall 8s linear infinite; animation: wxFall 8s linear infinite; }
+.wxSnow.far { left: -37px; opacity: .6; -webkit-animation-duration: 13s; animation-duration: 13s; }
+@-webkit-keyframes wxFall { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(0,128px,0); } }
+@keyframes wxFall { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,128px,0); } }
+.wxDust { left: -256px; background-size: 256px 128px; opacity: .8; -webkit-animation: wxBlow 3.5s linear infinite; animation: wxBlow 3.5s linear infinite; }
+@-webkit-keyframes wxBlow { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(256px,0,0); } }
+@keyframes wxBlow { from { transform: translate3d(0,0,0); } to { transform: translate3d(256px,0,0); } }
+.wxFog { background: -webkit-linear-gradient(top, rgba(232,228,222,.25), rgba(232,228,222,.85)); background: linear-gradient(to bottom, rgba(232,228,222,.25), rgba(232,228,222,.85));
+  -webkit-animation: wxBreathe 9s ease-in-out infinite alternate; animation: wxBreathe 9s ease-in-out infinite alternate; }
+.night .wxFog { background: rgba(120,112,160,.45); }
+@-webkit-keyframes wxBreathe { from { opacity: .55; } to { opacity: 1; } }
+@keyframes wxBreathe { from { opacity: .55; } to { opacity: 1; } }
+/* lightning: one soft glow about every 14 seconds, never a hard flash */
+.wxFlash { background: #E9E4FF; opacity: 0; -webkit-animation: wxGlow 14s ease-in-out infinite; animation: wxGlow 14s ease-in-out infinite; }
+@-webkit-keyframes wxGlow { 0%, 90%, 100% { opacity: 0; } 94% { opacity: .5; } }
+@keyframes wxGlow { 0%, 90%, 100% { opacity: 0; } 94% { opacity: .5; } }
+.wxBar { left: 50%; right: auto; width: 4px; margin-left: -2px; background: #FFFDF8; } .night .wxBar { background: #7C70A8; }
 /* ---------- Buddy ---------- */
 #buddy { position: fixed; left: 0; right: 0; bottom: 56px; height: 112px; z-index: 2; pointer-events: none; }
 #buddyTap { position: absolute; left: 40px; bottom: 0; border: 0; padding: 0; background: transparent; outline: 0; -webkit-appearance: none; pointer-events: auto; }
@@ -357,7 +394,7 @@ html.sky-light #monthGrid .mCell { background: #FFFFFF; box-shadow: inset 0 0 0 
 html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 0 0 0 3px var(--done); }
 
 /* Art mode */
-#art { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; background: #000; display: none; opacity: 0;
+#art { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; overflow: hidden; background: #000; display: none; opacity: 0;
   -webkit-transition: opacity 1.6s ease; transition: opacity 1.6s ease; cursor: pointer; }
 #art.on { opacity: 1; }
 .artImg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
@@ -410,6 +447,11 @@ html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 
 /* ---------- Phone view: Next up, focus, bands, Today, To do, + ---------- */
 html.phone body { overflow: auto; }
 html.phone #scene { position: absolute; height: 160px; }
+html.phone #skywx { position: absolute; left: 65.82%; top: 18px; width: 27.55%; height: 68px; border-radius: 0; }
+html.phone #skywx.out { left: 0; top: 0; width: 100%; height: 132px; }
+html.phone .wxCloud { background-size: 200px 44px; right: -200px; -webkit-animation-name: wxDriftS; animation-name: wxDriftS; } html.phone .wxCloud.low { top: 14px; }
+@-webkit-keyframes wxDriftS { from { -webkit-transform: translate3d(-200px,0,0); } to { -webkit-transform: translate3d(0,0,0); } }
+@keyframes wxDriftS { from { transform: translate3d(-200px,0,0); } to { transform: translate3d(0,0,0); } }
 html.phone #buddy { position: absolute; top: 0; bottom: auto; height: 160px; overflow: hidden; }
 html.phone #buddyTap { left: 18px; bottom: 8px; }
 html.phone #buddySay { left: 108px; bottom: 14px; max-width: 240px; font-size: 17px; padding: 8px 14px; background: var(--sheet); }
@@ -468,6 +510,7 @@ html.phone #setup h1 { font-size: 28px; }
 <div id="skyB" class="sky" style="opacity:0"></div>
 
 <canvas id="scene" width="512" height="384"></canvas>
+<div id="skywx"></div>
 
 <div id="app">
   <div id="header" class="row top-y between">
@@ -611,6 +654,7 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="js/sky.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/weather.js"></script>
+<script src="js/skywx.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/week.js"></script>
 <script src="js/transition.js"></script>
