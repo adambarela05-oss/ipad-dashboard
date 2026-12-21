@@ -205,6 +205,15 @@ function nextArtItem() {
   return pool[0];
 }
 
+/* How far to zoom a picture so it fills the screen. Very wide or tall ones
+   stop at ART_MAX_ZOOM so no more than about a third is ever cut off. */
+var ART_MAX_ZOOM = 1.5;
+function artZoom(w, h, sw, sh) {
+  if (!w || !h || !sw || !sh) { return 1; }
+  var a = w / h, s = sw / sh;
+  return Math.min(ART_MAX_ZOOM, Math.max(a / s, s / a));
+}
+
 function showNextArt(attempt) {
   attempt = attempt || 0;
   if (!art.active || art.nightOnly) { return; }
@@ -213,6 +222,8 @@ function showNextArt(attempt) {
   back.onload = function () {
     back.onload = back.onerror = null;
     if (!art.active || art.nightOnly) { return; }
+    var z = 'scale(' + artZoom(back.naturalWidth, back.naturalHeight, window.innerWidth, window.innerHeight).toFixed(3) + ')';
+    back.style.webkitTransform = z; back.style.transform = z;
     back.className = 'artImg show';
     art.layers[art.front].className = 'artImg';
     art.front = 1 - art.front;
