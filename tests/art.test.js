@@ -14,6 +14,10 @@ test('NASA keeps space photos and drops people, hardware and drawings', function
   ok(!isSpacePhoto({ nasa_id: 'GSFC_1', title: 'Engineers clean mirror' }));
   ok(!isSpacePhoto({ nasa_id: 'PIA1', title: 'Black Hole (Artist Concept)' }));
 });
+test('the Art mode button shows pictures at night, the idle screensaver only the clock', function () {
+  eq(clockOnly(true, 'clock', 0, 5e6), true); eq(clockOnly(true, 'clock', 5e6, 5e6 + 60000), false);
+  eq(clockOnly(true, 'clock', 5e6, 5e6 + ART_ASKED_MS), true); eq(clockOnly(false, 'clock', 0, 5e6), false); eq(clockOnly(true, 'art', 0, 5e6), false);
+});
 test('Art Mode dims, but never brightens a darker setting', function () {
   eq(artOpacity(0, false, 45), 0); eq(artOpacity(0, true, 45), 0.5); eq(artOpacity(0.8, true, 45), 0.8); eq(artOpacity(1, true, 45), 1);
 });

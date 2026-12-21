@@ -226,13 +226,13 @@ function showNextArt(attempt) {
   back.onerror = function () {
     back.onload = back.onerror = null;
     art.bad[item.url] = true;
-    if (attempt < 6) { setTimeout(function () { showNextArt(attempt + 1); }, 400); }
+    if (attempt < 20) { setTimeout(function () { showNextArt(attempt + 1); }, 400); }
   };
   back.src = item.url;
 }
 
 function artStep() {
-  var wantNightOnly = isNight(new Date()) && CONFIG.NIGHT_ART_MODE === 'clock';
+  var wantNightOnly = clockOnly(isNight(new Date()), CONFIG.NIGHT_ART_MODE, art.askedAt, Date.now());
   if (wantNightOnly !== art.nightOnly) { art.nightOnly = wantNightOnly; if (wantNightOnly) { clearArtImages(); } }
   $('art').classList.toggle('nightOnly', art.nightOnly);
   art.slides++;
@@ -249,8 +249,14 @@ function clearArtImages() {
   $('artCaption').textContent = '';
 }
 
-function enterArt() {
+/* At night the screensaver is just the drifting clock, unless the Art mode
+   button asked for pictures: then they show (dimmed) for half an hour. */
+var ART_ASKED_MS = 30 * 60 * 1000;
+function clockOnly(night, mode, askedAt, nowMs) { return night && mode === 'clock' && !(askedAt && nowMs - askedAt < ART_ASKED_MS); }
+
+function enterArt(asked) {
   if (art.active) { return; }
+  art.askedAt = asked === true ? Date.now() : 0;
   art.active = true;
   clearTimeout(idle.timer);
   clearTimeout(art.hideTimer);
@@ -264,9 +270,10 @@ function enterArt() {
   placeArtClock(true);
   if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
   art.slides = 0;
-  art.nightOnly = isNight(new Date()) && CONFIG.NIGHT_ART_MODE === 'clock';
+  art.nightOnly = clockOnly(isNight(new Date()), CONFIG.NIGHT_ART_MODE, art.askedAt, Date.now());
   $('art').classList.toggle('nightOnly', art.nightOnly);
-  if (!art.nightOnly) { showNextArt(0); }
+  if (art.nightOnly) { clearArtImages(); }
+  if (!art.nightOnly) { $('artCaption').textContent = 'Finding some art\u2026'; $('artCaption').style.opacity = 1; showNextArt(0); }
   art.timer = setInterval(artStep, CONFIG.ART_SLIDE_MS);
 }
 
