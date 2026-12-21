@@ -47,17 +47,41 @@ module.exports = async function (page, out, setFailApi, stack) {
   await page.screenshot({ path: path.join(out, 'interact-month-next.png') });
   await page.locator('#monthGrid .mCell:not(.out)', { hasText: 'Dinner with Sam' }).click();
   await page.waitForTimeout(300);
-  report('tapping a day opens its list', /Dinner with Sam/.test(await page.textContent('#dayList')) && /, /.test(await page.textContent('#dayTitle')),
-    await page.textContent('#dayTitle'));
-  await page.click('#dayClose');
-  await page.locator('#monthGrid .mCell:not(.out)').nth(20).click();
-  await page.waitForTimeout(300);
-  var freeTxt = await page.textContent('#dayList');
-  report('an empty day says free', /free/.test(freeTxt), freeTxt);
-  await page.click('#dayClose');
+  report('tapping a day opens the Day view', /, /.test(await page.textContent('#monthTitle')) && (await page.locator('#calGrid .calBlock', { hasText: 'Dinner with Sam' }).count()) === 1,
+    await page.textContent('#monthTitle'));
+  await page.click('#monthNext'); await page.waitForTimeout(300);
+  report('an empty day says free', /free/.test(await page.textContent('#calTop')), await page.textContent('#monthTitle'));
+  await page.click('#monthToday'); await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(out, 'interact-day.png') });
+  var line = await page.evaluate(function () {
+    var n = document.getElementById('calNow').getBoundingClientRect(), s = document.getElementById('calScroll').getBoundingClientRect();
+    return n.top > s.top && n.top < s.bottom;
+  });
+  report('Day view opens with the now line in sight', line);
+  await page.locator('#calGrid .calBlock', { hasText: 'Take meds' }).click(); await page.waitForTimeout(200);
+  report('tap checks a task off in the Day view', (await page.locator('#calGrid .calBlock.done', { hasText: 'Take meds' }).count()) === 1);
+  await page.locator('#calGrid .calBlock', { hasText: 'Take meds' }).click(); await page.waitForTimeout(200);
+  // tap an empty 1 PM slot -> the add sheet knows the day and the time
+  var spot = await page.evaluate(function () {
+    var c = document.querySelector('#calGrid .calCol'), r = c.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + 13.2 * r.height / 24 };
+  });
+  await page.mouse.click(spot.x, spot.y); await page.waitForTimeout(300);
+  report('tapping an empty time fills in the add sheet', (await page.inputValue('#addTime')) === '13:00' && /Today/.test(await page.textContent('#addDays .on')),
+    await page.inputValue('#addTime'));
+  await page.fill('#addText', 'oil change'); await page.click('#addSave'); await page.waitForTimeout(300);
+  report('the new task lands on the calendar', /1:00 PM/.test(await page.locator('#calGrid .calBlock', { hasText: 'oil change' }).textContent()));
+  await page.evaluate(function () { Sync.apply({ action: 'deleteTask', id: Sync.state.tasks.filter(function (t) { return t.text === 'oil change'; })[0].id }); });
+  await page.click('#view-week'); await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(out, 'interact-week.png') });
+  report('Week shows 7 days', (await page.locator('#calGrid .calCol').count()) === 7, await page.textContent('#monthTitle'));
+  await page.locator('#calGrid .calBlock', { hasText: 'Haircut' }).click(); await page.waitForTimeout(300);
+  report('tapping something in the Week opens its day', (await page.locator('#calGrid .calCol').count()) === 1 && /Haircut/.test(await page.textContent('#calGrid')),
+    await page.textContent('#monthTitle'));
+  await page.click('#view-month'); await page.waitForTimeout(200);
   await page.click('#monthClose');
   await page.waitForTimeout(200);
-  report('Done closes the Month page', !(await page.isVisible('#monthSheet')));
+  report('Done closes the calendar', !(await page.isVisible('#monthSheet')));
 
   // the page put back after the keyboard pushed it up (the light bar at the bottom)
   var top = await page.evaluate(function () {

@@ -19,8 +19,10 @@ function tick() {
   }
 
   Sky.update(now);
+  if (!PHONE) { Buddy.update(now); }
   Sync.renderStatus();
   Board.onTick(now);
+  if (MonthView.isOpen) { MonthView.tick(now); }
   if (art.active) { updateArtClock(now); }
 }
 

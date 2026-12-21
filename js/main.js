@@ -13,7 +13,7 @@ function resetIdle() {
   idle.last = Date.now();
   if (art.active) { return; }
   clearTimeout(idle.timer);
-  idle.timer = setTimeout(function () { if (!Brightness.sleeping) { enterArt(); } }, CONFIG.IDLE_TO_ART_MS);
+  idle.timer = setTimeout(function () { if (Buddy.busy()) { resetIdle(); } else if (!Brightness.sleeping) { enterArt(); } }, CONFIG.IDLE_TO_ART_MS);
 }
 
 /* Which sync pace fits right now. */
@@ -125,6 +125,7 @@ function initPageScrollFix() {
   if (!PHONE) { initPageScrollFix(); }
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }
+  if (!PHONE) { Scene.init(); Buddy.init(); }
   startTick();
   if (!PHONE) { loadWeather(); initIdle(); }
   initVisibility();

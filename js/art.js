@@ -11,6 +11,34 @@ function orientationOk(w, h) {
 }
 function cleanArtist(s) { s = s || ''; var p = s.indexOf(' ('); return p > 0 ? s.substr(0, p) : s; }
 
+/* Big museums: their best-known paintings (the ones with pages in the most languages). */
+function museumQuery(ids) {
+  var v = [], i, wide = CONFIG.ART_ORIENTATION;
+  for (i = 0; i < ids.length; i++) { v.push('wd:' + ids[i]); }
+  return 'SELECT ?m ?f ?t ?a WHERE { VALUES ?m { ' + v.join(' ') + ' } ' +
+    '?p wdt:P195 ?m; wdt:P31 wd:Q3305213; wdt:P18 ?f; wdt:P2048 ?h; wdt:P2049 ?w; wikibase:sitelinks ?s. ' +
+    'FILTER(?s > 5' + (wide === 'any' ? '' : wide === 'landscape' ? ' && ?w > ?h * 1.05' : ' && ?h > ?w * 1.05') + ') ' +
+    '?p rdfs:label ?t. FILTER(LANG(?t) = "en") ' +
+    'OPTIONAL { ?p wdt:P170 ?c. ?c rdfs:label ?a. FILTER(LANG(?a) = "en") } } ORDER BY DESC(?s) LIMIT 120';
+}
+function museumItems(j, names) {
+  var out = [], seen = {}, rows = (j && j.results && j.results.bindings) || [], i, r, id, file;
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; id = r.m.value.split('/').pop(); file = r.f.value;
+    if (seen[r.t.value] || !/\.(jpe?g|png)$/i.test(file)) { continue; }     // one picture per painting; no huge TIFFs
+    seen[r.t.value] = 1;
+    out.push({ url: file.replace(/^http:/, 'https:') + '?width=1280', title: r.t.value, artist: r.a ? r.a.value : '', source: names[id] || '' });
+  }
+  return out;
+}
+function fetchMuseums(done) {
+  var some = shuffle(CONFIG.MUSEUMS.slice(0)).slice(0, CONFIG.MUSEUMS_PER_DAY), ids = [], names = {}, i;
+  for (i = 0; i < some.length; i++) { ids.push(some[i][0]); names[some[i][0]] = some[i][1]; }
+  getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(museumQuery(ids)), function (err, j) {
+    done(err ? [] : shuffle(museumItems(j, names)).slice(0, 36));
+  });
+}
+
 /* Art Institute of Chicago — IIIF images, CC0 public-domain works */
 function fetchAIC(done) {
   var url = 'https://api.artic.edu/api/v1/artworks/search?q=' + encodeURIComponent(pick(CONFIG.AIC_QUERIES)) +
@@ -66,6 +94,14 @@ function fetchMet(done) {
   }
 }
 
+/* Pictures of space itself: from the JPL and Goddard picture archives, and not
+   of people, hardware, launches, charts or drawings. */
+function isSpacePhoto(d) {
+  if (!/^(PIA|GSFC)/.test(d.nasa_id || '')) { return false; }
+  return !/astronaut|crew|launch|rocket|engineer|technician|scientist|clean ?room|test|assembl|mirror|spacecraft|satellite|rover|model|artist|concept|illustration|diagram|chart|graph|spectr|poster|logo|team|visit|award|ceremony|building|mission|animation|telescope (in|at|on)|hurricane|wildfire/i
+    .test((d.title || '') + ' ' + (d.keywords || []).join(' ').replace(/hubble ?space ?telescope|spitzer ?space ?telescope|goddard ?space ?flight ?center/gi, ''));
+}
+
 /* NASA Image & Video Library — largest rendition up to ~2000 px */
 function fetchNASA(done) {
   var url = 'https://images-api.nasa.gov/search?media_type=image&q=' + encodeURIComponent(pick(CONFIG.NASA_QUERIES)) +
@@ -75,6 +111,7 @@ function fetchNASA(done) {
     if (items) {
       for (var i = 0; i < items.length; i++) {
         var it = items[i], links = it.links || [], best = null;
+        if (!isSpacePhoto((it.data && it.data[0]) || {})) { continue; }
         for (var k = 0; k < links.length; k++) {
           var L = links[k];
           if (L.render !== 'image' || !L.href || !L.width) { continue; }
@@ -87,16 +124,17 @@ function fetchNASA(done) {
                    title: d.title || 'NASA', artist: d.secondary_creator || d.center || 'NASA', source: 'NASA' });
       }
     }
-    done(shuffle(out).slice(0, 10));
+    done(shuffle(out).slice(0, 14));
   });
 }
 
-var artPool = { items: store.get('artPool', null), ts: store.get('artPoolTs', 0), loading: false };
+var artPool = { items: store.get('artPool2', null), ts: store.get('artPool2Ts', 0), loading: false };
 
 function refreshArtPool() {
   if (artPool.loading) { return; }
   artPool.loading = true;
   var fetchers = [];
+  if (CONFIG.ART_SOURCES.museums) { fetchers.push(fetchMuseums); }
   if (CONFIG.ART_SOURCES.aic) { fetchers.push(fetchAIC); }
   if (CONFIG.ART_SOURCES.cleveland) { fetchers.push(fetchCleveland); }
   if (CONFIG.ART_SOURCES.met) { fetchers.push(fetchMet); }
@@ -110,7 +148,7 @@ function refreshArtPool() {
       artPool.loading = false;
       if (all.length >= 6) {
         artPool.items = shuffle(all); artPool.ts = Date.now();
-        store.set('artPool', artPool.items); store.set('artPoolTs', artPool.ts);
+        store.set('artPool2', artPool.items); store.set('artPool2Ts', artPool.ts);
         art.idx = 0;
       } else {
         artPool.ts = Date.now() - CONFIG.ART_POOL_REFRESH_MS + 30 * 60 * 1000;   // retry in 30 min
@@ -221,6 +259,7 @@ function enterArt() {
   ov.style.display = 'block';
   void ov.offsetWidth;
   ov.className = 'on';
+  Brightness.apply();                    // Art Mode dims itself
   updateArtClock(new Date());
   placeArtClock(true);
   if (Date.now() - artPool.ts > CONFIG.ART_POOL_REFRESH_MS) { refreshArtPool(); }
@@ -234,6 +273,7 @@ function enterArt() {
 function exitArt() {
   if (!art.active) { return; }
   art.active = false;
+  Brightness.apply();
   clearInterval(art.timer); art.timer = null;
   idle.ignoreClicksUntil = Date.now() + 500;
   var ov = $('art');
