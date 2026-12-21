@@ -45,7 +45,7 @@ function weekTaskItem_(t, note) {
   return {
     kind: 'task', id: t.id, title: t.text, emoji: t.emoji || '',
     hex: groupById(t.group).hex, group: groupById(t.group).id,
-    time: isNaN(s) ? '' : formatTimeShort(new Date(s)), startMs: isNaN(s) ? null : s,
+    time: isNaN(s) ? '' : formatTimeShort(new Date(s)), startMs: isNaN(s) ? null : s, endMs: isNaN(s) ? null : s + 30 * 60000,
     done: !!t.done, past: false, note: note || '', allDay: false
   };
 }
@@ -56,7 +56,7 @@ function weekEventItem_(e, nowMs) {
   return {
     kind: 'event', id: e.id, title: title, emoji: c.emoji || '',
     hex: e.hex || groupById(group).hex, group: groupById(group).id,
-    time: e.allDay ? 'All day' : formatTimeShort(s), startMs: e.allDay ? null : s.getTime(),
+    time: e.allDay ? 'All day' : formatTimeShort(s), startMs: e.allDay ? null : s.getTime(), endMs: e.allDay ? null : eventEnd(e).getTime(),
     done: false, past: eventEnd(e).getTime() <= nowMs, note: '', allDay: !!e.allDay
   };
 }

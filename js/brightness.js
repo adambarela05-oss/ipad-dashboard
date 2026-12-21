@@ -19,6 +19,9 @@ function screenLevel(settings, night, manualSleep, peekUntil, nowMs) {
   return { opacity: Math.round((100 - level) * 0.9) / 100, sleeping: false };
 }
 
+/* Art Mode is dimmed on its own; a darker day or night setting still wins. */
+function artOpacity(opacity, artOn, level) { return artOn ? Math.max(opacity, Math.round((100 - level) * 0.9) / 100) : opacity; }
+
 function stepLevel(level, dir) { return Math.max(0, Math.min(100, level + dir * 10)); }
 
 var Brightness = {
@@ -72,7 +75,7 @@ var Brightness = {
     var now = Date.now();
     var s = screenLevel(Brightness.settings, isNight(new Date(now)), Brightness.manualSleep, Brightness.peekUntil, now);
     var ov = $('night');
-    ov.style.opacity = s.opacity;
+    ov.style.opacity = artOpacity(s.opacity, art.active, CONFIG.ART_LEVEL);
     ov.className = s.sleeping ? 'sleep' : '';
     if (s.sleeping && !Brightness.sleeping && art.active) { exitArt(); }
     Brightness.sleeping = s.sleeping;

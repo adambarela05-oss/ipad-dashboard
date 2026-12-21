@@ -257,11 +257,18 @@ var Board = {
 
   /* ---------- add sheet ---------- */
   addDay: '',
-  openAdd_: function () {
+  /* From the calendar: day 'YYYY-MM-DD' and time 'HH:MM' are filled in already. */
+  openAdd_: function (day, time) {
+    var chips = addDayChips(Date.now()), i, d, known = false;
+    if (typeof day !== 'string') { day = ''; time = ''; }
     $('addText').value = '';
-    $('addTime').value = '';
-    var chips = addDayChips(Date.now());
-    Board.addDay = chips[0].key;
+    $('addTime').value = time || '';
+    Board.addDay = day || chips[0].key;
+    for (i = 0; i < chips.length; i++) { if (chips[i].key === Board.addDay) { known = true; } }
+    if (!known) {
+      d = calParse_(day);
+      chips.unshift({ key: day, label: DAYS[d.getDay()].substr(0, 3) + ', ' + MONTHS[d.getMonth()].substr(0, 3) + ' ' + d.getDate() });
+    }
     Board.renderDayChips_(chips);
     Board.openSheet_('addSheet');
     $('addText').focus();
@@ -335,7 +342,13 @@ var Board = {
     document.addEventListener('mousedown', touched, true);
   },
   renderBands_: function (now) {
-    var b = transitionBand(Board.events, Sync.state.tasks, now.getTime(), Board.dismissed);
+    var skip = Board.dismissed, walk = PHONE ? null : walkDue(Sync.state.tasks, now.getTime()), k;
+    if (walk) {                              // the walking buddy announces walks himself
+      skip = {};
+      for (k in Board.dismissed) { skip[k] = Board.dismissed[k]; }
+      skip[walk.id] = now.getTime();
+    }
+    var b = transitionBand(Board.events, Sync.state.tasks, now.getTime(), skip);
     var sig = b ? b.id + '|' + bandText(b) : '';
     if (sig !== Board.bandSig) {
       Board.bandSig = sig;

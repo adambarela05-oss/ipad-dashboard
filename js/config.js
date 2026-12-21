@@ -17,7 +17,8 @@ var CONFIG = {
   WEATHER_REFRESH_MS:  30 * 60 * 1000,  // NWS refresh (30 min)
   WEATHER_RETRY_MS:     5 * 60 * 1000,  // retry sooner after a failure
   IDLE_TO_ART_MS:       3 * 60 * 1000,  // inactivity before Art Mode (3 min)
-  ART_SLIDE_MS:        30 * 1000,       // time per artwork (30 s)
+  ART_SLIDE_MS:        60 * 1000,       // time per artwork (1 min: fewer downloads, easier on the battery)
+  ART_LEVEL:           45,              // brightness in Art Mode, 10-100 (a darker night setting still wins)
   ART_CLOCK_MOVE_EVERY: 3,              // move floating clock every N slides
   PIXEL_SHIFT_EVERY_TICKS: 20,          // nudge the dashboard 1-3 px every ~5 min
   USE_24_HOUR: false,
@@ -43,7 +44,15 @@ var CONFIG = {
   JOKES: true,           // friendly one-liners
 
   /* ---- 🖼 ART SOURCES (free open-access APIs, no keys) ---- */
-  ART_SOURCES: { aic: true, cleveland: true, met: true, nasa: true },
+  ART_SOURCES: { museums: true, aic: true, cleveland: true, met: true, nasa: true },
+  // Famous paintings from these, a few museums a day (via Wikidata; pictures from Wikimedia Commons)
+  MUSEUMS: [
+    ['Q3044768', 'Louvre, Paris'], ['Q23402', 'Mus\u00e9e d\u2019Orsay, Paris'], ['Q190804', 'Rijksmuseum, Amsterdam'],
+    ['Q224124', 'Van Gogh Museum, Amsterdam'], ['Q180788', 'National Gallery, London'], ['Q160112', 'Prado, Madrid'],
+    ['Q51252', 'Uffizi, Florence'], ['Q132783', 'Hermitage, St. Petersburg'], ['Q95569', 'Kunsthistorisches Museum, Vienna'],
+    ['Q214867', 'National Gallery of Art, Washington'], ['Q731126', 'Getty Museum, Los Angeles'], ['Q160236', 'The Met, New York']
+  ],
+  MUSEUMS_PER_DAY: 4,
   ART_POOL_REFRESH_MS: 24 * 60 * 60 * 1000,
   ART_ORIENTATION: 'landscape',   // 'landscape' | 'portrait' | 'any'
   AIC_QUERIES: ['impressionism landscape', 'monet', 'van gogh', 'japanese woodblock landscape',
@@ -51,8 +60,9 @@ var CONFIG = {
   CLEVELAND_QUERIES: ['landscape', 'monet', 'river', 'sea', 'garden', 'mountains', 'sunset'],
   MET_OBJECT_IDS: [436535, 45434, 435809, 10481, 437980, 437310, 436947, 438817,
                    436155, 435868, 437654, 55786, 436965, 437984, 36491],
-  NASA_QUERIES: ['nebula', 'galaxy', 'hubble nebula', 'star cluster', 'aurora',
-                 'earth from space', 'jupiter', 'saturn'],
+  // Space only: photos of things in space, never people, rockets or buildings (see isSpacePhoto in art.js)
+  NASA_QUERIES: ['hubble nebula', 'hubble galaxy', 'spitzer nebula', 'webb telescope image galaxy', 'star cluster hubble',
+                 'jupiter juno image', 'saturn rings cassini', 'supernova remnant', 'andromeda galaxy', 'orion nebula'],
   ART_FALLBACK: [
     { url: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg', title: 'Wheat Field with Cypresses', artist: 'Vincent van Gogh', source: 'The Met' },
     { url: 'https://images.metmuseum.org/CRDImages/as/web-large/DP130155.jpg', title: 'The Great Wave off Kanagawa', artist: 'Katsushika Hokusai', source: 'The Met' },

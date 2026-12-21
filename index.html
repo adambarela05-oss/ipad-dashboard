@@ -211,14 +211,72 @@ html.phone #foot > div:first-child { white-space: normal; -webkit-flex: 1 1 auto
 #notesSheet textarea { -webkit-appearance: none; outline: 0; width: 100%; resize: none; border: 0; border-radius: 12px;
   background: var(--chip); color: var(--ink); font-family: inherit; font-size: 18px; line-height: 1.35; padding: 8px 12px; margin: 4px 0 12px 0; height: 64px; }
 #notesSheet #brainDump { height: 130px; }
+/* ---------- New look: pixel desert behind, solid cards in front ---------- */
+#scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated;
+  -webkit-transition: opacity .6s ease; transition: opacity .6s ease; }
+html.phone #scene, html.phone #buddy, html.phone #studio { display: none; }
+html.sky-light:not(.phone) { --ink2: #45413B !important; --ink3: #6B655C !important; --accent: #A34A12 !important;
+  --card: rgba(255,253,248,0.93); --colbg: rgba(255,253,248,0.60); }
+html.sky-dark:not(.phone) { --card: rgba(62,51,108,0.95); --colbg: rgba(52,42,94,0.72); --ink3: #B1AFC4 !important; }
+html:not(.phone) #app { padding: 14px 26px 160px 26px; }
+html:not(.phone) #focusBox { margin: 8px 0 8px 0; padding-top: 0; padding-bottom: 0; }
+html:not(.phone) #week .card { margin-bottom: 6px; padding-top: 6px; padding-bottom: 6px; }
+html:not(.phone) .col .more { min-height: 34px; }
+html:not(.phone) .band { min-height: 52px; margin-bottom: 8px; padding-top: 2px; padding-bottom: 2px; }
+html:not(.phone) .col { padding-bottom: 4px; }
+html.sky-dark:not(.phone) #header { text-shadow: 0 0 4px #1A1638, 0 0 8px #1A1638, 0 0 12px #1A1638; }
+html:not(.phone) #focusBox, html:not(.phone) .col, html:not(.phone) #todo .card { box-shadow: 0 3px 0 rgba(60,30,50,0.13); }
+html:not(.phone) .col { border-radius: 14px; }
+html:not(.phone) #week { padding-bottom: 3px; }
+html:not(.phone) #header { min-height: 118px; }
+html:not(.phone) #header > .grow { -webkit-flex: 0 0 540px; flex: 0 0 540px; }   /* the window is painted to the right of this */
+html:not(.phone) #heroText { font-size: 36px; }
+html.sky-dark:not(.phone) .card { background: rgba(255,255,255,0.10); }
+html.sky-dark:not(.phone) #todo .card { background: var(--card); }
+html:not(.phone) #todoLabel { padding: 6px 12px; border-radius: 14px; background: var(--card); color: var(--ink); }
+html:not(.phone) #foot { left: 14px; right: 14px; bottom: 8px; padding: 0 14px; border-radius: 22px; background: var(--card); color: var(--ink2); }
+/* ---------- Buddy ---------- */
+#buddy { position: fixed; left: 0; right: 0; bottom: 56px; height: 112px; z-index: 2; pointer-events: none; }
+#buddyTap { position: absolute; left: 40px; bottom: 0; border: 0; padding: 0; background: transparent; outline: 0; -webkit-appearance: none; pointer-events: auto; }
+#buddyPic { display: block; width: 82px; height: 114px; background: center bottom no-repeat; background-size: 82px 114px; image-rendering: pixelated; }
+html.sky-dark #buddyPic { -webkit-filter: drop-shadow(0 0 2px #A79BE0); filter: drop-shadow(0 0 2px #A79BE0); }
+html.sky-dark #buddy.m-walk #buddyPic { -webkit-filter: none; filter: none; }
+#buddy.m-sleep.ben #buddyPic { width: 228px; height: 114px; background-size: 228px 114px; margin-left: -20px; }
+#buddySay { position: absolute; left: 136px; bottom: 44px; padding: 10px 16px; border-radius: 16px; background: var(--card); color: var(--ink);
+  font-size: 19px; line-height: 24px; box-shadow: 0 3px 0 rgba(60,30,50,0.13); }
+#buddySay:before { content: ''; position: absolute; left: -9px; top: 14px; border: 8px solid transparent; border-left: 0; border-right-color: var(--card); width: 0; height: 0; }
+#buddy.m-sleep.ben #buddySay { left: 262px; }
+#walkBand { background: var(--done); color: var(--checkInk); font-size: 22px; font-weight: 700; }
+#walkDone { min-width: 110px; min-height: 48px; border: 0; border-radius: 24px; background: rgba(255,255,255,0.28); color: var(--checkInk);
+  font-size: 18px; font-weight: 700; font-family: inherit; -webkit-appearance: none; outline: 0; }
+#buddy.m-walk #buddySay { display: none; }
+#buddy.m-walk #buddyTap { left: 0; bottom: -2px; -webkit-animation: stroll 16s linear infinite; animation: stroll 16s linear infinite; }
+#buddy.m-walk #buddyPic { width: 164px; height: 114px; background: url(img/ben-walk.png) 0 0 no-repeat; background-size: 1312px 114px;
+  -webkit-animation: steps .8s steps(8) infinite; animation: steps .8s steps(8) infinite; }
+@-webkit-keyframes steps { to { background-position: -1312px 0; } }
+@keyframes steps { to { background-position: -1312px 0; } }
+@-webkit-keyframes stroll { 0% { -webkit-transform: translateX(-170px); } 100% { -webkit-transform: translateX(1030px); } }
+@keyframes stroll { 0% { transform: translateX(-170px); } 100% { transform: translateX(1030px); } }
+/* ---------- Studio ---------- */
+#studio { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none; background: #E3C9DC; }
+#studio.show { display: block; }
+#stCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#stTop { position: absolute; right: 40px; top: 30px; text-align: right; max-width: 560px; }
+#stBig { font-size: 88px; line-height: 1; font-weight: 700; }
+#stLine { font-size: 26px; margin-top: 8px; }
+#stBtns { position: absolute; right: 28px; bottom: 26px; }
+.stBtn { min-height: 56px; padding: 0 24px; margin-left: 12px; border: 0; border-radius: 28px; background: #FFFDF8; color: #22252A; font-size: 20px;
+  font-family: inherit; -webkit-appearance: none; outline: 0; }
+.stBtn.on { background: #2F7D66; color: #FFFFFF; font-weight: 700; }
 /* ---------- Month page ---------- */
 #monthCard { position: absolute; top: 14px; left: 14px; right: 14px; bottom: 14px; border-radius: 24px; background: var(--sheet); color: var(--ink);
   padding: 14px 18px 16px 18px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
 #monthHead { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
-#monthTitle { margin: 0; font-size: 28px; text-align: center; }
+#monthTitle { margin: 0 0 0 14px; font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mNav { width: 56px; height: 56px; border-radius: 28px; border: 0; background: var(--chip); color: var(--ink); font-size: 34px; line-height: 1;
   font-family: inherit; -webkit-appearance: none; outline: 0; padding: 0 0 4px 0; }
-#monthToday { margin: 0 12px 0 16px; }
+#monthToday { margin: 0 10px 0 0; padding: 0 20px; }
+#monthNext { margin-left: 6px; }
 #monthNote { -webkit-flex: 0 0 auto; flex: 0 0 auto; font-size: 15px; color: var(--ink2); text-align: center; min-height: 6px; }
 #monthNote:empty { min-height: 6px; }
 #monthDow { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin: 4px 0 4px 0; }
@@ -239,6 +297,65 @@ html.phone #foot > div:first-child { white-space: normal; -webkit-flex: 1 1 auto
 .mDots { display: none; }
 .mDots i { display: inline-block; width: 7px; height: 7px; border-radius: 4px; margin: 0 2px 0 0; }
 .dsFree { font-size: 19px; color: var(--ink2); padding: 18px 0; }
+
+/* ---------- Calendar page: view tabs, Week and Day ---------- */
+#viewTabs { background: var(--chip); border-radius: 28px; padding: 4px; margin: 0 10px; }
+.segBtn { min-height: 48px; min-width: 76px; padding: 0 14px; border: 0; border-radius: 24px; background: transparent; color: var(--ink); font-size: 17px;
+  font-family: inherit; -webkit-appearance: none; outline: 0; }
+.segBtn.on { background: var(--done); color: var(--checkInk); font-weight: 700; }
+#calAdd { background: var(--chip); font-size: 30px; margin-right: 10px; }
+#agenda { display: none; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; -webkit-flex-direction: column; flex-direction: column; }
+.v-week #agenda, .v-day #agenda { display: -webkit-flex; display: flex; }
+.v-week #monthGrid, .v-day #monthGrid, .v-week #monthDow, .v-day #monthDow { display: none; }
+#calDays, #calTop { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+.calGut { -webkit-flex: 0 0 64px; flex: 0 0 64px; font-size: 13px; color: var(--ink2); padding: 8px 8px 0 0; text-align: right; }
+.calDay { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; text-align: center; padding: 4px 0 6px 0; cursor: pointer; }
+.calDay .dn { font-size: 14px; color: var(--ink2); }
+.calDay .dd { display: inline-block; min-width: 40px; height: 40px; line-height: 40px; border-radius: 20px; font-size: 21px; font-weight: 700; }
+.calDay.today .dd { color: var(--done); box-shadow: inset 0 0 0 2px var(--done); }
+.calDay.sel .dd { background: var(--done); color: var(--checkInk); }
+.v-week .calDay.today .dd { background: var(--done); color: var(--checkInk); }
+#calTop { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; max-height: 168px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#calTop.none { display: none; }
+.calTopCol { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; padding: 0 2px; }
+.calFree { font-size: 18px; color: var(--ink2); padding: 6px 4px; }
+#calScroll { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+#calGrid { position: relative; }
+.calHour { position: absolute; left: 0; right: 0; }
+.calHour:before { content: ''; position: absolute; left: 60px; right: 0; top: 0; border-top: 1px solid var(--line); }
+.calLab { position: absolute; left: 0; width: 56px; top: -9px; text-align: right; font-size: 13px; line-height: 18px; color: var(--ink2); }
+.calCol { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.v-week .calCol.today { background: rgba(47,125,102,0.08); }
+.calBlock, .calChip { position: relative; display: -webkit-flex; display: flex; overflow: hidden; border-left-width: 5px; border-left-style: solid; border-radius: 8px; padding: 3px 6px; cursor: pointer;
+  color: var(--ink); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.calBlock { position: absolute; margin-left: 2px; }
+.calChip { margin-bottom: 3px; }
+.calBlock .cb, .calChip .cb { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+.calBlock .tt, .calChip .tt { font-size: 15px; line-height: 18px; font-weight: 700; overflow: hidden; }
+.calChip .tt, .calBlock.short .tt { white-space: nowrap; text-overflow: ellipsis; }
+.calBlock .tm { font-size: 13px; line-height: 16px; color: var(--ink2); }
+.v-week .calBlock.short .tm { display: none; }
+.calBlock.event, .calChip.event { border-left-style: dotted; }
+.calBlock.done, .calChip.done, .calBlock.past { opacity: .55; }
+.calBlock.done .tt, .calChip.done .tt { text-decoration: line-through; }
+.v-day .calBlock .tt, .v-day .calChip .tt { font-size: 18px; line-height: 22px; }
+.v-day .calChip { padding: 8px 10px; }
+.v-day .calBlock.short .cb { display: -webkit-flex; display: flex; }
+.v-day .calBlock.short .tm { margin: 3px 0 0 10px; }
+.v-day .ck { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 9px 0 0; border: 2px solid var(--ring); border-radius: 11px; position: relative; }
+.v-day .done .ck { background: var(--done); border-color: var(--done); }
+.v-day .done .ck:after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border-right: 2px solid var(--checkInk);
+  border-bottom: 2px solid var(--checkInk); -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.calNow { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #D9483B; pointer-events: none; z-index: 3; }
+.calNow:before { content: ''; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 5px; background: #D9483B; }
+html.sky-light .calBlock.g-urgent, html.sky-light .calChip.g-urgent { background: #F6DEDA; }
+html.sky-light .calBlock.g-important, html.sky-light .calChip.g-important { background: #F8E5D3; }
+html.sky-light .calBlock.g-health, html.sky-light .calChip.g-health { background: #DAEFE7; }
+html.sky-light .calBlock.g-routine, html.sky-light .calChip.g-routine { background: #F2EACB; }
+html.sky-light .calBlock.g-normal, html.sky-light .calChip.g-normal { background: #DDE9F3; }
+html.sky-dark .calBlock, html.sky-dark .calChip { background: #4A3D78; }
+html.sky-light #monthGrid .mCell { background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(40,32,20,0.10); }
+html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 0 0 0 3px var(--done); }
 
 /* Art mode */
 #art { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; background: #000; display: none; opacity: 0;
@@ -313,7 +430,14 @@ html.phone .flink { min-height: 56px; padding-left: 16px; }
 html.phone .sheetCard { left: 8px; right: 8px; width: auto; margin-left: 0; top: 16px; max-height: none; bottom: 16px; padding: 18px; }
 html.phone #setup { padding: 30px 22px; }
 html.phone #monthCard { top: 8px; left: 4px; right: 4px; bottom: 8px; padding: 10px 6px 10px 6px; border-radius: 18px; }
-html.phone #monthTitle { font-size: 21px; }
+html.phone #monthTitle { font-size: 19px; margin-left: 8px; }
+html.phone #monthHead { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+html.phone #viewTabs { -webkit-order: 5; order: 5; width: 100%; margin: 8px 0 0 0; display: -webkit-flex; display: flex; }
+html.phone .segBtn { -webkit-flex: 1 1 0%; flex: 1 1 0%; }
+html.phone #calAdd { margin: 0 0 0 4px; }
+html.phone .v-week .calBlock, html.phone .v-week .calChip { padding: 2px; border-left-width: 3px; }
+html.phone .v-week .calBlock .tt, html.phone .v-week .calChip .tt { font-size: 11px; line-height: 13px; }
+html.phone .v-week .calBlock .tm { display: none; }
 html.phone .mNav { width: 48px; height: 48px; }
 html.phone #monthToday { display: none; }
 html.phone #monthClose { min-height: 48px; padding: 0 16px; margin-left: 6px; }
@@ -328,6 +452,8 @@ html.phone #setup h1 { font-size: 28px; }
 
 <div id="skyA" class="sky"></div>
 <div id="skyB" class="sky" style="opacity:0"></div>
+
+<canvas id="scene" width="512" height="384"></canvas>
 
 <div id="app">
   <div id="header" class="row top-y between">
@@ -352,6 +478,7 @@ html.phone #setup h1 { font-size: 28px; }
     <button id="focusDoneBtn" class="nogrow" type="button" aria-label="Mark the one thing done"><span class="ring"></span><span class="tick"></span></button>
   </div>
   <div id="band" class="band row center-y"><div id="bandText" class="grow"></div><button id="bandOk" type="button">OK</button></div>
+  <div id="walkBand" class="band row center-y"><div id="walkText" class="grow">Walk time! Grab the leash.</div><button id="walkDone" type="button">We went</button></div>
   <div id="stackBand" class="band row center-y"></div>
   <div id="week" class="row"></div>
   <div id="todoRow" class="row center-y">
@@ -360,12 +487,21 @@ html.phone #setup h1 { font-size: 28px; }
     <button id="addBtn" type="button" aria-label="Add a task">+</button>
   </div>
 </div>
+<div id="buddy">
+  <button id="buddyTap" type="button" aria-label="Open the studio"><span id="buddyPic"></span></button>
+  <div id="buddySay"><span id="buddyText"></span></div>
+</div>
+<div id="studio">
+  <canvas id="stCanvas" width="256" height="192"></canvas>
+  <div id="stTop"><div id="stBig"></div><div id="stLine"></div></div>
+  <div id="stBtns"><button id="stFocus" class="stBtn" type="button">Focus 25</button><button id="stBreak" class="stBtn" type="button">Break 5</button><button id="stSwap" class="stBtn" type="button">Change buddy</button><button id="stClose" class="stBtn" type="button">Board</button></div>
+</div>
 <div id="foot" class="row center-y between">
   <div><span id="syncStatus"></span><span id="wxUpd"></span></div>
   <div id="legend"><span><i style="background:var(--urgent)"></i>Urgent</span><span><i style="background:var(--important)"></i>Important</span><span><i style="background:var(--health)"></i>Health</span><span><i style="background:var(--routine)"></i>Routine</span><span><i style="background:var(--normal)"></i>Everyday</span></div>
   <div>
     <button id="clearDoneBtn" class="flink hide" type="button">Clear done</button>
-    <button id="monthBtn" class="flink" type="button">Month</button>
+    <button id="monthBtn" class="flink" type="button">Calendar</button>
     <button id="notesBtn" class="flink" type="button">Notes</button>
     <button id="brightBtn" class="flink" type="button">Brightness</button>
     <button id="artBtn" class="flink" type="button">Art mode</button>
@@ -374,15 +510,22 @@ html.phone #setup h1 { font-size: 28px; }
 </div>
 <div id="monthSheet" class="sheet"><div id="monthCard">
   <div id="monthHead" class="row center-y">
-    <button id="monthPrev" class="mNav nogrow" type="button" aria-label="Last month">&#8249;</button>
-    <h2 id="monthTitle" class="grow">&nbsp;</h2>
-    <button id="monthNext" class="mNav nogrow" type="button" aria-label="Next month">&#8250;</button>
     <button id="monthToday" class="btnSoft nogrow" type="button">Today</button>
+    <button id="monthPrev" class="mNav nogrow" type="button" aria-label="Back">&#8249;</button>
+    <button id="monthNext" class="mNav nogrow" type="button" aria-label="Forward">&#8250;</button>
+    <h2 id="monthTitle" class="grow">&nbsp;</h2>
+    <div id="viewTabs" class="nogrow"><button id="view-month" class="segBtn" type="button">Month</button><button id="view-week" class="segBtn" type="button">Week</button><button id="view-day" class="segBtn" type="button">Day</button></div>
+    <button id="calAdd" class="mNav nogrow" type="button" aria-label="Add a task">+</button>
     <button id="monthClose" class="btnMain nogrow" type="button">Done</button>
   </div>
   <div id="monthNote"></div>
   <div id="monthDow" class="row"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
   <div id="monthGrid"></div>
+  <div id="agenda">
+    <div id="calDays" class="row"></div>
+    <div id="calTop" class="row"></div>
+    <div id="calScroll"><div id="calGrid"></div></div>
+  </div>
 </div></div>
 <div id="addSheet" class="sheet"><div class="sheetCard">
   <h2>Add a task</h2>
@@ -452,16 +595,19 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="backend/Humor.js"></script>
 <script src="js/api.js"></script>
 <script src="js/sky.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/week.js"></script>
 <script src="js/transition.js"></script>
 <script src="js/stack.js"></script>
 <script src="js/month.js"></script>
+<script src="js/agenda.js"></script>
 <script src="js/monthview.js"></script>
 <script src="js/brightness.js"></script>
 <script src="js/art.js"></script>
 <script src="js/board.js"></script>
+<script src="js/buddy.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/main.js"></script>
 </body>
