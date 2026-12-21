@@ -342,7 +342,7 @@ var Board = {
     document.addEventListener('mousedown', touched, true);
   },
   renderBands_: function (now) {
-    var skip = Board.dismissed, walk = PHONE ? null : walkDue(Sync.state.tasks, now.getTime()), k;
+    var skip = Board.dismissed, walk = walkDue(Sync.state.tasks, now.getTime()), k;
     if (walk) {                              // the walking buddy announces walks himself
       skip = {};
       for (k in Board.dismissed) { skip[k] = Board.dismissed[k]; }

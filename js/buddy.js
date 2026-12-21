@@ -153,6 +153,8 @@ var Buddy = {
     var t = Buddy.timer, pic = { walk: 'happy', calm: 'cards' }[mood] || mood, name = Buddy.who + '-' + pic;
     $('stBig').textContent = t ? timerText(t.end - now.getTime()) : formatTime(now).t;
     $('stLine').textContent = t && t.kind === 'focus' && Sync.state.board.focus ? 'One thing: ' + Sync.state.board.focus : line;
+    // on a tall phone only part of the room fits: keep the buddy in it
+    $('stCanvas').style.objectPosition = (pic === 'happy' ? '65%' : pic === 'sleep' && Buddy.who === 'ben' ? '82%' : '29%') + ' 50%';
     $('stFocus').className = 'stBtn' + (t && t.kind === 'focus' ? ' on' : '');
     $('stBreak').className = 'stBtn' + (t && t.kind === 'break' ? ' on' : '');
     $('stFocus').textContent = t && t.kind === 'focus' ? 'Stop' : 'Focus 25';

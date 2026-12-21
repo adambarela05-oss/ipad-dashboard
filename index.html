@@ -214,7 +214,6 @@ html.phone #foot > div:first-child { white-space: normal; -webkit-flex: 1 1 auto
 /* ---------- New look: pixel desert behind, solid cards in front ---------- */
 #scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated;
   -webkit-transition: opacity .6s ease; transition: opacity .6s ease; }
-html.phone #scene, html.phone #buddy, html.phone #studio { display: none; }
 html.sky-light:not(.phone) { --ink2: #45413B !important; --ink3: #6B655C !important; --accent: #A34A12 !important;
   --card: rgba(255,253,248,0.93); --colbg: rgba(255,253,248,0.60); }
 html.sky-dark:not(.phone) { --card: rgba(62,51,108,0.95); --colbg: rgba(52,42,94,0.72); --ink3: #B1AFC4 !important; }
@@ -410,7 +409,22 @@ html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 
 #brightNote { font-size: 14px; color: var(--ink2); margin: 16px 0 20px 0; line-height: 1.45; }
 /* ---------- Phone view: Next up, focus, bands, Today, To do, + ---------- */
 html.phone body { overflow: auto; }
-html.phone #app { position: relative; min-height: 100%; display: block; padding: 16px 14px 90px 14px; }
+html.phone #scene { position: absolute; height: 160px; }
+html.phone #buddy { position: absolute; top: 0; bottom: auto; height: 160px; overflow: hidden; }
+html.phone #buddyTap { left: 18px; bottom: 8px; }
+html.phone #buddySay { left: 108px; bottom: 14px; max-width: 240px; font-size: 17px; padding: 8px 14px; background: var(--sheet); }
+html.phone #buddySay:before { border-right-color: var(--sheet); }
+html.phone #buddy.m-sleep.ben #buddyTap { left: 2px; } html.phone #buddy.m-sleep.ben #buddyPic { margin-left: 0; }
+html.phone #buddy.m-sleep.ben #buddySay { left: 226px; bottom: 16px; }
+html.phone #buddy.m-walk #buddyTap { left: 0; bottom: 6px; -webkit-animation-name: strollPhone; animation-name: strollPhone; -webkit-animation-duration: 9s; animation-duration: 9s; }
+@-webkit-keyframes strollPhone { 0% { -webkit-transform: translateX(-170px); } 100% { -webkit-transform: translateX(440px); } }
+@keyframes strollPhone { 0% { transform: translateX(-170px); } 100% { transform: translateX(440px); } }
+html.phone #stCanvas { object-fit: cover; }
+html.phone #stTop { left: 20px; right: 20px; top: 40px; text-align: center; max-width: none; }
+html.phone #stBig { font-size: 76px; } html.phone #stLine { font-size: 21px; }
+html.phone #stBtns { left: 10px; right: 10px; bottom: 24px; text-align: center; }
+html.phone .stBtn { margin: 6px 4px; min-width: 44%; }
+html.phone #app { position: relative; min-height: 100%; display: block; padding: 174px 14px 90px 14px; }
 html.phone #side, html.phone #legend, html.phone #wxUpd, html.phone #brightBtn, html.phone #artBtn, html.phone #notesBtn,
 html.phone #art, html.phone #night, html.phone .col { display: none; }
 html.phone .col.today { display: block; margin: 0; }
