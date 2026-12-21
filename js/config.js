@@ -17,9 +17,9 @@ var CONFIG = {
   WEATHER_REFRESH_MS:  30 * 60 * 1000,  // NWS refresh (30 min)
   WEATHER_RETRY_MS:     5 * 60 * 1000,  // retry sooner after a failure
   IDLE_TO_ART_MS:       3 * 60 * 1000,  // inactivity before Art Mode (3 min)
-  ART_SLIDE_MS:        60 * 1000,       // time per artwork (1 min: fewer downloads, easier on the battery)
+  ART_SLIDE_MS:    5 * 60 * 1000,       // time per artwork (5 min: fewer downloads, easier on the battery)
   ART_LEVEL:           45,              // brightness in Art Mode, 10-100 (a darker night setting still wins)
-  ART_CLOCK_MOVE_EVERY: 3,              // move floating clock every N slides
+  ART_CLOCK_MOVE_EVERY: 1,              // move floating clock every N slides
   PIXEL_SHIFT_EVERY_TICKS: 20,          // nudge the dashboard 1-3 px every ~5 min
   USE_24_HOUR: false,
 
