@@ -98,7 +98,10 @@ function drawSky(c, x, y, w, h, now, times, k, climb) {
 
 var Scene = {
   ctx: null, minute: null, outside: null, fade: null, dayKey: null, times: null,
-  init: function () { Scene.ctx = $('scene').getContext('2d'); },
+  init: function () {
+    if (PHONE) { $('scene').width = 196; $('scene').height = 80; }   // a strip at the top of the phone page
+    Scene.ctx = $('scene').getContext('2d');
+  },
   timesFor: function (now) {
     var k = dateKey(now);
     if (k !== Scene.dayKey) { Scene.dayKey = k; Scene.times = sunTimes(now, CONFIG.LAT, CONFIG.LON); }
@@ -125,7 +128,27 @@ var Scene = {
     Scene.outside = outside; Scene.minute = m;
     Scene.draw_(now);
   },
-  draw_: function (now) { if (Scene.outside) { Scene.desert_(now); } else { Scene.room_(now); } },
+  /* Phone: the same places, drawn as a small strip. */
+  strip_: function (now) {
+    var c = Scene.ctx, i, y, w, e = sunElevation(now, CONFIG.LAT, CONFIG.LON), times = Scene.timesFor(now);
+    var t = e >= 12 ? 0 : (e >= 0 ? 0.18 * (12 - e) / 12 : Math.min(1, 0.85 - e / 60));
+    function shade(day, night) { return skyMix(day, night, t); }
+    if (Scene.outside) {
+      var s = drawSky(c, 0, 0, 196, 80, now, times, 0.55, 0.6);
+      c.fillStyle = s.pal.ground; c.fillRect(0, 66, 196, 14); c.fillStyle = s.pal.edge; c.fillRect(0, 66, 196, 1);
+      Scene.saguaro_(c, 176, 68, 1, e >= 0 ? '#4C8F63' : '#2B4650');
+      return;
+    }
+    for (i = 0; i < 20; i++) { c.fillStyle = shade(skyMix('#FAE6D6', '#EBCFD8', i / 19), skyMix('#2C2450', '#3A2F60', i / 19)); c.fillRect(0, i * 4, 196, 4); }
+    c.fillStyle = shade('#FFFDF8', '#7C70A8'); c.fillRect(126, 6, 60, 40); c.fillRect(123, 45, 66, 3);
+    drawSky(c, 129, 9, 54, 34, now, times, 0.42, 0.55);
+    c.fillStyle = shade('#FFFDF8', '#7C70A8'); c.fillRect(155, 9, 2, 34);
+    c.fillStyle = shade('#FBEDE4', '#54487F'); c.fillRect(0, 61, 196, 3);
+    c.fillStyle = shade('#D59E77', '#4A3456'); c.fillRect(0, 64, 196, 16);
+    c.fillStyle = shade('#C48B66', '#3D2A4A'); c.fillRect(0, 71, 196, 1);
+    for (y = -5; y <= 5; y++) { w = Math.round(38 * Math.sqrt(1 - y * y / 30)); c.fillStyle = shade('#8C95D0', '#655CA2'); c.fillRect(30 - w, 73 + y, w * 2, 1); }
+  },
+  draw_: function (now) { if (PHONE) { Scene.strip_(now); return; } if (Scene.outside) { Scene.desert_(now); } else { Scene.room_(now); } },
 
   desert_: function (now) {
     var c = Scene.ctx, i, s = drawSky(c, 0, 0, 512, 384, now, Scene.timesFor(now), 1), g = 330;
