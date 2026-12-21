@@ -342,11 +342,12 @@ var Board = {
     document.addEventListener('mousedown', touched, true);
   },
   renderBands_: function (now) {
-    var skip = Board.dismissed, walk = walkDue(Sync.state.tasks, now.getTime()), k;
-    if (walk) {                              // the walking buddy announces walks himself
+    var skip = Board.dismissed, one = typeof One !== 'undefined' && One.on && One.now ? One.now.id : '', walk = walkDue(Sync.state.tasks, now.getTime()), k;
+    if (walk || one) {                              // the walking buddy announces walks himself
       skip = {};
       for (k in Board.dismissed) { skip[k] = Board.dismissed[k]; }
-      skip[walk.id] = now.getTime();
+      if (walk) { skip[walk.id] = now.getTime(); }
+      if (one) { skip[one] = now.getTime(); }   // the big card already says it
     }
     var b = transitionBand(Board.events, Sync.state.tasks, now.getTime(), skip);
     var sig = b ? b.id + '|' + bandText(b) : '';

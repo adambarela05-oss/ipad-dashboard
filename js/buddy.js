@@ -96,14 +96,20 @@ var Buddy = {
     store.set('buddyTimer', Buddy.timer);
     Buddy.update(new Date()); Buddy.pulse_();
   },
+  start: function (kind, min, small) {
+    Buddy.timer = { kind: kind, end: Date.now() + min * 60000, small: !!small };
+    Buddy.happyUntil = 0; store.set('buddyTimer', Buddy.timer);
+    Buddy.update(new Date()); Buddy.pulse_();
+  },
+  stop: function () { Buddy.timer = null; store.set('buddyTimer', null); Buddy.update(new Date()); Buddy.pulse_(); },
   /* Once a second, only while a timer runs. */
   pulse_: function () {
     clearTimeout(Buddy.live);
     if (!Buddy.timer) { return; }
     if (Date.now() >= Buddy.timer.end) {
-      var k = Buddy.timer.kind;
+      var k = Buddy.timer.kind, small = Buddy.timer.small;
       Buddy.timer = null; store.set('buddyTimer', null);
-      Buddy.cheer_(k === 'focus' ? 'Focus done. Take a break?' : 'Break\u2019s over. Ready?');
+      Buddy.cheer_(small ? 'You started! Keep going?' : k === 'focus' ? 'Focus done. Take a break?' : 'Break\u2019s over. Ready?');
       Buddy.update(new Date());
       return;
     }
@@ -131,6 +137,7 @@ var Buddy = {
   update: function (now) {
     var ms = now.getTime(), walk = walkDue(Sync.state.tasks, ms), out = outdoorDue(Sync.state.tasks, ms);
     Scene.update(now, !!out);
+    if (typeof One !== 'undefined') { One.update(now); }
     var mood = buddyMood({ walk: walk, happy: ms < Buddy.happyUntil, timer: Buddy.timer, night: isNight(now) });
     var line = Buddy.line_(mood, now), sig = [Buddy.who, mood, line, Buddy.open, Math.floor(ms / 60000)].join('|');
     if (sig === Buddy.sig) { return; }

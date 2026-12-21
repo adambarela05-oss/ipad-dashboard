@@ -293,6 +293,30 @@ html.sky-dark #buddy.m-walk #buddyPic { -webkit-filter: none; filter: none; }
 @keyframes steps { to { background-position: -1312px 0; } }
 @-webkit-keyframes stroll { 0% { -webkit-transform: translateX(-170px); } 100% { -webkit-transform: translateX(1030px); } }
 @keyframes stroll { 0% { transform: translateX(-170px); } 100% { transform: translateX(1030px); } }
+/* ---------- Just one thing ---------- */
+#oneBtn { position: fixed; right: 216px; bottom: 74px; z-index: 3; min-height: 50px; padding: 0 22px; border: 0; border-radius: 25px; background: var(--done); color: var(--checkInk);
+  font-size: 18px; font-weight: 700; font-family: inherit; -webkit-appearance: none; outline: 0; }
+#one, #oneFoot { display: none; position: fixed; z-index: 3; }
+body.one #one, body.one #oneFoot { display: block; }
+body.one #oneBtn, body.one #focusBox, body.one #walkBand, body.one #stackBand, body.one #week, body.one #todoRow, body.one #foot, body.one #buddySay { display: none; }
+body.one #header > .grow { visibility: hidden; }
+#one { left: 264px; right: 40px; top: 214px; padding: 30px 34px 32px 34px; border-radius: 28px; background: var(--sheet); color: var(--ink); box-shadow: 0 4px 0 rgba(60,30,50,0.15); }
+#one:before { content: ''; position: absolute; left: -17px; bottom: 34px; border: 16px solid transparent; border-left: 0; border-right-color: var(--sheet); }
+#oneLabel { font-size: 21px; color: var(--ink2); }
+#oneMain { min-height: 128px; margin: 10px 0 20px 0; }
+#oneIcon { font-size: 50px; line-height: 60px; margin-right: 18px; } #oneIcon:empty { display: none; }
+#oneTitle { font-size: 50px; line-height: 1.1; font-weight: 700; word-wrap: break-word; max-height: 172px; overflow: hidden; }
+#oneTitle.long { font-size: 34px; }
+.oneB { min-height: 68px; padding: 0 28px; margin: 0 12px 0 0; border: 0; border-radius: 34px; background: var(--chip); color: var(--ink); font-size: 22px;
+  font-family: inherit; -webkit-appearance: none; outline: 0; }
+.oneB.main { min-width: 170px; background: var(--done); color: var(--checkInk); font-size: 26px; font-weight: 700; }
+.oneB.going { font-weight: 700; box-shadow: inset 0 0 0 3px var(--done); }
+.oneB.quiet { background: transparent; color: var(--ink2); padding: 0 12px; margin: 0; }
+#oneFoot { right: 40px; bottom: 14px; }
+.oneF { min-height: 48px; padding: 0 22px; margin-left: 10px; border: 0; border-radius: 24px; background: var(--card); color: var(--ink); font-size: 18px; font-family: inherit;
+  -webkit-appearance: none; outline: 0; }
+html:not(.phone) body.one #buddy:not(.m-walk):not(.m-sleep) #buddyPic { width: 164px; height: 228px; background-size: 164px 228px; }
+html:not(.phone) body.one #buddy { height: 240px; }
 /* ---------- Studio ---------- */
 #studio { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none; background: #E3C9DC; }
 #studio.show { display: block; }
@@ -461,6 +485,14 @@ html.phone #buddy.m-sleep.ben #buddySay { left: 226px; bottom: 16px; }
 html.phone #buddy.m-walk #buddyTap { left: 0; bottom: 6px; -webkit-animation-name: strollPhone; animation-name: strollPhone; -webkit-animation-duration: 9s; animation-duration: 9s; }
 @-webkit-keyframes strollPhone { 0% { -webkit-transform: translateX(-170px); } 100% { -webkit-transform: translateX(440px); } }
 @keyframes strollPhone { 0% { transform: translateX(-170px); } 100% { transform: translateX(440px); } }
+html.phone #oneBtn { position: absolute; left: 108px; right: auto; top: 14px; bottom: auto; min-height: 44px; padding: 0 16px; font-size: 16px; }
+html.phone #one { position: absolute; left: 14px; right: 14px; top: 184px; padding: 22px 20px; }
+html.phone body.one #band.show { position: fixed; left: 14px; right: 14px; bottom: 76px; z-index: 4; margin: 0; }
+html.phone #one:before { left: 44px; top: -15px; bottom: auto; border: 15px solid transparent; border-top: 0; border-bottom-color: var(--sheet); }
+html.phone #oneTitle { font-size: 36px; } html.phone #oneTitle.long { font-size: 27px; } html.phone #oneIcon { font-size: 40px; margin-right: 12px; }
+html.phone .oneB { display: block; width: 100%; margin: 0 0 10px 0; }
+html.phone #oneFoot { left: 14px; right: 14px; bottom: 20px; text-align: center; } html.phone .oneF { margin: 0 4px; padding: 0 16px; font-size: 17px; }
+html.phone body.one #addBtn { display: none; }
 html.phone #stCanvas { object-fit: cover; }
 html.phone #stTop { left: 20px; right: 20px; top: 40px; text-align: center; max-width: none; }
 html.phone #stBig { font-size: 76px; } html.phone #stLine { font-size: 21px; }
@@ -548,6 +580,13 @@ html.phone #setup h1 { font-size: 28px; }
   <button id="buddyTap" type="button" aria-label="Open the studio"><span id="buddyPic"></span></button>
   <div id="buddySay"><span id="buddyText"></span></div>
 </div>
+<button id="oneBtn" type="button">Just one thing</button>
+<div id="one">
+  <div id="oneLabel"></div>
+  <div id="oneMain" class="row center-y"><div id="oneIcon" class="nogrow"></div><div id="oneTitle" class="grow"></div></div>
+  <div id="oneBtns"><button id="oneDone" class="oneB main" type="button">Done</button><button id="oneStart" class="oneB" type="button">Just start (5 min)</button><button id="oneSkip" class="oneB quiet" type="button">Not now</button></div>
+</div>
+<div id="oneFoot"><button id="oneAdd" class="oneF" type="button">+ Add something</button><button id="oneWeek" class="oneF" type="button">See my week</button></div>
 <div id="studio">
   <canvas id="stCanvas" width="256" height="192"></canvas>
   <div id="stTop"><div id="stBig"></div><div id="stLine"></div></div>
@@ -666,6 +705,7 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="js/art.js"></script>
 <script src="js/board.js"></script>
 <script src="js/buddy.js"></script>
+<script src="js/onething.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/main.js"></script>
 </body>
