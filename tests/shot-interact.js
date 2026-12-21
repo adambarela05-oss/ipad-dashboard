@@ -33,6 +33,17 @@ module.exports = async function (page, out, setFailApi, stack) {
     await page.screenshot({ path: path.join(out, 'interact-stack.png') });
     return;
   }
+  // Top 3: check one off and the next one moves up
+  var top = await page.locator('#top3 .topCard').allTextContents();
+  report('Top 3 shows three things', top.length === 3, JSON.stringify(top));
+  await page.locator('#top3 .topCard').nth(1).click(); await page.waitForTimeout(900);
+  var top2 = await page.locator('#top3 .topCard').allTextContents();
+  report('checking one off brings up the next', top2.length === 3 && top2.join().indexOf(top[1].substr(1)) < 0, JSON.stringify(top2));
+  await page.evaluate(function () { Sync.apply({ action: 'completeTask', id: 't1', done: false }); });
+  await page.click('#addBtn'); await page.fill('#addText', 'Renew passport'); await page.click('#addFirst'); await page.click('#addSave'); await page.waitForTimeout(300);
+  var top4 = await page.locator('#top3 .topCard').first().textContent();
+  report('Make it my #1 puts it first, and keeps the old one', /Renew passport/.test(top4) && await page.evaluate(function () { return Sync.state.tasks.some(function (t) { return t.text === 'Call the pharmacy' && !t.done; }); }), top4);
+  await page.evaluate(function () { Sync.apply({ action: 'deleteTask', id: Sync.state.tasks.filter(function (t) { return t.text === 'Call the pharmacy'; })[0].id }); });
   // Month page: this month, next month's event, tap a day for its list
   await page.click('#monthBtn');
   await page.waitForTimeout(500);

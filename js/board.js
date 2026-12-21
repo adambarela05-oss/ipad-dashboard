@@ -40,6 +40,7 @@ var Board = {
   render: function (state) {
     Board.renderFields_(state);
     Board.renderHero_(state, new Date());
+    Top3.render(new Date());
     Board.renderWeek_(state, new Date(), false);
     Board.updateCount_(state);
     if (typeof Board.renderBands_ === 'function') { Board.renderBands_(new Date()); }
@@ -48,6 +49,7 @@ var Board = {
   onTick: function (now) {
     Board.renderWeek_(Sync.state, now, true);   // past events fade, day rolls over (cheap: skipped when unchanged)
     Board.renderHero_(Sync.state, now);
+    Top3.render(now);
     if (typeof Board.renderBands_ === 'function') { Board.renderBands_(now); }
   },
 
@@ -263,6 +265,7 @@ var Board = {
     if (typeof day !== 'string') { day = ''; time = ''; }
     $('addText').value = '';
     $('addTime').value = time || '';
+    $('addFirst').className = '';
     Board.addDay = day || chips[0].key;
     for (i = 0; i < chips.length; i++) { if (chips[i].key === Board.addDay) { known = true; } }
     if (!known) {
@@ -291,7 +294,12 @@ var Board = {
     var op = addTaskOp($('addText').value, Board.addDay, $('addTime').value,
                        't' + Date.now().toString(36) + randInt(100, 999), Date.now());
     if (!op) { $('addText').focus(); return; }
-    Sync.apply(op);
+    if ($('addFirst').className === 'on') {        // becomes "my #1 today"; the one it replaces goes back on today's list
+      var old = Sync.state.board;
+      if (old.focus && !old.focusDone) { Sync.apply({ action: 'addTask', id: op.id + 'b', text: old.focus, day: dateKey(new Date()), due: null, source: 'ipad' }); }
+      Sync.apply({ action: 'setBoard', key: 'focus', value: op.text });
+      Sync.apply({ action: 'setBoard', key: 'focusDone', value: false });
+    } else { Sync.apply(op); }
     $('addText').blur();
     Board.closeSheet_('addSheet');
   },
@@ -394,6 +402,7 @@ var Board = {
   /* ---------- sheets: day list, notes ---------- */
   bindSheets_: function () {
     $('addBtn').addEventListener('click', Board.openAdd_, false);
+    $('addFirst').addEventListener('click', function () { this.className = this.className ? '' : 'on'; }, false);
     $('addSave').addEventListener('click', Board.addFromSheet_, false);
     $('addCancel').addEventListener('click', function () { $('addText').blur(); Board.closeSheet_('addSheet'); }, false);
     $('addTimeClear').addEventListener('click', function () { $('addTime').value = ''; }, false);

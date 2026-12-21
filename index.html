@@ -97,6 +97,26 @@ html.sky-dark  { --card: rgba(255,255,255,0.08); --colbg: rgba(255,255,255,0.04)
 #focusBox.celebrate #focusStar { -webkit-animation: pop .9s ease; animation: pop .9s ease; }
 @-webkit-keyframes pop { 0%{-webkit-transform:scale(1);} 40%{-webkit-transform:scale(1.22);} 100%{-webkit-transform:scale(1);} }
 @keyframes pop { 0%{transform:scale(1);} 40%{transform:scale(1.22);} 100%{transform:scale(1);} }
+/* ---------- Top 3 ---------- */
+#top3 { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin: 12px 0 10px 0; -webkit-align-items: stretch; align-items: stretch; }
+#topLabel { -webkit-flex: 0 0 62px; flex: 0 0 62px; padding: 0 8px 0 2px; font-size: 22px; line-height: 24px; font-weight: 700; -webkit-align-self: center; align-self: center; }
+.topCard { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 66px;
+  margin-left: 8px; padding: 6px 10px; border-radius: 16px; border-left-width: 6px; border-left-style: solid; background: var(--card); cursor: pointer; box-shadow: 0 3px 0 rgba(60,30,50,0.13);
+  -webkit-transition: opacity .5s ease; transition: opacity .5s ease; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.topN { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 10px; font-size: 28px; font-weight: 700; color: var(--done); }
+.topT { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+.topT .tt { font-size: 19px; line-height: 22px; font-weight: 700; max-height: 44px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.topT .tm { font-size: 14px; color: var(--ink2); }
+.topCk { -webkit-flex: 0 0 auto; flex: 0 0 auto; position: relative; width: 32px; height: 32px; margin-left: 8px; border: 2px solid var(--ring); border-radius: 16px; }
+.topCard.gone { opacity: .45; } .topCard.gone .tt { text-decoration: line-through; }
+.topCard.gone .topCk { background: var(--done); border-color: var(--done); }
+.topCard.gone .topCk:after { content: ''; position: absolute; left: 10px; top: 4px; width: 7px; height: 14px; border-right: 3px solid var(--checkInk); border-bottom: 3px solid var(--checkInk);
+  -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.topFree { -webkit-flex: 1 1 0%; flex: 1 1 0%; margin-left: 8px; padding: 20px 18px; border-radius: 16px; background: var(--card); font-size: 19px; color: var(--ink2); }
+#addFirst { display: block; min-height: 52px; margin-top: 14px; padding: 0 20px; border: 2px solid var(--line); border-radius: 26px; background: transparent; color: var(--ink); font-size: 18px;
+  font-family: inherit; -webkit-appearance: none; outline: 0; }
+#addFirst.on { background: var(--done); border-color: var(--done); color: var(--checkInk); font-weight: 700; }
+#notesSheet #focusBox { background: var(--chip); margin-bottom: 14px; box-shadow: none; }
 /* ---------- Bands: 5-minute warning + morning stack ---------- */
 .band { -webkit-flex: 0 0 auto; flex: 0 0 auto; display: none; border-radius: 16px; margin-bottom: 10px; padding: 6px 8px 6px 18px; min-height: 60px; }
 .band.show { display: -webkit-flex; display: flex; }
@@ -227,6 +247,7 @@ html.sky-dark:not(.phone) #header { text-shadow: 0 0 4px #1A1638, 0 0 8px #1A163
 html:not(.phone) #focusBox, html:not(.phone) .col, html:not(.phone) #todo .card { box-shadow: 0 3px 0 rgba(60,30,50,0.13); }
 html:not(.phone) .col { border-radius: 14px; }
 html:not(.phone) #week { padding-bottom: 3px; }
+html:not(.phone) #top3 { margin: 6px 0 9px 0; }
 html:not(.phone) #header { min-height: 118px; }
 html:not(.phone) #header > .grow { -webkit-flex: 0 0 540px; flex: 0 0 540px; }   /* the window is painted to the right of this */
 html:not(.phone) #heroText { font-size: 36px; }
@@ -472,6 +493,9 @@ html.phone #art, html.phone #night, html.phone .col { display: none; }
 html.phone .col.today { display: block; margin: 0; }
 html.phone #heroText { font-size: 30px; }
 html.phone #heroText.calm { font-size: 28px; }
+html.phone #top3 { display: block; }
+html.phone #topLabel { margin: 4px 0 8px 2px; }
+html.phone .topCard, html.phone .topFree { margin: 0 0 8px 0; }
 html.phone #focusBox { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 html.phone #focusLead { font-size: 16px; width: 100%; -webkit-order: -1; order: -1; margin: 8px 0 0 0; }
 html.phone .band { font-size: 18px; }
@@ -528,12 +552,7 @@ html.phone #setup h1 { font-size: 28px; }
       <div id="wxHiLo"></div>
     </div>
   </div>
-  <div id="focusBox" class="row center-y">
-    <div id="focusStar" class="nogrow">&#11088;</div>
-    <div id="focusLead" class="nogrow">The one thing today:</div>
-    <input id="focusInput" class="grow" type="text" placeholder="tap to choose" autocomplete="off">
-    <button id="focusDoneBtn" class="nogrow" type="button" aria-label="Mark the one thing done"><span class="ring"></span><span class="tick"></span></button>
-  </div>
+  <div id="top3" class="row"></div>
   <div id="band" class="band row center-y"><div id="bandText" class="grow"></div><button id="bandOk" type="button">OK</button></div>
   <div id="walkBand" class="band row center-y"><div id="walkText" class="grow">Walk time! Grab the leash.</div><button id="walkDone" type="button">We went</button></div>
   <div id="stackBand" class="band row center-y"></div>
@@ -589,6 +608,7 @@ html.phone #setup h1 { font-size: 28px; }
   <input id="addText" type="text" placeholder="What is it?" autocomplete="off">
   <div id="addDays"></div>
   <div id="addTimeRow" class="row center-y">Time (optional)<input id="addTime" type="time"><button id="addTimeClear" class="flink" type="button">No time</button></div>
+  <button id="addFirst" type="button">&#11088; Make it my #1 today</button>
   <div class="sheetBtns row between"><button id="addCancel" class="btnSoft" type="button">Cancel</button><button id="addSave" class="btnMain" type="button">Add</button></div>
 </div></div>
 <div id="daySheet" class="sheet"><div class="sheetCard">
@@ -598,6 +618,12 @@ html.phone #setup h1 { font-size: 28px; }
 </div></div>
 <div id="notesSheet" class="sheet"><div class="sheetCard plan">
   <h2>Notes</h2>
+  <div id="focusBox" class="row center-y">
+    <div id="focusStar" class="nogrow">&#11088;</div>
+    <div id="focusLead" class="nogrow">My #1 today:</div>
+    <input id="focusInput" class="grow" type="text" placeholder="tap to choose" autocomplete="off">
+    <button id="focusDoneBtn" class="nogrow" type="button" aria-label="Mark the one thing done"><span class="ring"></span><span class="tick"></span></button>
+  </div>
   <div class="blabel">Morning</div>
   <textarea id="planMorning" placeholder="A few gentle things&hellip;"></textarea>
   <div class="blabel">Afternoon</div>
@@ -664,6 +690,7 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="js/monthview.js"></script>
 <script src="js/brightness.js"></script>
 <script src="js/art.js"></script>
+<script src="js/top3.js"></script>
 <script src="js/board.js"></script>
 <script src="js/buddy.js"></script>
 <script src="js/clock.js"></script>
