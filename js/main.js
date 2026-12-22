@@ -126,6 +126,7 @@ function initPageScrollFix() {
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }
   Scene.init(); Buddy.init();
+  if (PHONE) { Phone.init(); }
   startTick();
   loadWeather();
   if (!PHONE) { initIdle(); }
