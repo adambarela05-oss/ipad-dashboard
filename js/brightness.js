@@ -1,5 +1,6 @@
 /* ==========================================================================
-   BRIGHTNESS + SLEEP — set on this iPad only (not synced).
+   BRIGHTNESS + SLEEP — levels are set on this iPad only; Sleep and Wake are
+   shared with the phone (js/padsleep.js).
    A web page can't switch the iPad's backlight off, so "dimming" is a black
    layer over the board, and "Sleep" makes that layer fully black. A tap on a
    sleeping screen wakes it. (To cut the backlight completely, press the
@@ -25,16 +26,19 @@ function artOpacity(opacity, artOn, level) { return artOn ? Math.max(opacity, Ma
 function stepLevel(level, dir) { return Math.max(0, Math.min(100, level + dir * 10)); }
 
 var Brightness = {
-  settings: null, manualSleep: false, peekUntil: 0, sleeping: false,
+  settings: null, manualSleep: false, peekUntil: 0, sleeping: false, cmdAt: 0,
 
   init: function () {
-    Brightness.settings = store.get('brightness', { day: 100, night: 70 });
-    Brightness.manualSleep = store.get('sleepNow', false);
+    Brightness.settings = store.get('brightness', { day: 100, night: 0 });
+    if (!store.get('nightSleeps', false)) {          // once: nights are for sleeping. Brightness can still turn it back up.
+      Brightness.settings.night = 0; store.set('brightness', Brightness.settings); store.set('nightSleeps', true);
+    }
+    Sync.onChange(function () { Brightness.apply(); });
     var ov = $('night');
     function tap(e) {
       if (!Brightness.sleeping) { return; }
       e.preventDefault(); e.stopPropagation();
-      if (Brightness.manualSleep) { Brightness.setSleep(false); return; }
+      if (!isNight(new Date())) { Brightness.setSleep(false); return; }   // at night a tap is only a peek
       Brightness.peekUntil = Date.now() + PEEK_MS;
       Brightness.apply();
     }
@@ -64,20 +68,24 @@ var Brightness = {
   },
 
   setSleep: function (on) {
-    Brightness.manualSleep = on;
-    Brightness.peekUntil = 0;
-    store.set('sleepNow', on);
+    PadSleep.send(on ? 'sleep' : 'wake');
     Brightness.apply();
   },
 
   /* Called on every clock tick and after any change. */
   apply: function () {
-    var now = Date.now();
-    var s = screenLevel(Brightness.settings, isNight(new Date(now)), Brightness.manualSleep, Brightness.peekUntil, now);
+    var now = Date.now(), cmd = PadSleep.current();
+    if (cmd && cmd.at !== Brightness.cmdAt) { Brightness.cmdAt = cmd.at; Brightness.peekUntil = 0; }   // a new command beats an old peek
+    Brightness.manualSleep = padSent(cmd, now);
+    var s = screenLevel(Brightness.settings, isNight(new Date(now)), Brightness.manualSleep, Math.max(Brightness.peekUntil, padWakeUntil(cmd)), now);
     var ov = $('night');
     ov.style.opacity = artOpacity(s.opacity, art.active, CONFIG.ART_LEVEL);
     ov.className = s.sleeping ? 'sleep' : '';
     if (s.sleeping && !Brightness.sleeping && art.active) { exitArt(); }
-    Brightness.sleeping = s.sleeping;
+    if (s.sleeping !== Brightness.sleeping) {
+      document.body.className = s.sleeping ? 'asleep' : '';   // asleep: nothing is drawn or animated
+      Brightness.sleeping = s.sleeping;
+      if (!s.sleeping) { setTimeout(tick, 0); resetIdle(); }
+    }
   }
 };

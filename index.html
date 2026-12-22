@@ -454,6 +454,7 @@ html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 
 /* Night dimmer (always on top, never blocks taps) */
 #night { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: #0B0716; opacity: 0; pointer-events: none;
   -webkit-transition: opacity 1.5s ease; transition: opacity 1.5s ease; }
+body.asleep { background: #000; } body.asleep > *:not(#night):not(#setup):not(script) { display: none !important; }
 #night.sleep { pointer-events: auto; cursor: pointer; background: #000; }
 #art.nightOnly { background: #1A1433; }
 
@@ -536,7 +537,9 @@ html.phone .mItem, html.phone .mMore { display: none; }
 html.phone .mDots { display: block; line-height: 8px; }
 html.phone #setup h1 { font-size: 28px; }
 /* ---------- Phone app: bottom bar, big checks, add sheet over the keyboard ---------- */
-#tabs, #install, #addTimes { display: none; }
+#tabs, #install, #addTimes, #padBtn { display: none; }
+html.phone #padBtn { display: block; float: right; height: 44px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); font-size: 16px; font-family: inherit;
+  -webkit-appearance: none; outline: 0; }
 html.phone { --bar: 74px; --bar: calc(74px + env(safe-area-inset-bottom)); }
 html.phone.sky-dark { --ink3: #A9A3C6 !important; --card: #372E60; --sheet: #2E2654; }
 html.phone.sky-light { --ink2: #524D46 !important; --ink3: #6B655C !important; --card: #FFFDF8; }
@@ -559,7 +562,8 @@ html.phone #notesSheet .sheetCard { top: 0; left: 0; right: 0; bottom: 0; border
 html.phone #daySheet, html.phone #addSheet, html.phone #installSheet { z-index: 50; }
 html.phone #stBtns { bottom: 36px; }
 /* Top 3 and the lists: a big check on the left */
-html.phone #topLabel { font-size: 24px; margin-top: 10px; }
+html.phone #topLabel { font-size: 24px; line-height: 44px; margin: 6px 0 8px 2px; }
+html.phone #header { overflow: hidden; } html.phone #top3 { margin-top: 0; }
 html.phone .topN { display: none; }
 html.phone .topCard { min-height: 76px; padding: 8px 14px; margin-bottom: 10px; }
 html.phone .topCk { -webkit-order: -1; order: -1; width: 42px; height: 42px; border-radius: 21px; border-width: 3px; margin: 0 14px 0 0; }
@@ -621,6 +625,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
       <div id="wxHiLo"></div>
     </div>
   </div>
+  <button id="padBtn" type="button"></button>
   <div id="top3" class="row"></div>
   <div id="band" class="band row center-y"><div id="bandText" class="grow"></div><button id="bandOk" type="button">OK</button></div>
   <div id="walkBand" class="band row center-y"><div id="walkText" class="grow">Walk time! Grab the leash.</div><button id="walkDone" type="button">We went</button></div>
@@ -744,7 +749,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
     <button id="dayDown" class="bBtn" type="button" aria-label="Dimmer">&minus;</button><div id="dayLevel" class="bVal"></div><button id="dayUp" class="bBtn" type="button" aria-label="Brighter">+</button>
   </div>
   <div class="bRow row center-y">
-    <div class="bName grow">Night<span>10 PM to 6:30 AM. Off = sleeps all night</span></div>
+    <div class="bName grow">Night<span>10 PM to 6:30 AM. Off = sleeps. Tap to peek</span></div>
     <button id="nightDown" class="bBtn" type="button" aria-label="Dimmer">&minus;</button><div id="nightLevel" class="bVal"></div><button id="nightUp" class="bBtn" type="button" aria-label="Brighter">+</button>
   </div>
   <div id="brightNote">Sleep turns the screen black until you tap it. To switch the light off completely, press the iPad&rsquo;s top button. The board keeps its place.</div>
@@ -774,6 +779,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
 <script src="js/month.js"></script>
 <script src="js/agenda.js"></script>
 <script src="js/monthview.js"></script>
+<script src="js/padsleep.js"></script>
 <script src="js/brightness.js"></script>
 <script src="js/art.js"></script>
 <script src="js/top3.js"></script>

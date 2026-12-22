@@ -10,7 +10,8 @@ function tick() {
   $('ampm').textContent = ft.ap;
   $('date').textContent = formatDate(now);
 
-  if (!PHONE) { Brightness.apply(); }
+  if (!PHONE) { Brightness.apply(); if (Brightness.sleeping) { return; } }
+  else { PadSleep.draw(); }
 
   clock.count++;
   if (!PHONE && clock.count % CONFIG.PIXEL_SHIFT_EVERY_TICKS === 0) {

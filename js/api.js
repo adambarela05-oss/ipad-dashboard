@@ -104,7 +104,7 @@ var Sync = {
 
   pollIntervalMs: function (mode) {
     var s = CONFIG.SYNC;
-    return { active: s.ACTIVE_MS, idle: s.IDLE_MS, art: s.ART_MS, night: s.NIGHT_MS, phone: s.ACTIVE_MS }[mode] || s.ACTIVE_MS;
+    return { active: s.ACTIVE_MS, idle: s.IDLE_MS, art: s.ART_MS, sleep: s.SLEEP_MS, nightsleep: s.NIGHT_MS, phone: s.ACTIVE_MS }[mode] || s.ACTIVE_MS;
   },
 
   /* Server copy + changes this device hasn't sent yet. */

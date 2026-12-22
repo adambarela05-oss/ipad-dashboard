@@ -83,7 +83,7 @@ test('merge with nothing pending is the server copy', function () {
 
 test('pollIntervalMs per mode', function () {
   eq([Sync.pollIntervalMs('active'), Sync.pollIntervalMs('idle'), Sync.pollIntervalMs('art'),
-      Sync.pollIntervalMs('night')], [60000, 300000, 300000, 900000]);
+      Sync.pollIntervalMs('sleep'), Sync.pollIntervalMs('nightsleep')], [60000, 60000, 60000, 120000, 300000]);
 });
 
 test('setup link is read from the address', function () {
