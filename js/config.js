@@ -26,9 +26,10 @@ var CONFIG = {
   /* ---- 🔄 SYNC with your Google board ---- */
   SYNC: {
     ACTIVE_MS: 60 * 1000,        // someone is using the board
-    IDLE_MS:    5 * 60 * 1000,   // nobody has touched it for a while
-    ART_MS:     5 * 60 * 1000,   // Art Mode
-    NIGHT_MS:  15 * 60 * 1000,   // 10 PM - 6:30 AM
+    IDLE_MS:        60 * 1000,   // awake but untouched: still quick, so the phone can put it to sleep
+    ART_MS:         60 * 1000,   // Art Mode
+    SLEEP_MS:   2 * 60 * 1000,   // asleep in the daytime, waiting for "Wake" from the phone
+    NIGHT_MS:   5 * 60 * 1000,   // asleep at night
     PUSH_DELAY_MS: 1500,         // wait this long after an edit before sending
     BATCH: 20                    // max changes per request
   },

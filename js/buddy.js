@@ -80,7 +80,7 @@ var Buddy = {
     var ids = {}, i, fresh = false;
     if (!Sync.lastOk) { return; }           // the first load is not news
     for (i = 0; i < tasks.length; i++) {
-      if (tasks[i].done) { ids[tasks[i].id] = 1; if (Buddy.doneIds && !Buddy.doneIds[tasks[i].id]) { fresh = true; } }
+      if (tasks[i].done && tasks[i].stack !== 'screen') { ids[tasks[i].id] = 1; if (Buddy.doneIds && !Buddy.doneIds[tasks[i].id]) { fresh = true; } }
     }
     if (fresh) { Buddy.cheer_('Nice. One less thing.'); }
     Buddy.doneIds = ids;

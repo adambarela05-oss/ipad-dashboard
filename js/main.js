@@ -19,7 +19,7 @@ function resetIdle() {
 /* Which sync pace fits right now. */
 function currentMode() {
   if (PHONE) { return 'phone'; }
-  if (isNight(new Date())) { return 'night'; }
+  if (Brightness.sleeping) { return isNight(new Date()) ? 'nightsleep' : 'sleep'; }
   if (art.active) { return 'art'; }
   if (Date.now() - idle.last > CONFIG.IDLE_TO_ART_MS) { return 'idle'; }
   return 'active';
@@ -126,7 +126,7 @@ function initPageScrollFix() {
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }
   Scene.init(); Buddy.init();
-  if (PHONE) { Phone.init(); }
+  if (PHONE) { Phone.init(); PadSleep.initPhone(); }
   startTick();
   loadWeather();
   if (!PHONE) { initIdle(); }
