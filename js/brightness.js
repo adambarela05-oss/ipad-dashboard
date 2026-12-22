@@ -63,6 +63,7 @@ var Brightness = {
 
   label_: function (v) { return v <= 0 ? 'Off' : v + '%'; },
   renderSheet_: function () {
+    $('nightWhen').textContent = sayTimes(nightTimes || CONFIG.SLEEP_TIMES).join('. ') + '. Off = sleeps. Tap to peek';
     $('dayLevel').textContent = Brightness.label_(Brightness.settings.day);
     $('nightLevel').textContent = Brightness.label_(Brightness.settings.night);
   },
