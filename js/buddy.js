@@ -137,6 +137,7 @@ var Buddy = {
     Buddy.sig = sig;
     $('buddy').className = 'm-' + mood + ' ' + Buddy.who;
     $('buddyPic').style.backgroundImage = mood === 'walk' ? '' : 'url(img/' + Buddy.who + '-' + mood + '.png)';
+    Holiday.hat(Buddy.who, mood, now);
     $('buddyText').textContent = line;
     $('walkBand').className = 'band row center-y' + (walk ? ' show' : '');
     if (Buddy.open) { Buddy.drawStudio_(mood, line, now); }

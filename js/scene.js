@@ -148,8 +148,9 @@ var Scene = {
     c.fillStyle = shade('#D59E77', '#4A3456'); c.fillRect(0, 64, 196, 16);
     c.fillStyle = shade('#C48B66', '#3D2A4A'); c.fillRect(0, 71, 196, 1);
     for (y = -5; y <= 5; y++) { w = Math.round(38 * Math.sqrt(1 - y * y / 30)); c.fillStyle = shade('#8C95D0', '#655CA2'); c.fillRect(30 - w, 73 + y, w * 2, 1); }
+    Holiday.paint(c, now, shade, { x: 129, y: 9, w: 54, h: 34 });
   },
-  draw_: function (now) { if (PHONE) { Scene.strip_(now); return; } if (Scene.outside) { Scene.desert_(now); } else { Scene.room_(now); } },
+  draw_: function (now) { Holiday.clear(); if (PHONE) { Scene.strip_(now); return; } if (Scene.outside) { Scene.desert_(now); } else { Scene.room_(now); } },
 
   desert_: function (now) {
     var c = Scene.ctx, i, s = drawSky(c, 0, 0, 512, 384, now, Scene.timesFor(now), 1), g = 330;
@@ -204,5 +205,6 @@ var Scene = {
       c.fillStyle = '#FFD98A'; c.globalAlpha = 0.10; sceneDisc_(c, 426, 304, 40, '#FFD98A'); c.globalAlpha = 0.14; sceneDisc_(c, 426, 304, 25, '#FFD98A'); c.globalAlpha = 1;
     }
     for (y = 0; y < 14; y++) { c.fillStyle = e < 2 ? '#FFE2A0' : shade('#F6E7CF', '#FFE2A0'); w = 8 + Math.floor(y / 2); c.fillRect(426 - w, 292 + y, w * 2, 1); }
+    Holiday.paint(c, now, shade, W);
   }
 };
