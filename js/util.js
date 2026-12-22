@@ -67,11 +67,22 @@ function formatTimeShort(d) { var f = formatTime(d); return f.t + (f.ap ? ' ' + 
 function formatDate(d) { return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
 function formatShortDate(d) { return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].substr(0, 3) + ' ' + d.getDate(); }
 
+var nightTimes = null;   // set by padsleep.js once someone changed the times
+function clockAt_(day, hm, plus) { var p = hm.split(':'); return new Date(day.getFullYear(), day.getMonth(), day.getDate() + (plus || 0), +p[0], +p[1]); }
+function isWeekend_(d) { return d.getDay() === 0 || d.getDay() === 6; }
+/* When the iPad gets up on the morning of a day. */
+function wakeTime(day) { return clockAt_(day, (nightTimes || CONFIG.SLEEP_TIMES)[isWeekend_(day) ? 'upWe' : 'up']); }
+/* The night that starts on a day; a bedtime before noon means after midnight. */
+function bedTime(day) {
+  var hm = (nightTimes || CONFIG.SLEEP_TIMES)[isWeekend_(day) ? 'bedWe' : 'bed'];
+  return clockAt_(day, hm, +hm.split(':')[0] < 12 ? 1 : 0);
+}
 function isNight(d) {
-  var mins = d.getHours() * 60 + d.getMinutes();
-  var start = CONFIG.NIGHT_START_HOUR * 60 + CONFIG.NIGHT_START_MIN;
-  var end = CONFIG.NIGHT_END_HOUR * 60 + CONFIG.NIGHT_END_MIN;
-  return start > end ? (mins >= start || mins < end) : (mins >= start && mins < end);
+  for (var i = -1; i <= 0; i++) {
+    var eve = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1);
+    if (d >= bedTime(eve) && d < wakeTime(next)) { return true; }
+  }
+  return false;
 }
 
 /* Phone-sized screens (narrow side ≤ 600 px) get the reduced phone view. */

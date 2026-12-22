@@ -114,6 +114,7 @@ function initPageScrollFix() {
   art.layers = [$('artA'), $('artB')];
   Sync.init();
   Sync.modeFn = currentMode;
+  PadSleep.readTimes(); Sync.onChange(PadSleep.readTimes);   // first in line: everything else asks isNight()
   initSetup();
   Board.init();
   MonthView.init();

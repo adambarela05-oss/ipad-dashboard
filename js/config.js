@@ -35,8 +35,9 @@ var CONFIG = {
   },
 
   /* ---- 🌙 NIGHT DIMMING ---- */
-  NIGHT_START_HOUR: 22, NIGHT_START_MIN: 0,   // 10:00 PM
-  NIGHT_END_HOUR:   6,  NIGHT_END_MIN:   30,  //  6:30 AM
+  // When the iPad sleeps, until someone changes it on the phone ("iPad sleep times").
+  // bed: Mon-Fri nights, up: Mon-Fri mornings, bedWe / upWe: Saturday and Sunday.
+  SLEEP_TIMES: { bed: '23:00', up: '07:00', bedWe: '23:00', upWe: '10:00' },
   NIGHT_DIM_OPACITY: 0.6,
   NIGHT_ART_MODE: 'clock',                    // 'clock' (drifting clock only) or 'art'
 

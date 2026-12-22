@@ -537,7 +537,14 @@ html.phone .mItem, html.phone .mMore { display: none; }
 html.phone .mDots { display: block; line-height: 8px; }
 html.phone #setup h1 { font-size: 28px; }
 /* ---------- Phone app: bottom bar, big checks, add sheet over the keyboard ---------- */
-#tabs, #install, #addTimes, #padBtn { display: none; }
+#tabs, #install, #times, #addTimes, #padBtn { display: none; }
+html.phone #times { display: block; position: relative; z-index: 2; margin: 0 14px 12px 14px; padding: 14px 16px; border-radius: 16px; background: var(--card); font-size: 17px; line-height: 24px; }
+#times b { font-size: 19px; } #timesNow { white-space: pre-line; color: var(--ink2); margin-top: 4px; }
+#timesGo { position: absolute; right: 12px; top: 24px; min-height: 48px; margin: 0; padding: 0 18px; font-size: 17px; }
+html.phone #timesSheet { z-index: 50; } html.phone #timesSheet .sheetCard { top: auto; left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+#timesSheet h3 { margin: 14px 0 4px 0; font-size: 17px; font-weight: 400; color: var(--ink2); }
+#timesSheet label { min-height: 58px; font-size: 20px; }
+#timesSheet input { -webkit-appearance: none; border: 0; border-radius: 14px; min-width: 140px; min-height: 48px; padding: 0 14px; background: var(--chip); color: var(--ink); font-size: 20px; font-family: inherit; }
 html.phone #padBtn { display: block; float: right; height: 44px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); font-size: 16px; font-family: inherit;
   -webkit-appearance: none; outline: 0; }
 html.phone { --bar: 74px; --bar: calc(74px + env(safe-area-inset-bottom)); }
@@ -646,6 +653,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
   <div id="stTop"><div id="stBig"></div><div id="stLine"></div></div>
   <div id="stBtns"><button id="stFocus" class="stBtn" type="button">Focus 25</button><button id="stBreak" class="stBtn" type="button">Break 5</button><button id="stSwap" class="stBtn" type="button">Change buddy</button><button id="stClose" class="stBtn" type="button">Board</button></div>
 </div>
+<div id="times"><b>iPad sleep times</b><div id="timesNow"></div><button id="timesGo" class="btnSoft" type="button">Change</button></div>
 <div id="install"><b>Make this a real app</b><button id="installGo" class="btnMain" type="button">Show me how</button><button id="installNo" class="btnSoft" type="button">No thanks</button></div>
 <div id="foot" class="row center-y between">
   <div><span id="syncStatus"></span><span id="wxUpd"></span></div>
@@ -666,6 +674,12 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
   <button id="tab-notes" class="tab" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="3" width="18" height="22" rx="3"/><path d="M10 10h8M10 16h8"/></svg>Notes</button>
   <button id="tab-focus" class="tab" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3M11 2h6"/></svg>Focus</button>
 </div>
+<div id="timesSheet" class="sheet"><div class="sheetCard">
+  <h2>iPad sleep times</h2>
+  <h3>Monday to Friday</h3><label class="row center-y between">Wakes up<input id="t-up" type="time"></label><label class="row center-y between">Goes to sleep<input id="t-bed" type="time"></label>
+  <h3>Saturday and Sunday</h3><label class="row center-y between">Wakes up<input id="t-upWe" type="time"></label><label class="row center-y between">Goes to sleep<input id="t-bedWe" type="time"></label>
+  <div class="sheetBtns row"><button id="timesCancel" class="btnSoft" type="button">Cancel</button><button id="timesSave" class="btnMain grow" type="button">Save</button></div>
+</div></div>
 <div id="installSheet" class="sheet"><div class="sheetCard">
   <h2>Put Ben on your Home Screen</h2>
   <ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow). It may be behind the <b>&hellip;</b> button.</li>
@@ -745,11 +759,11 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
 <div id="brightSheet"><div id="brightCard">
   <h2>Brightness</h2>
   <div class="bRow row center-y">
-    <div class="bName grow">Daytime<span>6:30 AM to 10 PM</span></div>
+    <div class="bName grow">Daytime<span>While you’re up</span></div>
     <button id="dayDown" class="bBtn" type="button" aria-label="Dimmer">&minus;</button><div id="dayLevel" class="bVal"></div><button id="dayUp" class="bBtn" type="button" aria-label="Brighter">+</button>
   </div>
   <div class="bRow row center-y">
-    <div class="bName grow">Night<span>10 PM to 6:30 AM. Off = sleeps. Tap to peek</span></div>
+    <div class="bName grow">Night<span id="nightWhen"></span></div>
     <button id="nightDown" class="bBtn" type="button" aria-label="Dimmer">&minus;</button><div id="nightLevel" class="bVal"></div><button id="nightUp" class="bBtn" type="button" aria-label="Brighter">+</button>
   </div>
   <div id="brightNote">Sleep turns the screen black until you tap it. To switch the light off completely, press the iPad&rsquo;s top button. The board keeps its place.</div>
