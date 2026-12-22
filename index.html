@@ -314,6 +314,13 @@ html.sky-dark #buddy.m-walk #buddyPic { -webkit-filter: none; filter: none; }
 @keyframes steps { to { background-position: -1312px 0; } }
 @-webkit-keyframes stroll { 0% { -webkit-transform: translateX(-170px); } 100% { -webkit-transform: translateX(1030px); } }
 @keyframes stroll { 0% { transform: translateX(-170px); } 100% { transform: translateX(1030px); } }
+/* ---------- Holidays: two layers of little lights take turns ---------- */
+.hol { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; image-rendering: pixelated; }
+.hol.on { display: block; -webkit-animation: holGlow 4s ease-in-out infinite alternate; animation: holGlow 4s ease-in-out infinite alternate; }
+#holB.on { -webkit-animation-delay: -4s; animation-delay: -4s; }
+@-webkit-keyframes holGlow { from { opacity: 1; } to { opacity: .45; } }
+@keyframes holGlow { from { opacity: 1; } to { opacity: .45; } }
+#buddyHat { position: absolute; display: none; pointer-events: none; image-rendering: pixelated; }
 /* ---------- Studio ---------- */
 #studio { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none; background: #E3C9DC; }
 #studio.show { display: block; }
@@ -468,6 +475,7 @@ html.sky-light #monthGrid .mCell.today { background: #EAF5F0; box-shadow: inset 
 /* ---------- Phone view: Next up, focus, bands, Today, To do, + ---------- */
 html.phone body { overflow: auto; }
 html.phone #scene { position: absolute; height: 160px; }
+html.phone .hol { position: absolute; height: 160px; }
 html.phone #skywx { position: absolute; left: 65.82%; top: 18px; width: 27.55%; height: 68px; border-radius: 0; }
 html.phone #skywx.out { left: 0; top: 0; width: 100%; height: 132px; }
 html.phone .wxCloud { background-size: 200px 44px; right: -200px; -webkit-animation-name: wxDriftS; animation-name: wxDriftS; } html.phone .wxCloud.low { top: 14px; }
@@ -535,6 +543,7 @@ html.phone #setup h1 { font-size: 28px; }
 
 <canvas id="scene" width="512" height="384"></canvas>
 <div id="skywx"></div>
+<canvas id="holA" class="hol" width="512" height="384"></canvas><canvas id="holB" class="hol" width="512" height="384"></canvas>
 
 <div id="app">
   <div id="header" class="row top-y between">
@@ -564,7 +573,7 @@ html.phone #setup h1 { font-size: 28px; }
   </div>
 </div>
 <div id="buddy">
-  <button id="buddyTap" type="button" aria-label="Open the studio"><span id="buddyPic"></span></button>
+  <button id="buddyTap" type="button" aria-label="Open the studio"><span id="buddyPic"></span><canvas id="buddyHat"></canvas></button>
   <div id="buddySay"><span id="buddyText"></span></div>
 </div>
 <div id="studio">
@@ -681,6 +690,7 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="js/scene.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/skywx.js"></script>
+<script src="js/holiday.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/week.js"></script>
 <script src="js/transition.js"></script>
