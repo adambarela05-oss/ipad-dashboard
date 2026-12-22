@@ -136,12 +136,13 @@ var Board = {
   renderWeek_: function (state, now, tickOnly) {
     var cols = weekColumns(Board.events, state.tasks, now.getTime());
     var todo = todoTasks(state.tasks);
-    var sig = JSON.stringify(cols) + '|' + JSON.stringify(todo);
+    var phone = typeof PHONE !== 'undefined' && PHONE, top = phone ? topThings(state.tasks, state.board, now.getTime()) : [];   // the phone lists what is not in the Top 3
+    var sig = JSON.stringify(cols) + '|' + JSON.stringify(todo) + '|' + JSON.stringify(top);
     if (sig === Board.weekSig) { return; }   // unchanged: keep the cards (and any open Delete button)
     Board.weekSig = sig;
     Board.cols = cols;
 
-    var week = $('week'), i, j, col, el, head, cap, d;
+    var week = $('week'), i, j, col, el, head, cap, d, items;
     week.innerHTML = '';
     for (i = 0; i < cols.length; i++) {
       col = cols[i];
@@ -153,15 +154,18 @@ var Board = {
       head.innerHTML = col.isToday ? 'Today<span>' + DAYS[d.getDay()].substr(0, 3) + ' ' + d.getDate() + '</span>'
                                    : DAYS[d.getDay()].substr(0, 3) + '<span>' + d.getDate() + '</span>';
       el.appendChild(head);
-      cap = capItems(col.items, col.isToday && typeof PHONE !== 'undefined' && PHONE ? 1000 : WEEK_CAP);
+      items = phone && col.isToday ? withoutTop(col.items, top) : col.items;
+      if (phone && col.isToday) { head.textContent = 'Also today'; if (!items.length) { el.className += ' none'; } }
+      cap = capItems(items, col.isToday && phone ? 1000 : WEEK_CAP);
       var box = document.createElement('div');
       box.className = 'cards';
       for (j = 0; j < cap.shown.length; j++) { box.appendChild(Board.cardEl_(cap.shown[j])); }
-      if (col.isToday) { Board.todayLine_(box, col); }
+      if (col.isToday && !phone) { Board.todayLine_(box, col); }
       el.appendChild(box);
       if (cap.more) { el.appendChild(Board.moreBtn_(col.key, cap.more)); }
       week.appendChild(el);
     }
+    if (phone) { $('todoLabel').textContent = 'Anytime'; todo = withoutTop(todo, top); }
     Board.renderTodo_(todo);
     if (Board.openDayKey) { Board.fillDay_(Board.openDayKey); }
   },
@@ -272,12 +276,13 @@ var Board = {
       d = calParse_(day);
       chips.unshift({ key: day, label: DAYS[d.getDay()].substr(0, 3) + ', ' + MONTHS[d.getMonth()].substr(0, 3) + ' ' + d.getDate() });
     }
+    if (PHONE) { Phone.openAdd(); }
     Board.renderDayChips_(chips);
     Board.openSheet_('addSheet');
     $('addText').focus();
   },
-  renderDayChips_: function (chips) {
-    var box = $('addDays'), i;
+  renderDayChips_: function (all) {
+    var box = $('addDays'), i, chips = PHONE ? Phone.dayChips(all) : all;
     box.innerHTML = '';
     for (i = 0; i < chips.length; i++) {
       (function (c) {
@@ -285,7 +290,10 @@ var Board = {
         b.type = 'button';
         b.className = 'dayChip' + (c.key === Board.addDay ? ' on' : '');
         b.textContent = c.label;
-        b.addEventListener('click', function () { Board.addDay = c.key; Board.renderDayChips_(chips); }, false);
+        b.addEventListener('click', function () {
+          if (c.key === 'more') { Phone.allDays = true; } else { Board.addDay = c.key; }
+          Board.renderDayChips_(all);
+        }, false);
         box.appendChild(b);
       })(chips[i]);
     }

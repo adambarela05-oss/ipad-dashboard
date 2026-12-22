@@ -108,6 +108,7 @@ var server = http.createServer(function (req, res) {
       console.log(sizes[n][0], 'month note:', JSON.stringify(await page.textContent('#monthNote')));
       await page.click('#monthClose');
     }
+    if (INTERACT && sizes[n][0] === 'phone') { await require('./shot-phone.js')(page, OUT); }
     if (INTERACT && sizes[n][0] === 'ipad') { await require('./shot-interact.js')(page, OUT, function (v) { failApi = v; }, STACK); }
     await context.close();
   }

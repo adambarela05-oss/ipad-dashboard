@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Board">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#121417">
 <title>Wall Board</title>
@@ -534,6 +535,65 @@ html.phone .mNum { font-size: 16px; }
 html.phone .mItem, html.phone .mMore { display: none; }
 html.phone .mDots { display: block; line-height: 8px; }
 html.phone #setup h1 { font-size: 28px; }
+/* ---------- Phone app: bottom bar, big checks, add sheet over the keyboard ---------- */
+#tabs, #install, #addTimes { display: none; }
+html.phone { --bar: 74px; --bar: calc(74px + env(safe-area-inset-bottom)); }
+html.phone.sky-dark { --ink3: #A9A3C6 !important; --card: #372E60; --sheet: #2E2654; }
+html.phone.sky-light { --ink2: #524D46 !important; --ink3: #6B655C !important; --card: #FFFDF8; }
+html.phone #tabs { display: -webkit-flex; display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); z-index: 46; padding: 9px 4px 0 4px;
+  -webkit-justify-content: space-around; justify-content: space-around; -webkit-align-items: flex-start; align-items: flex-start; background: var(--sheet); border-top: 1px solid var(--line); }
+.tab { width: 72px; min-height: 56px; padding: 0; border: 0; background: transparent; color: var(--ink2); font-size: 14px; font-family: inherit; -webkit-appearance: none; outline: 0; }
+.tab svg { display: block; margin: 0 auto 3px auto; }
+.tab.on { color: var(--done); font-weight: 700; }
+#tab-add { width: 66px; height: 66px; margin-top: -28px; padding: 0 0 4px 0; border: 0; border-radius: 33px; background: var(--done); color: var(--checkInk); font-size: 42px; line-height: 1;
+  font-family: inherit; -webkit-appearance: none; outline: 0; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+html.phone #addBtn, html.phone #monthBtn, html.phone #calAdd, html.phone #monthClose, html.phone #notesClose, html.phone #stClose { display: none; }
+html.phone, html.phone body { height: auto; } html.phone body { min-height: 100vh; padding-bottom: calc(var(--bar) + 34px); }
+html.phone #app { min-height: 0; padding-bottom: 8px; }
+html.phone #foot { position: relative; padding: 0 14px 0 16px; background: transparent; border: 0; }
+/* the pages behind the tabs stop above the bar */
+html.phone #monthSheet, html.phone #notesSheet, html.phone #studio { bottom: var(--bar); }
+html.phone #monthSheet, html.phone #notesSheet { background: var(--sheet); }
+html.phone #monthCard { top: 0; left: 0; right: 0; bottom: 0; border-radius: 0; padding: 12px 8px 26px 8px; }
+html.phone #notesSheet .sheetCard { top: 0; left: 0; right: 0; bottom: 0; border-radius: 0; padding-bottom: 36px; }
+html.phone #daySheet, html.phone #addSheet, html.phone #installSheet { z-index: 50; }
+html.phone #stBtns { bottom: 36px; }
+/* Top 3 and the lists: a big check on the left */
+html.phone #topLabel { font-size: 24px; margin-top: 10px; }
+html.phone .topN { display: none; }
+html.phone .topCard { min-height: 76px; padding: 8px 14px; margin-bottom: 10px; }
+html.phone .topCk { -webkit-order: -1; order: -1; width: 42px; height: 42px; border-radius: 21px; border-width: 3px; margin: 0 14px 0 0; }
+html.phone .topCard.gone .topCk:after { left: 13px; top: 5px; width: 9px; height: 19px; }
+html.phone .topT .tt { font-size: 20px; line-height: 24px; max-height: 48px; }
+html.phone .topT .tm { font-size: 15px; }
+html.phone .col.today { background: transparent; padding: 6px 0 0 0; border-radius: 0; overflow: visible; }
+html.phone .col.today.none { display: none; }
+html.phone .colHead, html.phone #todoLabel { font-size: 18px !important; font-weight: 400; color: var(--ink2) !important; margin: 8px 2px; }
+html.phone #todoLabel, html.phone #todo { width: 100%; -webkit-flex: 0 0 100%; flex: 0 0 100%; margin-left: 0; margin-right: 0; }
+html.phone #todoRow { margin-top: 0; }
+html.phone .col.today .card, html.phone #todo .card { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; width: auto; max-width: none; min-height: 54px; margin: 0 0 8px 0; padding: 8px 12px; border-radius: 14px; }
+html.phone .col.today .card .tt, html.phone #todo .card .tt { font-size: 18px; line-height: 22px; max-height: 44px; }
+html.phone .card .ck, html.phone #todo .card .ck { display: block; -webkit-order: -1; order: -1; width: 30px; height: 30px; border-radius: 15px; margin: 0 12px 0 0; }
+html.phone .card.done .ck:after { left: 9px; top: 4px; width: 7px; height: 13px; }
+/* add sheet: comes up from the bottom */
+html.phone #addCard { top: auto; left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)) 18px; }
+html.phone #addCard.typing { padding: 14px 18px 12px 18px; }
+html.phone #addCard h2 { font-size: 23px; margin-bottom: 12px; }
+html.phone #addCard.typing h2 { display: none; }
+html.phone #addText { margin-bottom: 12px; }
+html.phone #addDays, html.phone #addTimes { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -4px; }
+html.phone #addCard .dayChip { -webkit-flex: 1 1 auto; flex: 1 1 auto; margin: 0 4px 10px 4px; padding: 0 10px; }
+html.phone #addTimeRow { display: none; margin: 0 0 10px 0; } html.phone #addTimeRow.pick { display: -webkit-flex; display: flex; }
+html.phone #addTimeClear { display: none; }
+html.phone #addFirst { width: 100%; margin-top: 2px; min-height: 48px; }
+html.phone #addCard .sheetBtns { margin-top: 12px; }
+html.phone #addSave { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+/* Home Screen card */
+html.phone #install.show { display: block; position: relative; z-index: 2; margin: 0 14px 12px 14px; padding: 14px 16px; border-radius: 16px; background: var(--card); font-size: 17px; }
+#install b { display: block; font-size: 19px; margin-bottom: 10px; }
+#install .btnMain, #install .btnSoft { min-height: 48px; padding: 0 20px; font-size: 17px; margin-right: 8px; }
+#installSheet ol { margin: 0; padding-left: 26px; font-size: 20px; line-height: 1.35; } #installSheet li { margin-bottom: 14px; }
+#installSheet p { font-size: 16px; line-height: 1.4; color: var(--ink2); }
 </style>
 </head>
 <body>
@@ -581,6 +641,7 @@ html.phone #setup h1 { font-size: 28px; }
   <div id="stTop"><div id="stBig"></div><div id="stLine"></div></div>
   <div id="stBtns"><button id="stFocus" class="stBtn" type="button">Focus 25</button><button id="stBreak" class="stBtn" type="button">Break 5</button><button id="stSwap" class="stBtn" type="button">Change buddy</button><button id="stClose" class="stBtn" type="button">Board</button></div>
 </div>
+<div id="install"><b>Make this a real app</b><button id="installGo" class="btnMain" type="button">Show me how</button><button id="installNo" class="btnSoft" type="button">No thanks</button></div>
 <div id="foot" class="row center-y between">
   <div><span id="syncStatus"></span><span id="wxUpd"></span></div>
   <div id="legend"><span><i style="background:var(--urgent)"></i>Urgent</span><span><i style="background:var(--important)"></i>Important</span><span><i style="background:var(--health)"></i>Health</span><span><i style="background:var(--routine)"></i>Routine</span><span><i style="background:var(--normal)"></i>Everyday</span></div>
@@ -593,6 +654,20 @@ html.phone #setup h1 { font-size: 28px; }
     <button id="freshBtn" class="flink" type="button">New day</button>
   </div>
 </div>
+<div id="tabs">
+  <button id="tab-today" class="tab on" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="14" cy="14" r="11"/><path d="M9 14l4 4 7-8"/></svg>Today</button>
+  <button id="tab-cal" class="tab" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M3 12h22M9 2v6M19 2v6"/></svg>Calendar</button>
+  <button id="tab-add" type="button" aria-label="Add a task">+</button>
+  <button id="tab-notes" class="tab" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="3" width="18" height="22" rx="3"/><path d="M10 10h8M10 16h8"/></svg>Notes</button>
+  <button id="tab-focus" class="tab" type="button"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3M11 2h6"/></svg>Focus</button>
+</div>
+<div id="installSheet" class="sheet"><div class="sheetCard">
+  <h2>Put Ben on your Home Screen</h2>
+  <ol><li>Tap the <b>Share</b> button in Safari (the square with an arrow). It may be behind the <b>&hellip;</b> button.</li>
+  <li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>If you see <b>Open as Web App</b>, leave it on.</li><li>Tap <b>Add</b>.</li><li>Open <b>Board</b> from your Home Screen.</li></ol>
+  <p>Leave these steps open while you do it, so the app connects by itself. For now the web address has your private key in it: don&rsquo;t share it or screenshot it.</p>
+  <div class="sheetBtns"><button id="installClose" class="btnMain" type="button">Done</button></div>
+</div></div>
 <div id="monthSheet" class="sheet"><div id="monthCard">
   <div id="monthHead" class="row center-y">
     <button id="monthToday" class="btnSoft nogrow" type="button">Today</button>
@@ -612,10 +687,11 @@ html.phone #setup h1 { font-size: 28px; }
     <div id="calScroll"><div id="calGrid"></div></div>
   </div>
 </div></div>
-<div id="addSheet" class="sheet"><div class="sheetCard">
+<div id="addSheet" class="sheet"><div id="addCard" class="sheetCard">
   <h2>Add a task</h2>
   <input id="addText" type="text" placeholder="What is it?" autocomplete="off">
   <div id="addDays"></div>
+  <div id="addTimes"></div>
   <div id="addTimeRow" class="row center-y">Time (optional)<input id="addTime" type="time"><button id="addTimeClear" class="flink" type="button">No time</button></div>
   <button id="addFirst" type="button">&#11088; Make it my #1 today</button>
   <div class="sheetBtns row between"><button id="addCancel" class="btnSoft" type="button">Cancel</button><button id="addSave" class="btnMain" type="button">Add</button></div>
@@ -703,6 +779,7 @@ html.phone #setup h1 { font-size: 28px; }
 <script src="js/top3.js"></script>
 <script src="js/board.js"></script>
 <script src="js/buddy.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/main.js"></script>
 </body>
