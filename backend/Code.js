@@ -117,7 +117,8 @@ function afterOp_(op, r, before) {
     t = r.task;
     if (!t || t.source === 'routine') { return; }
     if (t.due && !t.done) {
-      t.eventId = syncTaskEvent(t);
+      try { t.eventId = syncTaskEvent(t); }
+      catch (err) { console.error('Calendar: ' + err); }   // still save the task; a retry would make double events
     } else if (!t.due && t.eventId) {
       deleteTaskEvent(t.eventId); t.eventId = null;
     }

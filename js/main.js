@@ -54,7 +54,8 @@ function initVisibility() {
 /* First-time connection: from a setup link (#setup&u=...&k=...) or typed in. */
 function initSetup() {
   var fromLink = parseSetupHash(window.location.hash);
-  if (fromLink && (fromLink.url !== Api.url || fromLink.key !== Api.key)) {
+  if (fromLink && (fromLink.url !== Api.url || fromLink.key !== Api.key) &&
+      (!Api.isConfigured() || window.confirm('This link connects to a different board. Switch to it?'))) {
     Api.configure(fromLink.url, fromLink.key);
   }
   if (Api.isConfigured()) { return; }
