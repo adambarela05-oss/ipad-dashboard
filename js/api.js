@@ -60,6 +60,7 @@ var Api = {
 var Outbox = {
   items: [],
   busy: false,
+  sending: 0,                     // how many of the first items are on their way right now
   batchSize: CONFIG.SYNC.BATCH,
 
   load: function () { Outbox.items = store.get('outbox', []); },
@@ -68,7 +69,7 @@ var Outbox = {
   enqueue: function (op) {
     var last = Outbox.items[Outbox.items.length - 1];
     // typing in a note: only the newest text needs sending
-    if (last && op.action === 'setBoard' && last.action === 'setBoard' && last.key === op.key) {
+    if (last && !(Outbox.busy && Outbox.items.length <= Outbox.sending) && op.action === 'setBoard' && last.action === 'setBoard' && last.key === op.key) {
       Outbox.items[Outbox.items.length - 1] = op;
     } else {
       Outbox.items.push(op);
@@ -82,6 +83,7 @@ var Outbox = {
     if (!Outbox.items.length) { cb(null); return; }
     Outbox.busy = true;
     var batch = Outbox.items.slice(0, Outbox.batchSize);
+    Outbox.sending = batch.length;
     Api.request('ops', { ops: JSON.stringify(batch) }, function (err) {
       Outbox.busy = false;
       if (err) { cb(err); return; }

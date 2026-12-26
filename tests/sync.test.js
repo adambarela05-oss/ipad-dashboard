@@ -64,6 +64,20 @@ test('typing in a note sends only the latest text', function () {
   eq(Outbox.items[0].value, 'hi!');
 });
 
+test('text typed while a save is on its way is not lost', function () {
+  freshOutbox(20);
+  var sent = [], reply = null;
+  Api.transport = function (method, url, body, cb) { sent.push(JSON.parse(JSON.parse(body).ops)); reply = cb; };
+  Outbox.enqueue({ action: 'setBoard', key: 'brainDump', value: 'buy' });
+  Outbox.flush(function () { });
+  Outbox.enqueue({ action: 'setBoard', key: 'brainDump', value: 'buy sleeves' });   // still typing
+  reply(null, { ok: true, results: [] });
+  eq(sent.length, 2);
+  eq(sent[1][0].value, 'buy sleeves');
+  reply(null, { ok: true, results: [] });
+  eq(Outbox.items.length, 0);
+});
+
 test('merge keeps tasks added on both sides', function () {
   var remote = applyOp(emptyState(), { action: 'addTask', id: 'A', text: 'from phone' }, NOW).state;
   var merged = Sync.merge(emptyState(), remote, [{ action: 'addTask', id: 'B', text: 'from ipad' }]);
