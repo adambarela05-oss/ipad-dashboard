@@ -127,7 +127,7 @@ function initPageScrollFix() {
   if (!PHONE) { initPageScrollFix(); }
   initCalendar();
   if (!PHONE) { renderWeather(); Brightness.init(); }
-  Scene.init(); Buddy.init();
+  Scene.init(); Buddy.init(); Talk.init();
   if (PHONE) { Phone.init(); PadSleep.initPhone(); }
   startTick();
   loadWeather();

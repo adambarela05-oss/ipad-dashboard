@@ -605,6 +605,30 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
 #install .btnMain, #install .btnSoft { min-height: 48px; padding: 0 20px; font-size: 17px; margin-right: 8px; }
 #installSheet ol { margin: 0; padding-left: 26px; font-size: 20px; line-height: 1.35; } #installSheet li { margin-bottom: 14px; }
 #installSheet p { font-size: 16px; line-height: 1.4; color: var(--ink2); }
+/* ---------- Talk to the buddy ---------- */
+#talkBtn { position: absolute; right: 26px; bottom: 34px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 26px; background: var(--done); color: var(--checkInk); font-size: 19px; font-weight: 700;
+  font-family: inherit; -webkit-appearance: none; outline: 0; pointer-events: auto; box-shadow: 0 3px 0 rgba(60,30,50,0.13); }
+#talkSheet .sheetCard { top: 14px; width: 700px; margin-left: -350px; max-height: 345px; padding: 18px 22px; }
+#talkPic { width: 82px; height: 114px; margin-right: 18px; background: center bottom no-repeat; background-size: 82px 114px; image-rendering: pixelated; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+#talkPic.t-listen { -webkit-animation: talkTilt 1.6s ease-in-out infinite alternate; animation: talkTilt 1.6s ease-in-out infinite alternate; }
+#talkPic.t-happy { -webkit-animation: talkHop .45s ease-in-out 6; animation: talkHop .45s ease-in-out 6; }
+@-webkit-keyframes talkTilt { from { -webkit-transform: rotate(-3deg); } to { -webkit-transform: rotate(3deg); } }
+@keyframes talkTilt { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@-webkit-keyframes talkHop { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-10px); } }
+@keyframes talkHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+#talkSay { font-size: 22px; line-height: 28px; font-weight: 700; }
+#talkList { margin-top: 6px; font-size: 18px; line-height: 26px; }
+#talkBtns { margin: 12px -4px 0 -4px; }
+#talkBtns button { margin: 0 4px 8px 4px; }
+#talkRow { margin-top: 12px; }
+#talkText { width: 100%; min-height: 52px; padding: 0 16px; border: 2px solid var(--line); border-radius: 26px; background: transparent; color: var(--ink); font-size: 20px; font-family: inherit; -webkit-appearance: none; outline: 0; }
+#talkSend, #talkClose { margin-left: 8px; }
+#talkTip { margin-top: 8px; font-size: 15px; color: var(--ink2); }
+html.phone #talkBtn { right: 14px; bottom: 22px; min-height: 46px; padding: 0 18px; font-size: 17px; }
+html.phone #talkSheet { z-index: 50; }
+html.phone #talkSheet .sheetCard { top: 8px; left: 8px; right: 8px; bottom: auto; width: auto; margin-left: 0; max-height: 60vh; padding: 16px; }
+html.phone #talkRow { -webkit-flex-wrap: wrap; flex-wrap: wrap; } html.phone #talkText { -webkit-flex: 1 0 100%; flex: 1 0 100%; margin-bottom: 8px; } html.phone #talkSend { margin-left: 0; }
+html.phone #talkPic { width: 58px; height: 80px; background-size: 58px 80px; margin-right: 12px; } html.phone #talkSay { font-size: 20px; line-height: 25px; }
 </style>
 </head>
 <body>
@@ -647,6 +671,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
 <div id="buddy">
   <button id="buddyTap" type="button" aria-label="Open the studio"><span id="buddyPic"></span><canvas id="buddyHat"></canvas></button>
   <div id="buddySay"><span id="buddyText"></span></div>
+  <button id="talkBtn" type="button">Talk to me</button>
 </div>
 <div id="studio">
   <canvas id="stCanvas" width="256" height="192"></canvas>
@@ -714,6 +739,11 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
   <div id="addTimeRow" class="row center-y">Time (optional)<input id="addTime" type="time"><button id="addTimeClear" class="flink" type="button">No time</button></div>
   <button id="addFirst" type="button">&#11088; Make it my #1 today</button>
   <div class="sheetBtns row between"><button id="addCancel" class="btnSoft" type="button">Cancel</button><button id="addSave" class="btnMain" type="button">Add</button></div>
+</div></div>
+<div id="talkSheet" class="sheet"><div class="sheetCard">
+  <div class="row top-y"><div id="talkPic" class="nogrow"></div><div class="grow"><div id="talkSay" aria-live="polite"></div><div id="talkList"></div><div id="talkBtns"></div></div></div>
+  <div id="talkRow" class="row center-y"><input id="talkText" class="grow" type="text" placeholder="Add dentist tomorrow at 2pm" autocomplete="off"><button id="talkSend" class="btnMain nogrow" type="button">Send</button><button id="talkClose" class="btnSoft nogrow" type="button">Close</button></div>
+  <div id="talkTip">To talk instead of type, tap the microphone on the keyboard.</div>
 </div></div>
 <div id="daySheet" class="sheet"><div class="sheetCard">
   <h2 id="dayTitle">&nbsp;</h2>
@@ -799,6 +829,7 @@ html.phone #install.show { display: block; position: relative; z-index: 2; margi
 <script src="js/top3.js"></script>
 <script src="js/board.js"></script>
 <script src="js/buddy.js"></script>
+<script src="js/talk.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/main.js"></script>
